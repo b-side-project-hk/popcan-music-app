@@ -1,0 +1,68 @@
+"use client"
+
+import { useState } from "react"
+import { Bell, Menu, Search, User, X } from "lucide-react"
+
+import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+
+function Header() {
+  const [query, setQuery] = useState("")
+
+  return (
+    <header className="flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
+      <Button variant="outline" size="icon" aria-label="Menu">
+        <Menu />
+      </Button>
+
+      <span className="shrink-0 text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label">
+        Music
+      </span>
+
+      <div className="flex min-w-0 flex-1 justify-center">
+        <div className="relative w-full max-w-[520px]">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-am-secondary-label"
+            strokeWidth={2.2}
+          />
+          <Input
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search"
+            aria-label="Search"
+            className="h-[38px] rounded-full border-black/[0.07] bg-am-fill pr-9 pl-9.5 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:border-black/10 focus-visible:ring-black/5"
+          />
+          {query ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+              className="absolute top-1/2 right-1.5 size-7 -translate-y-1/2 rounded-full text-am-secondary-label hover:bg-black/5"
+            >
+              <X className="size-3.5" strokeWidth={2.4} />
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <Button variant="outline" size="icon" aria-label="Notifications">
+          <Bell />
+        </Button>
+
+        <Button variant="ghost" size="icon" aria-label="Account" className="rounded-full">
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-am-red text-white">
+              <User className="size-4" strokeWidth={0} fill="currentColor" />
+            </AvatarFallback>
+          </Avatar>
+        </Button>
+      </div>
+    </header>
+  )
+}
+
+export { Header }
