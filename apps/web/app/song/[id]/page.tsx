@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation"
-import { ListPlus, Play, Share, Star } from "lucide-react"
+import { Share, Star } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
+import { AddToListButton } from "./add-to-list-button"
 import { Credits } from "./credits"
 import { FavoriteButton } from "./favorite-button"
+import { PlayButton } from "./play-button"
+import { Reviews } from "./reviews"
 import { getSongById } from "./songs"
 
 export default async function SongPage({ params }: { params: Promise<{ id: string }> }) {
@@ -63,21 +66,9 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
           </div>
 
           <div className="flex items-center gap-3">
-            <Button
-              type="button"
-              className="h-12 w-fit gap-2 rounded-full bg-am-fill px-7 text-[16px] font-semibold text-am-red hover:bg-am-fill/70"
-            >
-              <Play className="size-[18px]" fill="currentColor" strokeWidth={0} />
-              Play
-            </Button>
+            <PlayButton />
 
-            <Button
-              type="button"
-              className="h-12 w-fit gap-2 rounded-full bg-am-label px-6 text-[16px] font-semibold text-white hover:bg-am-label/85"
-            >
-              <ListPlus className="size-[18px]" strokeWidth={2.2} />
-              Add to list
-            </Button>
+            <AddToListButton />
 
             <Button
               type="button"
@@ -93,6 +84,7 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <Credits credits={song.credits} />
+      <Reviews reviews={song.reviews} />
     </main>
   )
 }
