@@ -1,4 +1,4 @@
-import type { Artist, MockArtist, MockSong, Song } from "./types.js"
+import type { Album, Artist, MockArtist, MockSong, Song } from "./types.js"
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -353,3 +353,59 @@ export const ARTISTS: Artist[] = [
 export function getArtistById(id: string) {
   return ARTISTS.find((artist) => artist.id === id)
 }
+
+export const ALBUMS: Album[] = [
+  {
+    id: "dandelion",
+    title: "dandelion",
+    artist: "Olivia Rodrigo",
+    releaseDate: "12 June 2026",
+    gradient: "linear-gradient(155deg, #9db8d8 0%, #384a68 100%)",
+    rating: 3.9,
+    ratingCount: 940,
+    tracks: [
+      { number: 1, title: "overexposed" },
+      { number: 2, title: "runner up" },
+      { number: 3, title: "false start" },
+      { number: 4, title: "half a heart" },
+      { number: 5, title: "stupid song" },
+      { number: 6, title: "confetti" },
+      { number: 7, title: "afterthought" },
+      { number: 8, title: "brand new low" },
+      { number: 9, title: "spiral" },
+      { number: 10, title: "comedown" },
+      { number: 11, title: "over it" },
+      { number: 12, title: "hindsight" },
+    ],
+    reviews: [
+      {
+        reviewer: "porchlightradio",
+        initials: "PR",
+        gradient: "linear-gradient(150deg, #64748b, #1e293b)",
+        rating: 4,
+        text: "Front to back this is the most cohesive thing she's put out. \"comedown\" alone is worth the price of admission.",
+        likes: 34,
+      },
+      {
+        reviewer: "meadow.tapes",
+        initials: "MT",
+        gradient: "linear-gradient(150deg, #10b981, #064e3b)",
+        rating: 3.5,
+        text: "Some real highs here but the back half sags a little. Still, a solid step forward production-wise.",
+        likes: 6,
+      },
+    ],
+  },
+]
+
+export function getAlbumById(id: string) {
+  return ALBUMS.find((album) => album.id === id)
+}
+
+export const PLAYLISTS: string[] = [
+  "Late Night Drive",
+  "Workout Mix",
+  "Chill Study Session",
+  "Throwback Bops",
+  "Sunday Morning",
+]

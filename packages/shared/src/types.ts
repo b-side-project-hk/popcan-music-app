@@ -39,6 +39,23 @@ export type Song = {
   reviews: Review[]
 }
 
+export type AlbumTrack = {
+  number: number
+  title: string
+}
+
+export type Album = {
+  id: string
+  title: string
+  artist: string
+  releaseDate: string
+  gradient: string
+  rating: number
+  ratingCount: number
+  tracks: AlbumTrack[]
+  reviews: Review[]
+}
+
 export type ArtistRole = {
   role: string
   count: number
