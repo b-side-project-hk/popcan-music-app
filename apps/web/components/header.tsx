@@ -7,12 +7,12 @@ import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 
-function Header() {
+function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [query, setQuery] = useState("")
 
   return (
     <header className="flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
-      <Button variant="outline" size="icon" aria-label="Menu">
+      <Button variant="outline" size="icon" aria-label="Toggle sidebar" onClick={onToggleSidebar}>
         <Menu />
       </Button>
 

@@ -1,0 +1,55 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { Home, ListMusic, Music, Users } from "lucide-react"
+
+import { cn } from "@workspace/ui/lib/utils"
+
+const navItems = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/songs", label: "Songs", icon: Music },
+  { href: "/playlists", label: "Playlists", icon: ListMusic },
+  { href: "/social", label: "Social", icon: Users },
+]
+
+function Sidebar({ collapsed }: { collapsed: boolean }) {
+  const pathname = usePathname()
+
+  return (
+    <aside
+      className={cn(
+        "hidden shrink-0 flex-col border-r border-transparent bg-white px-3 py-4 transition-[width] duration-200 ease-linear lg:flex",
+        collapsed ? "w-[4.5rem]" : "w-[16.5rem]",
+      )}
+    >
+      <ul className="flex flex-col gap-0.5">
+        {navItems.map(({ href, label, icon: Icon }) => {
+          const isActive = pathname === href
+
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                title={collapsed ? label : undefined}
+                className={cn(
+                  "flex h-9 items-center gap-3 rounded-[8px] px-2.5 text-[14px] font-medium transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]",
+                  collapsed && "justify-center px-0",
+                  isActive ? "bg-black/[0.055] text-am-red" : "text-am-label",
+                )}
+              >
+                <Icon
+                  className={cn("size-[18px] shrink-0", !isActive && "text-[#4a4a4f]")}
+                  strokeWidth={1.9}
+                />
+                {!collapsed && label}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </aside>
+  )
+}
+
+export { Sidebar }
