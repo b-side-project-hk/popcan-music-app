@@ -15,6 +15,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Native Data Fetching:** Fetch data directly inside async Server Components using `fetch` or direct DB calls. Do not set up API route wrappers, custom fetch clients, or state managers unless asked.
 - **App Router Conventions:** Stick strictly to Next.js patterns (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, and Server Actions).
 - **Flat Co-location:** Keep styles, sub-components, and helpers inside the route folder where they are used. Only move items to global `/components` or `/lib` if shared across multiple routes.
+- **Shared Components:** If a component ends up identical (or near-identical) across two or more routes, do not keep duplicate copies — move the single implementation to `apps/web/components/` and import it via the `@/components/*` alias. Delete the per-route copies rather than leaving them alongside the shared one.
 
 ## Styling & UI Components (Tailwind CSS & Shadcn UI)
 - **Design System Reference:** Always refer to the `design-system` folder when working with components or styling.

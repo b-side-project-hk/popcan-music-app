@@ -38,3 +38,19 @@ export type Song = {
   credits: Credit[]
   reviews: Review[]
 }
+
+export type ArtistRole = {
+  role: string
+  count: number
+  songs: MockSong[]
+}
+
+export type Artist = {
+  id: string
+  name: string
+  initials: string
+  gradient: string
+  description: string
+  roles: ArtistRole[]
+  crossoverArtists: MockArtist[]
+}

@@ -3,11 +3,11 @@ import { Share, Star } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { getSongById } from "@workspace/shared/mock-data"
+import { PlayButton } from "@/components/play-button"
 
 import { AddToListButton } from "./add-to-list-button"
 import { Credits } from "./credits"
 import { FavoriteButton } from "./favorite-button"
-import { PlayButton } from "./play-button"
 import { Reviews } from "./reviews"
 
 export default async function SongPage({ params }: { params: Promise<{ id: string }> }) {

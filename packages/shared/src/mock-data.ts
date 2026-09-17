@@ -1,4 +1,4 @@
-import type { MockArtist, MockSong, Song } from "./types.js"
+import type { Artist, MockArtist, MockSong, Song } from "./types.js"
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -180,4 +180,176 @@ export const SONGS: Song[] = [
 
 export function getSongById(id: string) {
   return SONGS.find((song) => song.id === id)
+}
+
+export const ARTISTS: Artist[] = [
+  {
+    id: "nova-ray",
+    name: "Nova Ray",
+    initials: "NR",
+    gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
+    description:
+      "Synth-pop artist known for lush, late-night production and soaring vocal hooks. Based in Los Angeles.",
+    roles: [
+      {
+        role: "Vocal",
+        count: 24,
+        songs: [
+          { title: "Midnight Glow", artist: "Nova Ray", gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)" },
+          { title: "Glass Heart", artist: "Nova Ray", gradient: "linear-gradient(155deg, #06b6d4 0%, #083344 100%)" },
+          { title: "Violet Hour", artist: "Nova Ray", gradient: "linear-gradient(155deg, #8b5cf6 0%, #1e1033 100%)" },
+        ],
+      },
+      {
+        role: "Composer",
+        count: 18,
+        songs: [
+          { title: "Midnight Glow", artist: "Nova Ray", gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)" },
+          { title: "Glass Heart", artist: "Nova Ray", gradient: "linear-gradient(155deg, #06b6d4 0%, #083344 100%)" },
+        ],
+      },
+      {
+        role: "Producer",
+        count: 6,
+        songs: [
+          { title: "Static Heart", artist: "Juno Vale", gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)" },
+          { title: "Wildfire", artist: "Rocco James", gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)" },
+        ],
+      },
+    ],
+    crossoverArtists: [
+      { name: "Sable Cole", initials: "SC", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+      { name: "Theo Marsh", initials: "TM", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+      { name: "Juno Vale", initials: "JV", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+      { name: "Ivy Solene", initials: "IS", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+    ],
+  },
+  {
+    id: "kai-sutton",
+    name: "Kai Sutton",
+    initials: "KS",
+    gradient: "linear-gradient(150deg, #fb923c, #7c2d12)",
+    description:
+      "Breakout pop act with a knack for summer anthems and stadium-ready choruses. Two EPs deep and climbing.",
+    roles: [
+      {
+        role: "Vocal",
+        count: 19,
+        songs: [
+          { title: "Electric Bloom", artist: "Kai Sutton", gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)" },
+          { title: "Solar Flare", artist: "Kai Sutton", gradient: "linear-gradient(155deg, #fdba74 0%, #9a3412 100%)" },
+        ],
+      },
+      {
+        role: "Lyricist",
+        count: 11,
+        songs: [
+          { title: "Electric Bloom", artist: "Kai Sutton", gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)" },
+          { title: "Neon Tide", artist: "Wren Ashby", gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)" },
+        ],
+      },
+      {
+        role: "Featuring",
+        count: 4,
+        songs: [
+          { title: "City Lights", artist: "Sable Cole", gradient: "linear-gradient(155deg, #ef4444 0%, #450a0a 100%)" },
+          { title: "Runaway", artist: "Theo Marsh", gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)" },
+        ],
+      },
+    ],
+    crossoverArtists: [
+      { name: "Rocco James", initials: "RJ", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
+      { name: "Faye Winters", initials: "FW", gradient: "linear-gradient(150deg, #a3e635, #1a2e05)" },
+      { name: "Juno Vale", initials: "JV", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+      { name: "Dax Rowen", initials: "DR", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+    ],
+  },
+  {
+    id: "wren-ashby",
+    name: "Wren Ashby",
+    initials: "WA",
+    gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
+    description:
+      "Dream-pop singer-songwriter blending airy vocals with understated, bass-driven production.",
+    roles: [
+      {
+        role: "Vocal",
+        count: 15,
+        songs: [
+          { title: "Neon Tide", artist: "Wren Ashby", gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)" },
+          { title: "Lost & Found", artist: "Wren Ashby", gradient: "linear-gradient(155deg, #84cc16 0%, #1a2e05 100%)" },
+        ],
+      },
+      {
+        role: "Composer",
+        count: 9,
+        songs: [
+          { title: "Neon Tide", artist: "Wren Ashby", gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)" },
+        ],
+      },
+      {
+        role: "Producer",
+        count: 3,
+        songs: [
+          { title: "Undertow", artist: "Faye Winters", gradient: "linear-gradient(155deg, #f43f5e 0%, #4c0519 100%)" },
+        ],
+      },
+    ],
+    crossoverArtists: [
+      { name: "Marlowe", initials: "M", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+      { name: "Sable Cole", initials: "SC", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+      { name: "Theo Marsh", initials: "TM", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+      { name: "Ivy Solene", initials: "IS", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+    ],
+  },
+  {
+    id: "marlowe",
+    name: "Marlowe",
+    initials: "M",
+    gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
+    description:
+      "Singer-songwriter and in-demand collaborator, celebrated for instantly hummable melodies across genres.",
+    roles: [
+      {
+        role: "Vocal",
+        count: 21,
+        songs: [
+          { title: "Golden Hour", artist: "Marlowe", gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)" },
+          { title: "Better Days", artist: "Marlowe", gradient: "linear-gradient(155deg, #eab308 0%, #713f12 100%)" },
+        ],
+      },
+      {
+        role: "Lyricist",
+        count: 14,
+        songs: [
+          { title: "Golden Hour", artist: "Marlowe", gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)" },
+          { title: "Slow Burn", artist: "Faye Winters", gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)" },
+        ],
+      },
+      {
+        role: "Composer",
+        count: 7,
+        songs: [
+          { title: "Golden Hour", artist: "Marlowe", gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)" },
+        ],
+      },
+      {
+        role: "Featuring",
+        count: 2,
+        songs: [
+          { title: "Halfway Home", artist: "Dax Rowen", gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)" },
+        ],
+      },
+    ],
+    crossoverArtists: [
+      { name: "Wren Ashby", initials: "WA", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+      { name: "Ivy Solene", initials: "IS", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+      { name: "Dax Rowen", initials: "DR", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+      { name: "Sable Cole", initials: "SC", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+    ],
+  },
+]
+
+export function getArtistById(id: string) {
+  return ARTISTS.find((artist) => artist.id === id)
 }
