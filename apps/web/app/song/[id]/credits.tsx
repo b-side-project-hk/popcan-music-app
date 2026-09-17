@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import type { Credit } from "@workspace/shared/types"
 
 import { CarouselRow } from "../../carousel-row"
-import type { Credit } from "./songs"
 
 function CreditCard({ name, role, initials, gradient }: Credit) {
   return (

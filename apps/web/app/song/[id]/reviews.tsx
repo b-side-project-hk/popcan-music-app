@@ -11,8 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-
-import type { Review } from "./songs"
+import type { Review } from "@workspace/shared/types"
 
 const SORT_OPTIONS = ["Popularity", "Newest"] as const
 type SortOption = (typeof SORT_OPTIONS)[number]

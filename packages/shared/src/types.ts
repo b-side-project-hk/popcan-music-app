@@ -1,0 +1,40 @@
+export type MockArtist = {
+  name: string
+  initials: string
+  gradient: string
+}
+
+export type MockSong = {
+  title: string
+  artist: string
+  gradient: string
+}
+
+export type Credit = {
+  name: string
+  role: string
+  initials: string
+  gradient: string
+}
+
+export type Review = {
+  reviewer: string
+  initials: string
+  gradient: string
+  rating: number
+  text: string
+  moreLink?: boolean
+  likes: number
+}
+
+export type Song = {
+  id: string
+  title: string
+  artist: string
+  releaseDate: string
+  gradient: string
+  rating: number
+  ratingCount: number
+  credits: Credit[]
+  reviews: Review[]
+}

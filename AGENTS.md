@@ -24,3 +24,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Write simple, explicit TypeScript types. Avoid complex generics, conditional types, or over-engineered type utility maps.
 - Keep components under 150 lines. If a component grows too large, break it into smaller sub-components co-located in the same directory.
 - Delete unused imports, dead code, and standard boilerplate comments before finishing a task.
+- **Type Storage:** Define shared types in a `types.ts` file co-located in the folder/route that owns them (never a global `/types` directory). Data and component files import from it with `import type { X } from "./types"` instead of declaring their own inline types.
+- **Mock Data Storage:** Keep all mock/sample data in `packages/shared/src/mock-data.ts`, typed against `packages/shared/src/types.ts`. Never hardcode arrays of mock data inline in components or pages — import them from `@workspace/shared/mock-data`.

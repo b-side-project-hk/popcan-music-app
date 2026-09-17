@@ -1,5 +1,7 @@
-import { ArtistRow, POPULAR_ARTISTS } from "./artist-row"
-import { NEW_HITS, POPULAR_HITS, SongRow } from "./song-row"
+import { NEW_HITS, POPULAR_ARTISTS, POPULAR_HITS } from "@workspace/shared/mock-data"
+
+import { ArtistRow } from "./artist-row"
+import { SongRow } from "./song-row"
 
 export default function Page() {
   return (

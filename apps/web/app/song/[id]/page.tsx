@@ -2,13 +2,13 @@ import { notFound } from "next/navigation"
 import { Share, Star } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
+import { getSongById } from "@workspace/shared/mock-data"
 
 import { AddToListButton } from "./add-to-list-button"
 import { Credits } from "./credits"
 import { FavoriteButton } from "./favorite-button"
 import { PlayButton } from "./play-button"
 import { Reviews } from "./reviews"
-import { getSongById } from "./songs"
 
 export default async function SongPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
