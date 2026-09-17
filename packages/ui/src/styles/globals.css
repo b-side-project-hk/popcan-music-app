@@ -53,6 +53,8 @@
   --color-am-secondary-label: var(--am-secondary-label);
   --color-am-fill: var(--am-fill);
   --color-am-blue: var(--am-blue);
+  --animate-heart-pop: heart-pop 0.5s ease-out;
+  --animate-heart-particle: heart-particle 0.6s ease-out forwards;
 }
 
 :root {
@@ -172,5 +174,42 @@
 @layer utilities {
   [data-slot="scroll-area-scrollbar"] {
     padding: 2px;
+  }
+}
+
+/* Favourite button: spring-pop heart + bursting particles. */
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  55% {
+    transform: scale(0.9);
+  }
+  75% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heart-particle {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-heart-pop,
+  .animate-heart-particle {
+    animation-duration: 0.001ms !important;
   }
 }

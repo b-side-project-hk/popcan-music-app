@@ -61,7 +61,7 @@ function MediaHero({
             </div>
           </div>
 
-          <FavoriteButton />
+          <FavoriteButton size="lg" />
         </div>
 
         <div className="flex items-center gap-3">
