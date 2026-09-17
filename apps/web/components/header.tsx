@@ -1,10 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { Bell, Menu, Search, User, X } from "lucide-react"
+import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Search, Settings, User, X } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
@@ -53,13 +60,47 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
           <Bell />
         </Button>
 
-        <Button variant="ghost" size="icon" aria-label="Account" className="rounded-full">
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-am-red text-white">
-              <User className="size-4" strokeWidth={0} fill="currentColor" />
-            </AvatarFallback>
-          </Avatar>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="icon" aria-label="Account" className="rounded-full">
+                <Avatar className="size-8">
+                  <AvatarFallback className="bg-am-red text-white">
+                    <User className="size-4" strokeWidth={0} fill="currentColor" />
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            }
+          />
+          <DropdownMenuContent className="w-56">
+            <DropdownMenuItem className="gap-2">
+              <ListMusic className="size-4" strokeWidth={2.2} />
+              Playlists
+            </DropdownMenuItem>
+            <DropdownMenuItem className="gap-2">
+              <History className="size-4" strokeWidth={2.2} />
+              Listened Songs
+            </DropdownMenuItem>
+            <DropdownMenuItem className="gap-2">
+              <Heart className="size-4" strokeWidth={2.2} />
+              Liked Songs
+            </DropdownMenuItem>
+            <DropdownMenuItem className="gap-2">
+              <MessageSquare className="size-4" strokeWidth={2.2} />
+              Comments
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="gap-2">
+              <Settings className="size-4" strokeWidth={2.2} />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="gap-2 text-destructive">
+              <LogOut className="size-4" strokeWidth={2.2} />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   )
