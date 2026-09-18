@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Home, ListMusic, Music, Users } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
+import { useSidebarCollapsed } from "@/components/app-shell"
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -13,8 +14,9 @@ const navItems = [
   { href: "/social", label: "Social", icon: Users },
 ]
 
-function Sidebar({ collapsed }: { collapsed: boolean }) {
+function Sidebar() {
   const pathname = usePathname()
+  const collapsed = useSidebarCollapsed()
 
   return (
     <aside

@@ -1,22 +1,24 @@
 "use client"
 
-import { useState } from "react"
+import { createContext, useContext, useState } from "react"
 
 import { Header } from "@/components/header"
-import { Sidebar } from "@/components/sidebar"
+
+const SidebarCollapsedContext = createContext(false)
+
+function useSidebarCollapsed() {
+  return useContext(SidebarCollapsedContext)
+}
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   return (
-    <>
+    <SidebarCollapsedContext.Provider value={sidebarCollapsed}>
       <Header onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)} />
-      <div className="flex flex-1">
-        <Sidebar collapsed={sidebarCollapsed} />
-        {children}
-      </div>
-    </>
+      <div className="flex flex-1">{children}</div>
+    </SidebarCollapsedContext.Provider>
   )
 }
 
-export { AppShell }
+export { AppShell, useSidebarCollapsed }

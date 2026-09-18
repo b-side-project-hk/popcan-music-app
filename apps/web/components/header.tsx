@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Search, Settings, User, X } from "lucide-react"
+import Link from "next/link"
+import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Search, Settings, User, Users, X } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
@@ -100,21 +101,25 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
             }
           />
           <DropdownMenuContent className="w-56">
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem render={<Link href="/profile/playlists" />} className="gap-2">
               <ListMusic className="size-4" strokeWidth={2.2} />
               Playlists
             </DropdownMenuItem>
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem render={<Link href="/profile/listened-songs" />} className="gap-2">
               <History className="size-4" strokeWidth={2.2} />
               Listened Songs
             </DropdownMenuItem>
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem render={<Link href="/profile/liked-songs" />} className="gap-2">
               <Heart className="size-4" strokeWidth={2.2} />
               Liked Songs
             </DropdownMenuItem>
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem render={<Link href="/profile/comments" />} className="gap-2">
               <MessageSquare className="size-4" strokeWidth={2.2} />
               Comments
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/profile/community" />} className="gap-2">
+              <Users className="size-4" strokeWidth={2.2} />
+              Community
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-2">
