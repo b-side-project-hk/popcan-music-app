@@ -1,17 +1,22 @@
 "use client"
 
-import { useState } from "react"
-import { Plus, Search } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Check, Plus, Search } from "lucide-react"
 
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuCheckboxItemIndicator,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
+import { cn } from "@workspace/ui/lib/utils"
 import { PLAYLISTS } from "@workspace/shared/mock-data"
+
+const PLAYLIST_ADDED_EVENT = "playlist-item-added"
 
 function AddToPlaylistMenu({
   trigger,
@@ -21,6 +26,30 @@ function AddToPlaylistMenu({
   align?: "start" | "end"
 }) {
   const [query, setQuery] = useState("")
+  const [addedPlaylists, setAddedPlaylists] = useState<Set<string>>(new Set())
+  const [justAdded, setJustAdded] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!justAdded) return
+    const timeout = setTimeout(() => setJustAdded(null), 500)
+    return () => clearTimeout(timeout)
+  }, [justAdded])
+
+  function handleCheckedChange(playlist: string, checked: boolean) {
+    setAddedPlaylists((prev) => {
+      const next = new Set(prev)
+      if (checked) {
+        next.add(playlist)
+      } else {
+        next.delete(playlist)
+      }
+      return next
+    })
+
+    if (!checked) return
+    setJustAdded(playlist)
+    window.dispatchEvent(new Event(PLAYLIST_ADDED_EVENT))
+  }
 
   const filteredPlaylists = PLAYLISTS.filter((playlist) =>
     playlist.toLowerCase().includes(query.toLowerCase()),
@@ -53,11 +82,30 @@ function AddToPlaylistMenu({
         <DropdownMenuSeparator />
 
         {filteredPlaylists.length > 0 ? (
-          filteredPlaylists.map((playlist) => (
-            <DropdownMenuItem key={playlist} className="py-1.5">
-              {playlist}
-            </DropdownMenuItem>
-          ))
+          filteredPlaylists.map((playlist) => {
+            const checked = addedPlaylists.has(playlist)
+            return (
+              <DropdownMenuCheckboxItem
+                key={playlist}
+                checked={checked}
+                onCheckedChange={(next) => handleCheckedChange(playlist, next)}
+                className="py-1.5"
+              >
+                <span className="flex size-4 shrink-0 items-center justify-center">
+                  <DropdownMenuCheckboxItemIndicator>
+                    <Check
+                      className={cn(
+                        "size-3.5 text-am-red",
+                        justAdded === playlist && "animate-playlist-check-pop",
+                      )}
+                      strokeWidth={2.75}
+                    />
+                  </DropdownMenuCheckboxItemIndicator>
+                </span>
+                {playlist}
+              </DropdownMenuCheckboxItem>
+            )
+          })
         ) : (
           <div className="px-1.5 py-2 text-sm text-muted-foreground">No playlists found</div>
         )}
@@ -66,4 +114,4 @@ function AddToPlaylistMenu({
   )
 }
 
-export { AddToPlaylistMenu }
+export { AddToPlaylistMenu, PLAYLIST_ADDED_EVENT }

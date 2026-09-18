@@ -54,6 +54,35 @@ function DropdownMenuItem({ className, ...props }: React.ComponentProps<typeof M
   )
 }
 
+function DropdownMenuCheckboxItem({
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.CheckboxItem>) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      data-slot="dropdown-menu-checkbox-item"
+      className={cn(
+        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuCheckboxItemIndicator({
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.CheckboxItemIndicator>) {
+  return (
+    <MenuPrimitive.CheckboxItemIndicator
+      data-slot="dropdown-menu-checkbox-item-indicator"
+      className={cn("flex items-center justify-center", className)}
+      {...props}
+    />
+  )
+}
+
 function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -69,5 +98,7 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuCheckboxItemIndicator,
   DropdownMenuSeparator,
 }

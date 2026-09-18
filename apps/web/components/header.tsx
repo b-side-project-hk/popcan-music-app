@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Search, Settings, User, X } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
@@ -13,9 +13,26 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
+import { cn } from "@workspace/ui/lib/utils"
+import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [query, setQuery] = useState("")
+  const [bumpId, setBumpId] = useState(0)
+
+  useEffect(() => {
+    function handlePlaylistAdded() {
+      setBumpId((id) => id + 1)
+    }
+    window.addEventListener(PLAYLIST_ADDED_EVENT, handlePlaylistAdded)
+    return () => window.removeEventListener(PLAYLIST_ADDED_EVENT, handlePlaylistAdded)
+  }, [])
+
+  useEffect(() => {
+    if (bumpId === 0) return
+    const timeout = setTimeout(() => setBumpId(0), 600)
+    return () => clearTimeout(timeout)
+  }, [bumpId])
 
   return (
     <header className="flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
@@ -63,8 +80,18 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" size="icon" aria-label="Account" className="rounded-full">
-                <Avatar className="size-8">
+              <Button variant="ghost" size="icon" aria-label="Account" className="relative rounded-full">
+                {bumpId > 0 && (
+                  <span
+                    key={`ring-${bumpId}`}
+                    aria-hidden
+                    className="animate-avatar-ring pointer-events-none absolute inset-0 rounded-full bg-am-red"
+                  />
+                )}
+                <Avatar
+                  key={`avatar-${bumpId}`}
+                  className={cn("size-8", bumpId > 0 && "animate-avatar-bump")}
+                >
                   <AvatarFallback className="bg-am-red text-white">
                     <User className="size-4" strokeWidth={0} fill="currentColor" />
                   </AvatarFallback>
