@@ -88,9 +88,9 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               <Heart className="size-4" strokeWidth={2.2} />
               Liked Songs
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/profile/comments" />} className="gap-2">
+            <DropdownMenuItem render={<Link href="/profile/reviews" />} className="gap-2">
               <MessageSquare className="size-4" strokeWidth={2.2} />
-              Comments
+              Reviews
             </DropdownMenuItem>
             <DropdownMenuItem render={<Link href="/profile/community" />} className="gap-2">
               <Users className="size-4" strokeWidth={2.2} />

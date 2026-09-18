@@ -13,7 +13,7 @@ const navItems = [
   { href: "/profile/playlists", label: "Playlists", icon: ListMusic },
   { href: "/profile/listened-songs", label: "Listened Songs", icon: History },
   { href: "/profile/liked-songs", label: "Liked Songs", icon: Heart },
-  { href: "/profile/comments", label: "Comments", icon: MessageSquare },
+  { href: "/profile/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/profile/community", label: "Community", icon: Users },
 ]
 
