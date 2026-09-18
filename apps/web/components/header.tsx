@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Bell, Check, ChevronDown, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Search, Settings, User, Users, X } from "lucide-react"
+import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
@@ -13,16 +13,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
-
-const SEARCH_FILTERS = ["All", "Songs", "Albums", "Artists", "Playlists"] as const
+import { SearchBar } from "@/components/search-bar"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
-  const [query, setQuery] = useState("")
   const [bumpId, setBumpId] = useState(0)
-  const [searchFilter, setSearchFilter] = useState<(typeof SEARCH_FILTERS)[number]>("All")
 
   useEffect(() => {
     function handlePlaylistAdded() {
@@ -49,63 +45,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       </span>
 
       <div className="flex min-w-0 flex-1 justify-center">
-        <div className="flex h-[38px] w-full max-w-[520px] items-center gap-1 rounded-full border border-black/[0.07] bg-am-fill pr-1.5 pl-1.5">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  aria-label="Filter search results"
-                  className="h-[28px] shrink-0 gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-am-label shadow-sm hover:bg-white aria-expanded:bg-white"
-                >
-                  {searchFilter}
-                  <ChevronDown className="size-3.5" strokeWidth={2.4} />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="start" className="w-36">
-              {SEARCH_FILTERS.map((filter) => (
-                <DropdownMenuItem
-                  key={filter}
-                  onClick={() => setSearchFilter(filter)}
-                  className={cn(
-                    "justify-between",
-                    searchFilter === filter && "bg-am-red/10 text-am-red data-highlighted:bg-am-red/10 data-highlighted:text-am-red"
-                  )}
-                >
-                  {filter}
-                  {searchFilter === filter && <Check className="size-3.5" strokeWidth={2.4} />}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-am-secondary-label"
-              strokeWidth={2.2}
-            />
-            <Input
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search"
-              aria-label="Search"
-              className="h-[30px] rounded-full border-none bg-transparent pr-8 pl-8 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
-            />
-            {query ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute top-1/2 right-0.5 size-6 -translate-y-1/2 rounded-full text-am-secondary-label hover:bg-black/5"
-              >
-                <X className="size-3.5" strokeWidth={2.4} />
-              </Button>
-            ) : null}
-          </div>
-        </div>
+        <SearchBar />
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

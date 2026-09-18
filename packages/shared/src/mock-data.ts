@@ -1,4 +1,4 @@
-import type { Album, Artist, MockArtist, MockSong, Song } from "./types.js"
+import type { Album, Artist, MockArtist, MockSong, Playlist, Song } from "./types.js"
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -402,10 +402,10 @@ export function getAlbumById(id: string) {
   return ALBUMS.find((album) => album.id === id)
 }
 
-export const PLAYLISTS: string[] = [
-  "Late Night Drive",
-  "Workout Mix",
-  "Chill Study Session",
-  "Throwback Bops",
-  "Sunday Morning",
+export const PLAYLISTS: Playlist[] = [
+  { id: "late-night-drive", title: "Late Night Drive", gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)" },
+  { id: "workout-mix", title: "Workout Mix", gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)" },
+  { id: "chill-study-session", title: "Chill Study Session", gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)" },
+  { id: "throwback-bops", title: "Throwback Bops", gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)" },
+  { id: "sunday-morning", title: "Sunday Morning", gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)" },
 ]

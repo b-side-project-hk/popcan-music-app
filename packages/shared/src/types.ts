@@ -71,3 +71,9 @@ export type Artist = {
   roles: ArtistRole[]
   crossoverArtists: MockArtist[]
 }
+
+export type Playlist = {
+  id: string
+  title: string
+  gradient: string
+}

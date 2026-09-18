@@ -35,24 +35,24 @@ function AddToPlaylistMenu({
     return () => clearTimeout(timeout)
   }, [justAdded])
 
-  function handleCheckedChange(playlist: string, checked: boolean) {
+  function handleCheckedChange(playlistId: string, checked: boolean) {
     setAddedPlaylists((prev) => {
       const next = new Set(prev)
       if (checked) {
-        next.add(playlist)
+        next.add(playlistId)
       } else {
-        next.delete(playlist)
+        next.delete(playlistId)
       }
       return next
     })
 
     if (!checked) return
-    setJustAdded(playlist)
+    setJustAdded(playlistId)
     window.dispatchEvent(new Event(PLAYLIST_ADDED_EVENT))
   }
 
   const filteredPlaylists = PLAYLISTS.filter((playlist) =>
-    playlist.toLowerCase().includes(query.toLowerCase()),
+    playlist.title.toLowerCase().includes(query.toLowerCase()),
   )
 
   return (
@@ -83,12 +83,12 @@ function AddToPlaylistMenu({
 
         {filteredPlaylists.length > 0 ? (
           filteredPlaylists.map((playlist) => {
-            const checked = addedPlaylists.has(playlist)
+            const checked = addedPlaylists.has(playlist.id)
             return (
               <DropdownMenuCheckboxItem
-                key={playlist}
+                key={playlist.id}
                 checked={checked}
-                onCheckedChange={(next) => handleCheckedChange(playlist, next)}
+                onCheckedChange={(next) => handleCheckedChange(playlist.id, next)}
                 className="py-1.5"
               >
                 <span className="flex size-4 shrink-0 items-center justify-center">
@@ -96,13 +96,13 @@ function AddToPlaylistMenu({
                     <Check
                       className={cn(
                         "size-3.5 text-am-red",
-                        justAdded === playlist && "animate-playlist-check-pop",
+                        justAdded === playlist.id && "animate-playlist-check-pop",
                       )}
                       strokeWidth={2.75}
                     />
                   </DropdownMenuCheckboxItemIndicator>
                 </span>
-                {playlist}
+                {playlist.title}
               </DropdownMenuCheckboxItem>
             )
           })
