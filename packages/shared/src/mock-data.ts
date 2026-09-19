@@ -471,6 +471,7 @@ export const PLAYLISTS: Playlist[] = [
   {
     id: "late-night-drive",
     title: "Late Night Drive",
+    description: "Slow-burning synths and low-key basslines for empty highways after midnight.",
     gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
     creator: "Sunny Wong",
     songCount: 24,
@@ -479,6 +480,7 @@ export const PLAYLISTS: Playlist[] = [
   {
     id: "workout-mix",
     title: "Workout Mix",
+    description: "High-tempo tracks to keep the energy up through every set.",
     gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)",
     creator: "Alex Rivera",
     songCount: 32,
@@ -487,6 +489,7 @@ export const PLAYLISTS: Playlist[] = [
   {
     id: "chill-study-session",
     title: "Chill Study Session",
+    description: "Mellow, unobtrusive tracks built for long stretches of focus.",
     gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)",
     creator: "Maya Chen",
     songCount: 18,
@@ -495,6 +498,7 @@ export const PLAYLISTS: Playlist[] = [
   {
     id: "throwback-bops",
     title: "Throwback Bops",
+    description: "The songs you knew every word to the first time around.",
     gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)",
     creator: "Jordan Lee",
     songCount: 45,
@@ -503,9 +507,14 @@ export const PLAYLISTS: Playlist[] = [
   {
     id: "sunday-morning",
     title: "Sunday Morning",
+    description: "Easygoing tracks for slow starts and second cups of coffee.",
     gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
     creator: "Sunny Wong",
     songCount: 12,
     songs: ALL_SONGS.slice(24, 26),
   },
 ]
+
+export function getPlaylistById(id: string) {
+  return PLAYLISTS.find((playlist) => playlist.id === id)
+}

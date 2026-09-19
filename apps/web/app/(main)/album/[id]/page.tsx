@@ -3,8 +3,7 @@ import { notFound } from "next/navigation"
 import { getAlbumById } from "@workspace/shared/mock-data"
 import { MediaHero } from "@/components/media-hero"
 import { Reviews } from "@/components/reviews"
-
-import { TrackActions } from "./track-actions"
+import { TrackActions } from "@/components/track-actions"
 
 export default async function AlbumPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
