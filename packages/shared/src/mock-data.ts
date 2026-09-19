@@ -468,9 +468,44 @@ export function getAlbumById(id: string) {
 }
 
 export const PLAYLISTS: Playlist[] = [
-  { id: "late-night-drive", title: "Late Night Drive", gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)" },
-  { id: "workout-mix", title: "Workout Mix", gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)" },
-  { id: "chill-study-session", title: "Chill Study Session", gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)" },
-  { id: "throwback-bops", title: "Throwback Bops", gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)" },
-  { id: "sunday-morning", title: "Sunday Morning", gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)" },
+  {
+    id: "late-night-drive",
+    title: "Late Night Drive",
+    gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
+    creator: "Sunny Wong",
+    songCount: 24,
+    songs: ALL_SONGS.slice(0, 6),
+  },
+  {
+    id: "workout-mix",
+    title: "Workout Mix",
+    gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)",
+    creator: "Alex Rivera",
+    songCount: 32,
+    songs: ALL_SONGS.slice(6, 12),
+  },
+  {
+    id: "chill-study-session",
+    title: "Chill Study Session",
+    gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)",
+    creator: "Maya Chen",
+    songCount: 18,
+    songs: ALL_SONGS.slice(12, 18),
+  },
+  {
+    id: "throwback-bops",
+    title: "Throwback Bops",
+    gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)",
+    creator: "Jordan Lee",
+    songCount: 45,
+    songs: ALL_SONGS.slice(18, 24),
+  },
+  {
+    id: "sunday-morning",
+    title: "Sunday Morning",
+    gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
+    creator: "Sunny Wong",
+    songCount: 12,
+    songs: ALL_SONGS.slice(24, 26),
+  },
 ]
