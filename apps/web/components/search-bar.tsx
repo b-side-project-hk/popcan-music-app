@@ -1,17 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronDown, Search, X } from "lucide-react"
+import { Search, X } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import { Input } from "@workspace/ui/components/input"
-import { cn } from "@workspace/ui/lib/utils"
+import { FilterDropdown } from "@/components/filter-dropdown"
 
 import { SearchResults } from "./search-results"
 
@@ -52,35 +46,12 @@ function SearchBar() {
   return (
     <div ref={containerRef} className="relative w-full max-w-[520px]">
       <div className="flex h-[38px] w-full items-center gap-1 rounded-full border border-black/[0.07] bg-am-fill pr-1.5 pl-1.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                aria-label="Filter search results"
-                className="h-[28px] shrink-0 gap-1 rounded-full bg-white px-3 text-[13px] font-medium text-am-label shadow-sm hover:bg-white aria-expanded:bg-white"
-              >
-                {searchFilter}
-                <ChevronDown className="size-3.5" strokeWidth={2.4} />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="start" className="w-36">
-            {SEARCH_FILTERS.map((filter) => (
-              <DropdownMenuItem
-                key={filter}
-                onClick={() => setSearchFilter(filter)}
-                className={cn(
-                  "justify-between",
-                  searchFilter === filter && "bg-am-red/10 text-am-red data-highlighted:bg-am-red/10 data-highlighted:text-am-red"
-                )}
-              >
-                {filter}
-                {searchFilter === filter && <Check className="size-3.5" strokeWidth={2.4} />}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <FilterDropdown
+          value={searchFilter}
+          options={SEARCH_FILTERS}
+          onChange={(filter) => setSearchFilter(filter as SearchFilter)}
+          ariaLabel="Filter search results"
+        />
 
         <div className="relative min-w-0 flex-1">
           <Search

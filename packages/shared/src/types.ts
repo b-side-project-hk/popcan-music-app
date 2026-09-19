@@ -8,6 +8,8 @@ export type MockSong = {
   title: string
   artist: string
   gradient: string
+  plays?: number
+  releaseDate?: string
 }
 
 export type Credit = {

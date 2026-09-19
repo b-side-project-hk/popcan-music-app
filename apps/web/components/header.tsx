@@ -35,7 +35,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   }, [bumpId])
 
   return (
-    <header className="flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
+    <header className="sticky top-0 z-40 flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
       <Button variant="outline" size="icon" aria-label="Toggle sidebar" onClick={onToggleSidebar}>
         <Menu />
       </Button>

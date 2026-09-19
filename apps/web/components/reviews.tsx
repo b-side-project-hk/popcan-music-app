@@ -1,17 +1,11 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronDown, Heart, ListFilter, Star } from "lucide-react"
+import { Heart, Star } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
 import type { Review } from "@workspace/shared/types"
+import { SortByButton } from "@/components/sort-by-button"
 
 const SORT_OPTIONS = ["Popularity", "Newest"] as const
 type SortOption = (typeof SORT_OPTIONS)[number]
@@ -89,29 +83,7 @@ function Reviews({ reviews }: { reviews: Review[] }) {
           Reviews
         </h2>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-8 gap-1.5 rounded-full px-3 text-[13px] font-semibold text-am-label"
-              >
-                <ListFilter className="size-3.5" strokeWidth={2.2} />
-                Sort by
-                <ChevronDown className="size-3.5" strokeWidth={2.2} />
-              </Button>
-            }
-          />
-          <DropdownMenuContent>
-            {SORT_OPTIONS.map((option) => (
-              <DropdownMenuItem key={option} onClick={() => setSortBy(option)}>
-                {option}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
       </div>
 
       <div className="rounded-[12px] bg-am-fill px-5">

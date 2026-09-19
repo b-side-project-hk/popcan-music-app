@@ -24,7 +24,7 @@ function ProfileSidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col border-r border-transparent bg-white px-3 py-4 transition-[width] duration-200 ease-linear lg:flex",
+        "sticky top-[62px] hidden h-[calc(100svh-62px)] shrink-0 flex-col overflow-y-auto border-r border-transparent bg-white px-3 py-4 transition-[width] duration-200 ease-linear lg:flex",
         collapsed ? "w-[4.5rem]" : "w-[16.5rem]",
       )}
     >
