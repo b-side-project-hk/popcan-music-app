@@ -178,6 +178,71 @@ export const SONGS: Song[] = [
   },
 ]
 
+const ALL_SONGS_TITLES = [
+  "Paper Crown",
+  "Wildflower Radio",
+  "Neon Static",
+  "Glasshouse",
+  "Amber Skies",
+  "Velvet Rewind",
+  "Ultraviolet",
+  "Sunburnt",
+  "Cassette Heart",
+  "Lowlight",
+  "Feral Youth",
+  "Sugar Rush",
+  "Copper Moon",
+  "Fault Lines",
+  "Night Drive",
+  "Blue Static",
+  "Homesick",
+  "Afterparty",
+  "Marble Sky",
+  "Little Fires",
+  "Rearview",
+  "Slow Dance, Fast Car",
+  "Chrome Heart",
+  "Daylight Savings",
+  "Ghost Town Radio",
+  "Rooftop Summer",
+  "Static Bloom",
+  "Neon Prayer",
+  "Wolves at the Door",
+  "Silver Lining Blues",
+  "Motel Lights",
+  "Backseat Confessions",
+  "Honeycomb",
+  "Fever Dream",
+  "Broken Compass",
+  "Wildfire Season",
+  "Wanderlust",
+  "Wrong Side of Morning",
+  "Wildest Hour",
+  "Wintergreen",
+  "Sleepwalk",
+  "Stargazer",
+]
+
+const ALL_SONGS_GRADIENTS = [...NEW_HITS, ...POPULAR_HITS].map((song) => song.gradient)
+
+const ALL_SONGS_DECADES = [2020, 2010, 2000, 1990, 1980]
+
+export const ALL_SONGS: MockSong[] = ALL_SONGS_TITLES.map((title, index) => {
+  const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
+  const year = decadeStart + ((index * 7) % 10)
+  const month = (index * 5) % 12
+  const day = 1 + ((index * 11) % 28)
+  const releaseDate = new Date(year, month, day)
+
+  return {
+    title,
+    artist: POPULAR_ARTISTS[index % POPULAR_ARTISTS.length]!.name,
+    gradient: ALL_SONGS_GRADIENTS[index % ALL_SONGS_GRADIENTS.length]!,
+    plays: 20000 + ((index * 37) % ALL_SONGS_TITLES.length) * 15000,
+    releaseDate: releaseDate.toISOString(),
+  }
+})
+
 export function getSongById(id: string) {
   return SONGS.find((song) => song.id === id)
 }
