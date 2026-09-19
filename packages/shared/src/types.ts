@@ -78,4 +78,7 @@ export type Playlist = {
   id: string
   title: string
   gradient: string
+  creator: string
+  songCount: number
+  songs: MockSong[]
 }
