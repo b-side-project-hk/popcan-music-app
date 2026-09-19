@@ -1,9 +1,10 @@
-import { Share, Star } from "lucide-react"
+import { Star } from "lucide-react"
 
-import { Button } from "@workspace/ui/components/button"
 import { AddToListButton } from "@/components/add-to-list-button"
 import { FavoriteButton } from "@/components/favorite-button"
+import { MediaArtwork } from "@/components/media-artwork"
 import { PlayButton } from "@/components/play-button"
+import { ShareButton } from "@/components/share-button"
 
 function MediaHero({
   title,
@@ -22,19 +23,7 @@ function MediaHero({
 }) {
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
-      <div
-        className="relative aspect-square w-full max-w-[230px] shrink-0 overflow-hidden rounded-[14px] shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
-        style={{ backgroundImage: gradient }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(120% 90% at 68% 18%, rgba(255,255,255,0.30), transparent 55%), radial-gradient(90% 80% at 18% 92%, rgba(0,0,0,0.4), transparent 60%)",
-          }}
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.14)_1px,transparent_0)] bg-[length:7px_7px] opacity-30" />
-      </div>
+      <MediaArtwork gradient={gradient} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <h1 className="text-[44px] leading-[1.05] font-bold tracking-[-0.02em] text-am-label sm:text-[56px]">
@@ -69,15 +58,7 @@ function MediaHero({
 
           <AddToListButton />
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Share"
-            className="size-12 shrink-0 rounded-full text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
-          >
-            <Share className="size-[18px]" strokeWidth={2} />
-          </Button>
+          <ShareButton />
         </div>
       </div>
     </div>

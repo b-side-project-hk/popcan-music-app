@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation"
-import { Share } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import { Button } from "@workspace/ui/components/button"
 import { getArtistById } from "@workspace/shared/mock-data"
 import { PlayButton } from "@/components/play-button"
+import { ShareButton } from "@/components/share-button"
 
 import { ArtistRow } from "../../artist-row"
 
@@ -40,15 +39,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ id: str
           <div className="flex items-center gap-3">
             <PlayButton />
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Share"
-              className="size-12 shrink-0 rounded-full text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
-            >
-              <Share className="size-[18px]" strokeWidth={2} />
-            </Button>
+            <ShareButton />
           </div>
         </div>
       </div>

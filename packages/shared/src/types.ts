@@ -77,6 +77,7 @@ export type Artist = {
 export type Playlist = {
   id: string
   title: string
+  description: string
   gradient: string
   creator: string
   songCount: number
