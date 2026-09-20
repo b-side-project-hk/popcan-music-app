@@ -40,9 +40,12 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <Menu />
       </Button>
 
-      <span className="shrink-0 text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label">
+      <Link
+        href="/"
+        className="shrink-0 text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label"
+      >
         Music
-      </span>
+      </Link>
 
       <div className="flex min-w-0 flex-1 justify-center">
         <SearchBar />

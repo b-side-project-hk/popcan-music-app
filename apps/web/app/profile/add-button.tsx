@@ -1,4 +1,13 @@
+"use client"
+
+import { usePathname } from "next/navigation"
+
 import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
+
+import { AddDrawerContent } from "./add-drawer-content"
+import { LikedSongsDrawerContent } from "./liked-songs/liked-songs-drawer-content"
+import { ListenedSongsDrawerContent } from "./listened-songs/listened-songs-drawer-content"
 
 function AddIcon() {
   return (
@@ -19,15 +28,32 @@ function AddIcon() {
 }
 
 function AddButton() {
+  const pathname = usePathname()
+  const isLikedSongs = pathname.startsWith("/profile/liked-songs")
+  const isListenedSongs = pathname.startsWith("/profile/listened-songs")
+
   return (
-    <Button
-      type="button"
-      aria-label="Add"
-      className="fixed right-6 bottom-6 z-40 h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90"
-    >
-      <AddIcon />
-      Add
-    </Button>
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            aria-label="Add"
+            className="fixed right-6 bottom-6 z-40 h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90"
+          />
+        }
+      >
+        <AddIcon />
+        Add
+      </DialogTrigger>
+      {isLikedSongs ? (
+        <LikedSongsDrawerContent />
+      ) : isListenedSongs ? (
+        <ListenedSongsDrawerContent />
+      ) : (
+        <AddDrawerContent />
+      )}
+    </Dialog>
   )
 }
 
