@@ -10,7 +10,7 @@ import { SortByButton } from "@/components/sort-by-button"
 
 const PAGE_SIZE = 12
 const LOAD_DELAY_MS = 600
-const SORT_OPTIONS = ["Popularity", "Newest"] as const
+const SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
 type SortOption = (typeof SORT_OPTIONS)[number]
 const YEAR_FILTERS = ["All Year", "2020s", "2010s", "2000s", "1990s", "1980s"] as const
 type YearFilter = (typeof YEAR_FILTERS)[number]
@@ -55,6 +55,11 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
 
     if (sortBy === "Popularity") {
       return [...filtered].sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
+    }
+    if (sortBy === "Oldest") {
+      return [...filtered].sort(
+        (a, b) => new Date(a.releaseDate ?? 0).getTime() - new Date(b.releaseDate ?? 0).getTime(),
+      )
     }
     return [...filtered].sort(
       (a, b) => new Date(b.releaseDate ?? 0).getTime() - new Date(a.releaseDate ?? 0).getTime(),
@@ -119,7 +124,11 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
         >
           {loading ? (
             <>
-              <Disc3 className="size-8 animate-spin text-am-secondary-label" aria-hidden="true" />
+              <Disc3
+                className="size-8 animate-spin text-[#4a4a4f]"
+                strokeWidth={1.25}
+                aria-hidden="true"
+              />
               <span className="sr-only">Loading more songs…</span>
             </>
           ) : null}

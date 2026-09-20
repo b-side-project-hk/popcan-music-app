@@ -12,13 +12,13 @@ import { SortByButton } from "@/components/sort-by-button"
 import { PlaylistCard } from "./playlist-card"
 import { PlaylistListRow } from "./playlist-list-row"
 
-const SORT_OPTIONS = ["Popularity", "Newest"] as const
+const SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
 const MEMBER_FILTERS = ["All members", "My friends"] as const
 type MemberFilter = (typeof MEMBER_FILTERS)[number]
 
 const VIEW_MODES = [
-  { value: "list", label: "List view", icon: List },
   { value: "card", label: "Card view", icon: LayoutGrid },
+  { value: "list", label: "List view", icon: List },
 ] as const
 type ViewMode = (typeof VIEW_MODES)[number]["value"]
 

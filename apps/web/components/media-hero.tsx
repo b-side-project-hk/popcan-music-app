@@ -2,6 +2,7 @@ import { Star } from "lucide-react"
 
 import { AddToListButton } from "@/components/add-to-list-button"
 import { FavoriteButton } from "@/components/favorite-button"
+import { ListenedButton } from "@/components/listened-button"
 import { MediaArtwork } from "@/components/media-artwork"
 import { PlayButton } from "@/components/play-button"
 import { ShareButton } from "@/components/share-button"
@@ -51,6 +52,7 @@ function MediaHero({
           </div>
 
           <FavoriteButton size="lg" />
+          <ListenedButton size="lg" />
         </div>
 
         <div className="flex items-center gap-3">
