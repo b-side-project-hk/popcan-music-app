@@ -1,9 +1,14 @@
 import type { Playlist } from "@workspace/shared/types"
+import { PlaylistActions } from "@/components/playlist-actions"
+import { PlaylistMeta } from "@/components/playlist-meta"
 
-import { PlaylistActions } from "./playlist-actions"
-import { PlaylistMeta } from "./playlist-meta"
-
-function PlaylistListRow({ title, gradient, creator, songCount }: Playlist) {
+function PlaylistListRow({
+  title,
+  gradient,
+  creator,
+  songCount,
+  showSaveButton,
+}: Playlist & { showSaveButton?: boolean }) {
   return (
     <div className="flex items-center gap-3.5 rounded-[8px] px-2 py-3 transition-colors hover:bg-black/[0.045]">
       <div className="relative size-11 shrink-0">
@@ -17,7 +22,7 @@ function PlaylistListRow({ title, gradient, creator, songCount }: Playlist) {
         <PlaylistMeta creator={creator} songCount={songCount} />
       </div>
 
-      <PlaylistActions title={title} />
+      <PlaylistActions title={title} showSaveButton={showSaveButton} />
     </div>
   )
 }

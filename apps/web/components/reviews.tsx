@@ -95,4 +95,4 @@ function Reviews({ reviews }: { reviews: Review[] }) {
   )
 }
 
-export { Reviews }
+export { Reviews, ReviewStars }
