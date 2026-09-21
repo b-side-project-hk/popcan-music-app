@@ -1,9 +1,29 @@
-import { Bookmark } from "lucide-react"
+import { Bookmark, Plus } from "lucide-react"
 
+import type { MockSong } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
+import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
 import { BurstToggleButton } from "@/components/burst-toggle-button"
+import { PlaylistDetailsDrawerContent } from "@/components/playlist-details-drawer-content"
 
-function PlaylistActions({ title, showSaveButton = true }: { title: string; showSaveButton?: boolean }) {
+function PlaylistActions({
+  title,
+  gradient,
+  description,
+  songs,
+  showSaveButton = true,
+  showAddButton = false,
+  canEdit = true,
+}: {
+  title: string
+  gradient: string
+  description: string
+  songs: MockSong[]
+  showSaveButton?: boolean
+  showAddButton?: boolean
+  canEdit?: boolean
+}) {
   return (
     <div className="flex items-center gap-2">
       {showSaveButton ? (
@@ -16,14 +36,44 @@ function PlaylistActions({ title, showSaveButton = true }: { title: string; show
           className="bg-white"
         />
       ) : null}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
-      >
-        View Details
-      </Button>
+      {showAddButton ? (
+        <Dialog>
+          <DialogTrigger
+            render={
+              <Button
+                type="button"
+                aria-label={`Add songs to ${title}`}
+                className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
+              />
+            }
+          >
+            <Plus className="size-3.5" strokeWidth={2.5} />
+            Add
+          </DialogTrigger>
+          <AddSongsToPlaylistDrawerContent title={title} gradient={gradient} />
+        </Dialog>
+      ) : null}
+      <Dialog>
+        <DialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
+            />
+          }
+        >
+          View Details
+        </DialogTrigger>
+        <PlaylistDetailsDrawerContent
+          title={title}
+          gradient={gradient}
+          description={description}
+          songs={songs}
+          canEdit={canEdit}
+        />
+      </Dialog>
     </div>
   )
 }

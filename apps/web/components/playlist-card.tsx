@@ -19,8 +19,12 @@ function PlaylistCard({
   creator,
   songCount,
   songs,
+  gradient,
+  description,
   showSaveButton,
-}: Playlist & { showSaveButton?: boolean }) {
+  showAddButton,
+  canEdit,
+}: Playlist & { showSaveButton?: boolean; showAddButton?: boolean; canEdit?: boolean }) {
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(songs.length / PAGE_SIZE)
   const visibleSongs = songs.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
@@ -86,7 +90,15 @@ function PlaylistCard({
       ) : null}
 
       <div className="pt-3.5">
-        <PlaylistActions title={title} showSaveButton={showSaveButton} />
+        <PlaylistActions
+          title={title}
+          gradient={gradient}
+          description={description}
+          songs={songs}
+          showSaveButton={showSaveButton}
+          showAddButton={showAddButton}
+          canEdit={canEdit}
+        />
       </div>
     </div>
   )

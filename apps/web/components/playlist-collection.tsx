@@ -10,17 +10,21 @@ function PlaylistCollection({
   playlists,
   viewMode,
   showSaveButton = true,
+  showAddButton = false,
+  canEdit = true,
 }: {
   playlists: Playlist[]
   viewMode: ViewMode
   showSaveButton?: boolean
+  showAddButton?: boolean
+  canEdit?: boolean
 }) {
   if (viewMode === "list") {
     return (
       <ul className="flex flex-col">
         {playlists.map((playlist) => (
           <li key={playlist.id} className="border-b border-black/[0.06] last:border-0">
-            <PlaylistListRow {...playlist} showSaveButton={showSaveButton} />
+            <PlaylistListRow {...playlist} showSaveButton={showSaveButton} showAddButton={showAddButton} canEdit={canEdit} />
           </li>
         ))}
       </ul>
@@ -30,7 +34,13 @@ function PlaylistCollection({
   return (
     <div className="flex flex-wrap gap-x-5 gap-y-6">
       {playlists.map((playlist) => (
-        <PlaylistCard key={playlist.id} {...playlist} showSaveButton={showSaveButton} />
+        <PlaylistCard
+          key={playlist.id}
+          {...playlist}
+          showSaveButton={showSaveButton}
+          showAddButton={showAddButton}
+          canEdit={canEdit}
+        />
       ))}
     </div>
   )

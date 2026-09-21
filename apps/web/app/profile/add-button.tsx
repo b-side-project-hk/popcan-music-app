@@ -6,8 +6,11 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 
 import { AddDrawerContent } from "./add-drawer-content"
+import { FollowMemberDrawerContent } from "./community/follow-member-drawer-content"
 import { LikedSongsDrawerContent } from "./liked-songs/liked-songs-drawer-content"
 import { ListenedSongsDrawerContent } from "./listened-songs/listened-songs-drawer-content"
+import { CreatePlaylistDrawerContent } from "./playlists/create-playlist-drawer-content"
+import { SelectSongDrawerContent } from "./reviews/select-song-drawer-content"
 
 function AddIcon() {
   return (
@@ -31,6 +34,9 @@ function AddButton() {
   const pathname = usePathname()
   const isLikedSongs = pathname.startsWith("/profile/liked-songs")
   const isListenedSongs = pathname.startsWith("/profile/listened-songs")
+  const isCommunity = pathname.startsWith("/profile/community")
+  const isReviews = pathname.startsWith("/profile/reviews")
+  const isPlaylists = pathname.startsWith("/profile/playlists")
 
   return (
     <Dialog>
@@ -50,6 +56,12 @@ function AddButton() {
         <LikedSongsDrawerContent />
       ) : isListenedSongs ? (
         <ListenedSongsDrawerContent />
+      ) : isCommunity ? (
+        <FollowMemberDrawerContent />
+      ) : isReviews ? (
+        <SelectSongDrawerContent />
+      ) : isPlaylists ? (
+        <CreatePlaylistDrawerContent />
       ) : (
         <AddDrawerContent />
       )}

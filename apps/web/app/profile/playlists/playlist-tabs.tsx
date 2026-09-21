@@ -37,7 +37,13 @@ function PlaylistTabs({ created, saved }: { created: Playlist[]; saved: Playlist
       {playlists.length === 0 ? (
         <p className="text-[14px] text-am-secondary-label">{EMPTY_MESSAGE[activeTab]}</p>
       ) : (
-        <PlaylistCollection playlists={playlists} viewMode={viewMode} showSaveButton={false} />
+        <PlaylistCollection
+          playlists={playlists}
+          viewMode={viewMode}
+          showSaveButton={false}
+          showAddButton={activeTab === "Created"}
+          canEdit={activeTab === "Created"}
+        />
       )}
     </>
   )

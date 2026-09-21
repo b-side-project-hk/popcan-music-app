@@ -673,3 +673,14 @@ export const FOLLOWERS: CommunityMember[] = [
 export const BLOCKED: CommunityMember[] = [
   { name: "staticnoisebot", initials: "SN", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
 ]
+
+export const SUGGESTED_MEMBERS: CommunityMember[] = [
+  { name: "duskframes", initials: "DF", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
+  { name: "lunarcassette", initials: "LC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { name: "Reeve Landry", initials: "RL", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+  { name: "afterglow.fm", initials: "AF", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+  { name: "quietstaticco", initials: "QS", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+  { name: "Halden Cruz", initials: "HC", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+  { name: "velvetrewind", initials: "VR", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+  { name: "Marisol Bray", initials: "MB", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+]
