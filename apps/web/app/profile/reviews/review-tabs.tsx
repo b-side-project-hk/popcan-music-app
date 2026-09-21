@@ -8,7 +8,7 @@ import { TabBar } from "@/components/tab-bar"
 
 import { ReviewRow } from "./review-row"
 
-const TABS = ["Written", "Liked"] as const
+const TABS = ["Written", "Liked", "Draft"] as const
 type Tab = (typeof TABS)[number]
 
 const SORT_OPTIONS = ["Popularity", "Newest"] as const
@@ -17,12 +17,13 @@ type SortOption = (typeof SORT_OPTIONS)[number]
 const EMPTY_MESSAGE: Record<Tab, string> = {
   Written: "You haven't written any reviews yet.",
   Liked: "You haven't liked any reviews yet.",
+  Draft: "You don't have any draft reviews yet.",
 }
 
 function ReviewTabs({ written, liked }: { written: ProfileReview[]; liked: LikedReview[] }) {
   const [activeTab, setActiveTab] = useState<Tab>("Written")
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
-  const reviews = activeTab === "Written" ? written : liked
+  const reviews = activeTab === "Written" ? written : activeTab === "Liked" ? liked : []
 
   const sortedReviews = useMemo(() => {
     if (sortBy === "Popularity") {

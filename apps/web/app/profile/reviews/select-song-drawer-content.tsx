@@ -1,18 +1,35 @@
+"use client"
+
+import { useState } from "react"
+import { SquarePen } from "lucide-react"
+
+import type { MockSong } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { SongPickerDrawerContent } from "@/components/song-picker-drawer-content"
+import { WriteReviewDrawerContent } from "@/components/write-review-drawer-content"
 
 function SelectSongDrawerContent() {
+  const [selectedSong, setSelectedSong] = useState<MockSong | null>(null)
+
+  if (selectedSong) {
+    return <WriteReviewDrawerContent song={selectedSong} />
+  }
+
   return (
     <SongPickerDrawerContent
       title="Select a song / album"
-      footer={
+      action={(song) => (
         <Button
           type="button"
-          className="h-10 w-fit rounded-full bg-am-red px-6 text-[14px] font-semibold text-white hover:bg-am-red/90"
+          variant="ghost"
+          size="icon"
+          aria-label={`Write a review for ${song.title}`}
+          className="size-8 shrink-0 rounded-full text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
+          onClick={() => setSelectedSong(song)}
         >
-          Next
+          <SquarePen className="size-4" strokeWidth={2} />
         </Button>
-      }
+      )}
     />
   )
 }

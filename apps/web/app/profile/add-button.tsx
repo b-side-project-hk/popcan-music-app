@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 
 import { Button } from "@workspace/ui/components/button"
@@ -32,6 +33,7 @@ function AddIcon() {
 
 function AddButton() {
   const pathname = usePathname()
+  const [instanceKey, setInstanceKey] = useState(0)
   const isLikedSongs = pathname.startsWith("/profile/liked-songs")
   const isListenedSongs = pathname.startsWith("/profile/listened-songs")
   const isCommunity = pathname.startsWith("/profile/community")
@@ -39,7 +41,7 @@ function AddButton() {
   const isPlaylists = pathname.startsWith("/profile/playlists")
 
   return (
-    <Dialog>
+    <Dialog onOpenChangeComplete={(open) => !open && setInstanceKey((key) => key + 1)}>
       <DialogTrigger
         render={
           <Button
@@ -53,17 +55,17 @@ function AddButton() {
         Add
       </DialogTrigger>
       {isLikedSongs ? (
-        <LikedSongsDrawerContent />
+        <LikedSongsDrawerContent key={instanceKey} />
       ) : isListenedSongs ? (
-        <ListenedSongsDrawerContent />
+        <ListenedSongsDrawerContent key={instanceKey} />
       ) : isCommunity ? (
-        <FollowMemberDrawerContent />
+        <FollowMemberDrawerContent key={instanceKey} />
       ) : isReviews ? (
-        <SelectSongDrawerContent />
+        <SelectSongDrawerContent key={instanceKey} />
       ) : isPlaylists ? (
-        <CreatePlaylistDrawerContent />
+        <CreatePlaylistDrawerContent key={instanceKey} />
       ) : (
-        <AddDrawerContent />
+        <AddDrawerContent key={instanceKey} />
       )}
     </Dialog>
   )

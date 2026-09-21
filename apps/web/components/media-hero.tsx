@@ -47,7 +47,12 @@ function MediaHero({
                 </span>
                 <span className="text-[14px] font-medium text-am-secondary-label">/5</span>
               </div>
-              <span className="pt-0.5 text-[13px] text-am-secondary-label">{ratingCount} Ratings</span>
+              <a
+                href="#reviews"
+                className="pt-0.5 text-[13px] text-am-secondary-label underline-offset-2 hover:text-am-label hover:underline"
+              >
+                {ratingCount} Ratings
+              </a>
             </div>
           </div>
 

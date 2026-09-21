@@ -281,6 +281,14 @@ export const ARTISTS: Artist[] = [
           { title: "Wildfire", artist: "Rocco James", gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)" },
         ],
       },
+      {
+        role: "Featuring",
+        count: 3,
+        songs: [
+          { title: "Static Heart", artist: "Juno Vale", gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)" },
+          { title: "Slow Burn", artist: "Faye Winters", gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)" },
+        ],
+      },
     ],
     crossoverArtists: [
       { name: "Sable Cole", initials: "SC", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },

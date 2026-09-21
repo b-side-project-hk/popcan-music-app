@@ -22,6 +22,7 @@ function SongPickerDrawerContent({
   icon,
   fillOnActive,
   getToggleLabels,
+  action,
   footer,
 }: {
   title: string
@@ -29,6 +30,7 @@ function SongPickerDrawerContent({
   icon?: ReactElement<SVGProps<SVGSVGElement>>
   fillOnActive?: boolean
   getToggleLabels?: (song: MockSong) => { activeLabel: string; inactiveLabel: string }
+  action?: (song: MockSong) => ReactNode
   footer?: ReactNode
 }) {
   const [selectedTab, setSelectedTab] = useState<Tab | null>(null)
@@ -75,7 +77,9 @@ function SongPickerDrawerContent({
             <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">{song.title}</p>
             <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">{song.artist}</p>
           </div>
-          {icon && getToggleLabels ? (
+          {action ? (
+            action(song)
+          ) : icon && getToggleLabels ? (
             <BurstToggleButton
               icon={icon}
               activeLabel={getToggleLabels(song).activeLabel}

@@ -38,7 +38,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         ))}
       </ul>
 
-      <Reviews reviews={album.reviews} />
+      <Reviews reviews={album.reviews} media={album} />
     </main>
   )
 }

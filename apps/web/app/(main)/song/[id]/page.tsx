@@ -26,7 +26,7 @@ export default async function SongPage({ params }: { params: Promise<{ id: strin
       />
 
       <Credits credits={song.credits} />
-      <Reviews reviews={song.reviews} />
+      <Reviews reviews={song.reviews} media={song} />
     </main>
   )
 }
