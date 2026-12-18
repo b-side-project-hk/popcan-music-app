@@ -1,31 +1,33 @@
-import Image from "next/image"
+import Form from "next/form"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 
 export default function SignInPage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-[radial-gradient(90%_55%_at_50%_100%,color-mix(in_srgb,var(--am-red)_32%,transparent),color-mix(in_srgb,var(--am-red)_8%,transparent)_60%,transparent)] px-6 py-12">
-      <div className="flex items-center text-[36px] leading-none font-semibold tracking-[-0.02em] text-am-label">
-        <Image src="/logo.svg" alt="" width={60} height={60} className="-mr-1.5" />
-        PopCan
-      </div>
-
+    <>
       <h1 className="mt-7 text-center text-xl tracking-[-0.01em] text-muted-foreground">
         Sign In or Create Your Account
       </h1>
 
       <div className="mt-12 flex w-full max-w-sm flex-col gap-3">
-        <Input
-          type="email"
-          aria-label="Email"
-          placeholder="email"
-          autoComplete="email"
-          className="h-10 rounded-2xl px-4 shadow-sm"
-        />
-        <Button variant="secondary" className="h-10 rounded-full bg-foreground/10 hover:bg-foreground/15">
-          Continue with Email
-        </Button>
+        <Form action="/sign-in/verify" className="flex flex-col gap-3">
+          <Input
+            type="email"
+            required
+            aria-label="Email"
+            placeholder="email"
+            autoComplete="email"
+            className="h-10 rounded-2xl px-4 shadow-sm"
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            className="h-10 rounded-full bg-foreground/10 hover:bg-foreground/15"
+          >
+            Continue with Email
+          </Button>
+        </Form>
 
         <div className="my-3 flex items-center gap-6 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
           or
@@ -38,6 +40,6 @@ export default function SignInPage() {
           Continue with Google
         </Button>
       </div>
-    </main>
+    </>
   )
 }
