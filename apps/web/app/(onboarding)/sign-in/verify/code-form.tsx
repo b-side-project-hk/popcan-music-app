@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Form from "next/form"
 
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -18,7 +19,7 @@ export function CodeForm() {
   }
 
   return (
-    <>
+    <Form action="/sign-in/terms" className="flex flex-col gap-3">
       <div className="group relative grid grid-cols-6 gap-2">
         {Array.from({ length: CODE_LENGTH }, (_, index) => (
           <div
@@ -50,12 +51,12 @@ export function CodeForm() {
         />
       </div>
 
-      <Button className="h-10 rounded-full" disabled={code.length < CODE_LENGTH}>
+      <Button type="submit" className="h-10 rounded-full" disabled={code.length < CODE_LENGTH}>
         Confirm
       </Button>
       <Button variant="secondary" className="h-10 rounded-full bg-foreground/10 hover:bg-foreground/15">
         Resend
       </Button>
-    </>
+    </Form>
   )
 }
