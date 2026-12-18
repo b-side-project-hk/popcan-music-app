@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
 
@@ -45,9 +46,10 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 
       <Link
         href="/"
-        className="shrink-0 text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label"
+        className="flex shrink-0 items-center gap-[3px] text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label"
       >
-        Music
+        <Image src="/logo.svg" alt="" width={36} height={36} className="-mr-2" />
+        PopCan
       </Link>
 
       <div className="flex min-w-0 flex-1 justify-center">
