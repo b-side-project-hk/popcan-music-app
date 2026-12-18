@@ -3,9 +3,12 @@ import Form from "next/form"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 
+import { Logo } from "../logo"
+
 export default function SignInPage() {
   return (
     <>
+      <Logo />
       <h1 className="mt-7 text-center text-xl tracking-[-0.01em] text-muted-foreground">
         Sign In or Create Your Account
       </h1>
