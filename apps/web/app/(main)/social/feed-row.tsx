@@ -50,7 +50,7 @@ function FeedRow({ item }: { item: FeedItem }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="text-[13.5px] text-am-secondary-label">
               {name} {ACTION_LABEL[item.kind]}
             </span>
