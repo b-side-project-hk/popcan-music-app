@@ -1,21 +1,8 @@
 import Link from "next/link"
 
-import type { CommunityMember, FeedItem, MediaRef } from "@workspace/shared/types"
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import type { FeedItem, MediaRef } from "@workspace/shared/types"
+import { MemberAvatar } from "@/components/member-avatar"
 import { ReviewLikeButton, ReviewStars } from "@/components/reviews"
-
-function MemberAvatar({ member, className }: { member: CommunityMember; className: string }) {
-  return (
-    <Avatar className={className}>
-      <AvatarFallback
-        className="text-[12px] font-semibold text-white/90"
-        style={{ backgroundImage: member.gradient }}
-      >
-        {member.initials}
-      </AvatarFallback>
-    </Avatar>
-  )
-}
 
 function MediaLink({ media }: { media: MediaRef }) {
   return (

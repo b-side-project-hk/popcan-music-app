@@ -136,3 +136,10 @@ export type FeedItem = {
   | { kind: "like" | "listen"; media: MediaRef }
   | { kind: "follow"; followed: CommunityMember }
 )
+
+export type NotificationItem = {
+  id: string
+  member: CommunityMember
+  time: string
+  isNew?: boolean
+} & ({ kind: "follow" } | { kind: "like"; review: MediaRef })

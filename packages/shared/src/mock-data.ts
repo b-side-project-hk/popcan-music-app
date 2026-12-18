@@ -1,4 +1,4 @@
-import type { Album, Artist, CommunityMember, FeedItem, LikedReview, MediaRef, MockArtist, MockLibraryMedia, MockSong, Playlist, ProfileReview, Review, Song, UserProfile } from "./types.js"
+import type { Album, Artist, CommunityMember, FeedItem, LikedReview, MediaRef, MockArtist, MockLibraryMedia, MockSong, NotificationItem, Playlist, ProfileReview, Review, Song, UserProfile } from "./types.js"
 
 export const CURRENT_USER: CommunityMember = {
   id: "robin-hale",
@@ -767,6 +767,19 @@ export const FEED_ITEMS: FeedItem[] = [
   { id: "7", member: waveridr, time: "2d", kind: "listen", media: mediaRefOf(stupidSong, "Song") },
   { id: "8", member: kaiCodes, time: "2d", kind: "follow", followed: FOLLOWERS[4]! },
   { id: "9", member: waveridr, time: "3d", kind: "like", media: mediaRefOf(dandelionAlbum, "Album") },
+]
+
+export const NOTIFICATIONS: NotificationItem[] = [
+  { id: "1", member: FOLLOWERS[0]!, time: "5m", isNew: true, kind: "follow" },
+  { id: "2", member: waveridr, time: "20m", isNew: true, kind: "like", review: WRITTEN_REVIEWS[0]! },
+  { id: "3", member: FOLLOWERS[1]!, time: "1h", isNew: true, kind: "like", review: WRITTEN_REVIEWS[1]! },
+  { id: "4", member: kaiCodes, time: "4h", kind: "like", review: WRITTEN_REVIEWS[0]! },
+  { id: "5", member: FOLLOWERS[2]!, time: "9h", kind: "follow" },
+  { id: "6", member: sundeckstereo, time: "1d", kind: "like", review: WRITTEN_REVIEWS[2]! },
+  { id: "7", member: FOLLOWERS[3]!, time: "2d", kind: "follow" },
+  { id: "8", member: nightowlfm, time: "3d", kind: "like", review: WRITTEN_REVIEWS[1]! },
+  { id: "9", member: FOLLOWERS[4]!, time: "5d", kind: "follow" },
+  { id: "10", member: yingyangman, time: "1w", kind: "like", review: WRITTEN_REVIEWS[2]! },
 ]
 
 const USER_BIOS: Record<string, string> = {

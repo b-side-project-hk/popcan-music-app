@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
+import { Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
@@ -17,6 +17,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
 import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
+import { NotificationsMenu } from "@/components/notifications-menu"
 import { SearchBar } from "@/components/search-bar"
 import { SettingsDialogContent } from "@/components/settings-dialog"
 
@@ -57,9 +58,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Notifications">
-          <Bell />
-        </Button>
+        <NotificationsMenu />
 
         <DropdownMenu>
           <DropdownMenuTrigger
