@@ -1,4 +1,11 @@
-import type { Album, Artist, CommunityMember, LikedReview, MockArtist, MockLibraryMedia, MockSong, Playlist, ProfileReview, Review, Song } from "./types.js"
+import type { Album, Artist, CommunityMember, FeedItem, LikedReview, MediaRef, MockArtist, MockLibraryMedia, MockSong, NotificationItem, Playlist, ProfileReview, Review, Song, UserProfile } from "./types.js"
+
+export const CURRENT_USER: CommunityMember = {
+  id: "robin-hale",
+  name: "Robin Hale",
+  initials: "RH",
+  gradient: "linear-gradient(150deg, #fa233b, #7f1020)",
+}
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -475,19 +482,25 @@ export function getAlbumById(id: string) {
   return ALBUMS.find((album) => album.id === id)
 }
 
-function reviewOf(
+function mediaRefOf(
   media: { id: string; title: string; artist: string; gradient: string },
   mediaType: "Song" | "Album",
-  overrides: { rating: number; text: string; likes: number },
-): ProfileReview {
+): MediaRef {
   return {
     mediaId: media.id,
     mediaType,
     mediaTitle: media.title,
     mediaArtist: media.artist,
     gradient: media.gradient,
-    ...overrides,
   }
+}
+
+function reviewOf(
+  media: { id: string; title: string; artist: string; gradient: string },
+  mediaType: "Song" | "Album",
+  overrides: { rating: number; text: string; likes: number },
+): ProfileReview {
+  return { ...mediaRefOf(media, mediaType), ...overrides }
 }
 
 function likedReviewOf(
@@ -538,7 +551,7 @@ export const PLAYLISTS: Playlist[] = [
     title: "Late Night Drive",
     description: "Slow-burning synths and low-key basslines for empty highways after midnight.",
     gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
-    creator: "Sunny Wong",
+    creator: CURRENT_USER.name,
     songCount: 24,
     songs: ALL_SONGS.slice(0, 6),
   },
@@ -574,7 +587,7 @@ export const PLAYLISTS: Playlist[] = [
     title: "Sunday Morning",
     description: "Easygoing tracks for slow starts and second cups of coffee.",
     gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
-    creator: "Sunny Wong",
+    creator: CURRENT_USER.name,
     songCount: 12,
     songs: ALL_SONGS.slice(24, 26),
   },
@@ -663,23 +676,23 @@ export const LIKED_MEDIA: MockLibraryMedia[] = [
 ]
 
 export const FOLLOWING: CommunityMember[] = [
-  { name: "yingyangman", initials: "YM", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
-  { name: "waveridr", initials: "WR", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
-  { name: "kai.codes", initials: "KC", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
-  { name: "sundeckstereo", initials: "SS", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
-  { name: "nightowlfm", initials: "NF", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+  { id: "yingyangman", name: "yingyangman", initials: "YM", gradient: "linear-gradient(150deg, #64748b, #1e293b)" },
+  { id: "waveridr", name: "waveridr", initials: "WR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
+  { id: "kai-codes", name: "kai.codes", initials: "KC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { id: "sundeckstereo", name: "sundeckstereo", initials: "SS", gradient: "linear-gradient(150deg, #ff8a3d, #c94f1b)" },
+  { id: "nightowlfm", name: "nightowlfm", initials: "NF", gradient: "linear-gradient(150deg, #0ea5e9, #082f49)" },
 ]
 
 export const FOLLOWERS: CommunityMember[] = [
-  { name: "Ansherina Torres", initials: "AT", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
-  { name: "reeve.b", initials: "RB", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
-  { name: "static.hearts", initials: "SH", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
-  { name: "porchlightradio", initials: "PR", gradient: "linear-gradient(150deg, #a3e635, #1a2e05)" },
-  { name: "meadow.tapes", initials: "MT", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+  { id: "ansherina-torres", name: "Ansherina Torres", initials: "AT", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+  { id: "reeve-b", name: "reeve.b", initials: "RB", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+  { id: "static-hearts", name: "static.hearts", initials: "SH", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+  { id: "porchlightradio", name: "porchlightradio", initials: "PR", gradient: "linear-gradient(150deg, #a3e635, #1a2e05)" },
+  { id: "meadow-tapes", name: "meadow.tapes", initials: "MT", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
 ]
 
 export const BLOCKED: CommunityMember[] = [
-  { name: "staticnoisebot", initials: "SN", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
+  { id: "staticnoisebot", name: "staticnoisebot", initials: "SN", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
 ]
 
 export const SUGGESTED_GENRES: string[] = [
@@ -696,12 +709,142 @@ export const SUGGESTED_GENRES: string[] = [
 ]
 
 export const SUGGESTED_MEMBERS: CommunityMember[] = [
-  { name: "duskframes", initials: "DF", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
-  { name: "lunarcassette", initials: "LC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
-  { name: "Reeve Landry", initials: "RL", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
-  { name: "afterglow.fm", initials: "AF", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
-  { name: "quietstaticco", initials: "QS", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
-  { name: "Halden Cruz", initials: "HC", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
-  { name: "velvetrewind", initials: "VR", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
-  { name: "Marisol Bray", initials: "MB", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+  { id: "duskframes", name: "duskframes", initials: "DF", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
+  { id: "lunarcassette", name: "lunarcassette", initials: "LC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { id: "reeve-landry", name: "Reeve Landry", initials: "RL", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+  { id: "afterglow-fm", name: "afterglow.fm", initials: "AF", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+  { id: "quietstaticco", name: "quietstaticco", initials: "QS", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+  { id: "halden-cruz", name: "Halden Cruz", initials: "HC", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+  { id: "velvetrewind", name: "velvetrewind", initials: "VR", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+  { id: "marisol-bray", name: "Marisol Bray", initials: "MB", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
 ]
+
+const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] = FOLLOWING as [
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+]
+
+export const FEED_ITEMS: FeedItem[] = [
+  {
+    id: "1",
+    member: waveridr,
+    time: "2h",
+    kind: "review",
+    review: reviewOf(midnightGlowSong, "Song", {
+      rating: 4.5,
+      text: "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
+      likes: 12,
+    }),
+  },
+  {
+    id: "2",
+    member: kaiCodes,
+    time: "3h",
+    kind: "review",
+    review: reviewOf(midnightGlowSong, "Song", {
+      rating: 4,
+      text: "Solid production, love the vocal layering in the bridge.",
+      likes: 3,
+    }),
+  },
+  { id: "3", member: sundeckstereo, time: "5h", kind: "like", media: mediaRefOf(neonTideSong, "Song") },
+  { id: "4", member: nightowlfm, time: "8h", kind: "listen", media: mediaRefOf(dandelionAlbum, "Album") },
+  { id: "5", member: yingyangman, time: "1d", kind: "follow", followed: SUGGESTED_MEMBERS[2]! },
+  {
+    id: "6",
+    member: sundeckstereo,
+    time: "1d",
+    kind: "review",
+    review: reviewOf(electricBloomSong, "Song", {
+      rating: 5,
+      text: "This is the song of the summer, no debate.",
+      likes: 27,
+    }),
+  },
+  { id: "7", member: waveridr, time: "2d", kind: "listen", media: mediaRefOf(stupidSong, "Song") },
+  { id: "8", member: kaiCodes, time: "2d", kind: "follow", followed: FOLLOWERS[4]! },
+  { id: "9", member: waveridr, time: "3d", kind: "like", media: mediaRefOf(dandelionAlbum, "Album") },
+]
+
+export const NOTIFICATIONS: NotificationItem[] = [
+  { id: "1", member: FOLLOWERS[0]!, time: "5m", isNew: true, kind: "follow" },
+  { id: "2", member: waveridr, time: "20m", isNew: true, kind: "like", review: WRITTEN_REVIEWS[0]! },
+  { id: "3", member: FOLLOWERS[1]!, time: "1h", isNew: true, kind: "like", review: WRITTEN_REVIEWS[1]! },
+  { id: "4", member: kaiCodes, time: "4h", kind: "like", review: WRITTEN_REVIEWS[0]! },
+  { id: "5", member: FOLLOWERS[2]!, time: "9h", kind: "follow" },
+  { id: "6", member: sundeckstereo, time: "1d", kind: "like", review: WRITTEN_REVIEWS[2]! },
+  { id: "7", member: FOLLOWERS[3]!, time: "2d", kind: "follow" },
+  { id: "8", member: nightowlfm, time: "3d", kind: "like", review: WRITTEN_REVIEWS[1]! },
+  { id: "9", member: FOLLOWERS[4]!, time: "5d", kind: "follow" },
+  { id: "10", member: yingyangman, time: "1w", kind: "like", review: WRITTEN_REVIEWS[2]! },
+]
+
+const USER_BIOS: Record<string, string> = {
+  yingyangman: "Long-form opinions about short songs. Always listening to the bridge.",
+  waveridr: "Night drives and synth pads. Building the perfect after-midnight playlist.",
+  "kai-codes": "Writes code by day, picks apart vocal layering by night.",
+  sundeckstereo: "Chasing the song of the summer, all year round.",
+  nightowlfm: "Basslines over everything. Mostly awake after 1am.",
+  "ansherina-torres": "Lyrics first. Keeps a notebook of favourite lines.",
+  "reeve-b": "Here for the hooks. Skips long outros.",
+  "static-hearts": "B-sides, deep cuts and early demos.",
+  porchlightradio: "Albums front to back, never on shuffle.",
+  "meadow-tapes": "Cassette collector with a soft spot for warm production.",
+  "reeve-landry": "Singer-songwriter sharing what's on repeat between sessions.",
+}
+
+const USER_INTERESTS: Record<string, string[]> = {
+  waveridr: ["Electronic", "Pop", "Indie"],
+  "kai-codes": ["R&B", "Hip-Hop"],
+  sundeckstereo: ["Pop", "K-Pop"],
+  nightowlfm: ["Jazz", "Electronic"],
+  porchlightradio: ["Rock", "Country", "Indie"],
+  "reeve-landry": ["Indie"],
+}
+
+export function getUserById(id: string): UserProfile | undefined {
+  if (id === CURRENT_USER.id) {
+    return {
+      ...CURRENT_USER,
+      bio: "Collecting songs worth a second listen.",
+      interests: [],
+      listened: LISTENED_MEDIA,
+      liked: LIKED_MEDIA,
+      reviewed: WRITTEN_REVIEWS.map(({ mediaTitle, mediaArtist, gradient, rating }) => ({
+        title: mediaTitle,
+        artist: mediaArtist,
+        gradient,
+        rating,
+      })),
+    }
+  }
+
+  const members = [...FOLLOWING, ...FOLLOWERS, ...BLOCKED, ...SUGGESTED_MEMBERS]
+  const index = members.findIndex((member) => member.id === id)
+  const member = members[index]
+  if (!member) return undefined
+
+  const activity = FEED_ITEMS.filter((item) => item.member.id === id)
+  const activityMedia = (kind: "like" | "listen") =>
+    activity.flatMap((item) =>
+      item.kind === kind
+        ? [{ title: item.media.mediaTitle, artist: item.media.mediaArtist, gradient: item.media.gradient }]
+        : [],
+    )
+
+  return {
+    ...member,
+    bio: USER_BIOS[id] ?? "",
+    interests: USER_INTERESTS[id] ?? [],
+    listened: [...activityMedia("listen"), ...ALL_SONGS.slice(index, index + 8)],
+    liked: [...activityMedia("like"), ...ALL_SONGS.slice(index + 20, index + 26)],
+    reviewed: [...SONGS, ...ALBUMS].flatMap((media) =>
+      media.reviews
+        .filter((review) => review.reviewer === member.name)
+        .map(({ rating }) => ({ title: media.title, artist: media.artist, gradient: media.gradient, rating })),
+    ),
+  }
+}

@@ -1,10 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 
+import { CURRENT_USER } from "@workspace/shared/mock-data"
+import { buttonVariants } from "@workspace/ui/components/button"
+import { DialogClose } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { cn } from "@workspace/ui/lib/utils"
 import { SelectMenu } from "@/components/select-menu"
 import { SettingsInterestsField } from "@/components/settings-interests-field"
 import { SettingsProfilePictureField } from "@/components/settings-profile-picture-field"
@@ -95,6 +100,17 @@ function SettingsProfileTab() {
       </label>
 
       <SettingsInterestsField />
+
+      <DialogClose
+        nativeButton={false}
+        render={<Link href={`/user/${CURRENT_USER.id}`} />}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "h-9 self-start rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label",
+        )}
+      >
+        Preview my profile
+      </DialogClose>
     </div>
   )
 }

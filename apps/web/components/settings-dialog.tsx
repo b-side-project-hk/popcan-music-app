@@ -8,8 +8,9 @@ import { DialogClose, DialogContent, DialogTitle } from "@workspace/ui/component
 import { cn } from "@workspace/ui/lib/utils"
 import { SelectMenu } from "@/components/select-menu"
 import { FIELD_CLASS, SettingsProfileTab } from "@/components/settings-profile-tab"
+import { SettingsSecurityTab } from "@/components/settings-security-tab"
 
-const TABS = ["Profile", "Security and Sign-in", "Display Language", "Privacy"] as const
+const TABS = ["Profile", "Security and Sign-in", "Preference", "Privacy"] as const
 
 const PROFILE_VISIBILITY_OPTIONS = ["Public", "Friends", "Only me"] as const
 type ProfileVisibility = (typeof PROFILE_VISIBILITY_OPTIONS)[number]
@@ -51,7 +52,9 @@ function SettingsDialogContent() {
         <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
           {activeTab === "Profile" && <SettingsProfileTab />}
 
-          {activeTab === "Display Language" && (
+          {activeTab === "Security and Sign-in" && <SettingsSecurityTab />}
+
+          {activeTab === "Preference" && (
             <div className="flex flex-col gap-5">
               <h3 className="text-[15px] font-semibold text-am-label">Display Language</h3>
               <div className="flex flex-col gap-1.5">

@@ -10,6 +10,7 @@ export type MockSong = {
   gradient: string
   plays?: number
   releaseDate?: string
+  rating?: number
 }
 
 export type Credit = {
@@ -84,12 +85,15 @@ export type Playlist = {
   songs: MockSong[]
 }
 
-export type ProfileReview = {
+export type MediaRef = {
   mediaId: string
   mediaType: "Song" | "Album"
   mediaTitle: string
   mediaArtist: string
   gradient: string
+}
+
+export type ProfileReview = MediaRef & {
   rating: number
   text: string
   likes: number
@@ -109,7 +113,33 @@ export type MockLibraryMedia = {
 }
 
 export type CommunityMember = {
+  id: string
   name: string
   initials: string
   gradient: string
 }
+
+export type UserProfile = CommunityMember & {
+  bio: string
+  interests: string[]
+  listened: MockSong[]
+  liked: MockSong[]
+  reviewed: MockSong[]
+}
+
+export type FeedItem = {
+  id: string
+  member: CommunityMember
+  time: string
+} & (
+  | { kind: "review"; review: ProfileReview }
+  | { kind: "like" | "listen"; media: MediaRef }
+  | { kind: "follow"; followed: CommunityMember }
+)
+
+export type NotificationItem = {
+  id: string
+  member: CommunityMember
+  time: string
+  isNew?: boolean
+} & ({ kind: "follow" } | { kind: "like"; review: MediaRef })

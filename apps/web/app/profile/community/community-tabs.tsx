@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 
 import type { CommunityMember } from "@workspace/shared/types"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
 import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
+import { cn } from "@workspace/ui/lib/utils"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { TabBar } from "@/components/tab-bar"
 
@@ -56,14 +58,15 @@ function CommunityTabs({
 
               {showMemberActions ? (
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
+                  <Link
+                    href={`/user/${member.id}`}
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label",
+                    )}
                   >
                     Go to Profile
-                  </Button>
+                  </Link>
                   <MoreOptionsButton label={`More options for ${member.name}`}>
                     <DropdownMenuItem>Block user</DropdownMenuItem>
                   </MoreOptionsButton>
