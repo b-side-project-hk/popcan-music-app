@@ -84,12 +84,15 @@ export type Playlist = {
   songs: MockSong[]
 }
 
-export type ProfileReview = {
+export type MediaRef = {
   mediaId: string
   mediaType: "Song" | "Album"
   mediaTitle: string
   mediaArtist: string
   gradient: string
+}
+
+export type ProfileReview = MediaRef & {
   rating: number
   text: string
   likes: number
@@ -113,3 +116,13 @@ export type CommunityMember = {
   initials: string
   gradient: string
 }
+
+export type FeedItem = {
+  id: string
+  member: CommunityMember
+  time: string
+} & (
+  | { kind: "review"; review: ProfileReview }
+  | { kind: "like" | "listen"; media: MediaRef }
+  | { kind: "follow"; followed: CommunityMember }
+)

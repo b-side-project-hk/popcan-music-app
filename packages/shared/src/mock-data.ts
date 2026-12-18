@@ -1,4 +1,4 @@
-import type { Album, Artist, CommunityMember, LikedReview, MockArtist, MockLibraryMedia, MockSong, Playlist, ProfileReview, Review, Song } from "./types.js"
+import type { Album, Artist, CommunityMember, FeedItem, LikedReview, MediaRef, MockArtist, MockLibraryMedia, MockSong, Playlist, ProfileReview, Review, Song } from "./types.js"
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -475,19 +475,25 @@ export function getAlbumById(id: string) {
   return ALBUMS.find((album) => album.id === id)
 }
 
-function reviewOf(
+function mediaRefOf(
   media: { id: string; title: string; artist: string; gradient: string },
   mediaType: "Song" | "Album",
-  overrides: { rating: number; text: string; likes: number },
-): ProfileReview {
+): MediaRef {
   return {
     mediaId: media.id,
     mediaType,
     mediaTitle: media.title,
     mediaArtist: media.artist,
     gradient: media.gradient,
-    ...overrides,
   }
+}
+
+function reviewOf(
+  media: { id: string; title: string; artist: string; gradient: string },
+  mediaType: "Song" | "Album",
+  overrides: { rating: number; text: string; likes: number },
+): ProfileReview {
+  return { ...mediaRefOf(media, mediaType), ...overrides }
 }
 
 function likedReviewOf(
@@ -663,11 +669,11 @@ export const LIKED_MEDIA: MockLibraryMedia[] = [
 ]
 
 export const FOLLOWING: CommunityMember[] = [
-  { name: "yingyangman", initials: "YM", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
-  { name: "waveridr", initials: "WR", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
-  { name: "kai.codes", initials: "KC", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
-  { name: "sundeckstereo", initials: "SS", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
-  { name: "nightowlfm", initials: "NF", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+  { name: "yingyangman", initials: "YM", gradient: "linear-gradient(150deg, #64748b, #1e293b)" },
+  { name: "waveridr", initials: "WR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
+  { name: "kai.codes", initials: "KC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { name: "sundeckstereo", initials: "SS", gradient: "linear-gradient(150deg, #ff8a3d, #c94f1b)" },
+  { name: "nightowlfm", initials: "NF", gradient: "linear-gradient(150deg, #0ea5e9, #082f49)" },
 ]
 
 export const FOLLOWERS: CommunityMember[] = [
@@ -704,4 +710,54 @@ export const SUGGESTED_MEMBERS: CommunityMember[] = [
   { name: "Halden Cruz", initials: "HC", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
   { name: "velvetrewind", initials: "VR", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
   { name: "Marisol Bray", initials: "MB", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+]
+
+const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] = FOLLOWING as [
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+  CommunityMember,
+]
+
+export const FEED_ITEMS: FeedItem[] = [
+  {
+    id: "1",
+    member: waveridr,
+    time: "2h",
+    kind: "review",
+    review: reviewOf(midnightGlowSong, "Song", {
+      rating: 4.5,
+      text: "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
+      likes: 12,
+    }),
+  },
+  {
+    id: "2",
+    member: kaiCodes,
+    time: "3h",
+    kind: "review",
+    review: reviewOf(midnightGlowSong, "Song", {
+      rating: 4,
+      text: "Solid production, love the vocal layering in the bridge.",
+      likes: 3,
+    }),
+  },
+  { id: "3", member: sundeckstereo, time: "5h", kind: "like", media: mediaRefOf(neonTideSong, "Song") },
+  { id: "4", member: nightowlfm, time: "8h", kind: "listen", media: mediaRefOf(dandelionAlbum, "Album") },
+  { id: "5", member: yingyangman, time: "1d", kind: "follow", followed: SUGGESTED_MEMBERS[2]! },
+  {
+    id: "6",
+    member: sundeckstereo,
+    time: "1d",
+    kind: "review",
+    review: reviewOf(electricBloomSong, "Song", {
+      rating: 5,
+      text: "This is the song of the summer, no debate.",
+      likes: 27,
+    }),
+  },
+  { id: "7", member: waveridr, time: "2d", kind: "listen", media: mediaRefOf(stupidSong, "Song") },
+  { id: "8", member: kaiCodes, time: "2d", kind: "follow", followed: FOLLOWERS[4]! },
+  { id: "9", member: waveridr, time: "3d", kind: "like", media: mediaRefOf(dandelionAlbum, "Album") },
 ]

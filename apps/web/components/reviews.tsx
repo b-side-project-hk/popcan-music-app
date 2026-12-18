@@ -179,4 +179,4 @@ function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
   )
 }
 
-export { Reviews, ReviewStars }
+export { ReviewLikeButton, Reviews, ReviewStars }
