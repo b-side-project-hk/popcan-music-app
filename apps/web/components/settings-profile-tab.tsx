@@ -99,4 +99,4 @@ function SettingsProfileTab() {
   )
 }
 
-export { SettingsProfileTab }
+export { FIELD_CLASS, SettingsProfileTab }
