@@ -7,6 +7,8 @@ export const CURRENT_USER: CommunityMember = {
   gradient: "linear-gradient(150deg, #fa233b, #7f1020)",
 }
 
+export const CURRENT_USER_EMAIL = "robin.hale@example.com"
+
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
   { name: "Kai Sutton", initials: "KS", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
