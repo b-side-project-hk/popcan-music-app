@@ -10,7 +10,7 @@ import { SelectMenu } from "@/components/select-menu"
 import { FIELD_CLASS, SettingsProfileTab } from "@/components/settings-profile-tab"
 import { SettingsSecurityTab } from "@/components/settings-security-tab"
 
-const TABS = ["Profile", "Security and Sign-in", "Display Language", "Privacy"] as const
+const TABS = ["Profile", "Security and Sign-in", "Preference", "Privacy"] as const
 
 const PROFILE_VISIBILITY_OPTIONS = ["Public", "Friends", "Only me"] as const
 type ProfileVisibility = (typeof PROFILE_VISIBILITY_OPTIONS)[number]
@@ -54,7 +54,7 @@ function SettingsDialogContent() {
 
           {activeTab === "Security and Sign-in" && <SettingsSecurityTab />}
 
-          {activeTab === "Display Language" && (
+          {activeTab === "Preference" && (
             <div className="flex flex-col gap-5">
               <h3 className="text-[15px] font-semibold text-am-label">Display Language</h3>
               <div className="flex flex-col gap-1.5">
