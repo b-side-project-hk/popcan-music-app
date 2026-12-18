@@ -48,11 +48,18 @@ const ACTION_LABEL: Record<FeedItem["kind"], string> = {
 }
 
 function FeedRow({ item }: { item: FeedItem }) {
-  const name = <span className="font-semibold text-am-label">{item.member.name}</span>
+  const profileHref = `/user/${item.member.id}`
+  const name = (
+    <Link href={profileHref} className="font-semibold text-am-label hover:underline">
+      {item.member.name}
+    </Link>
+  )
 
   return (
     <li className="flex gap-3.5 border-b border-black/[0.06] py-5 last:border-0">
-      <MemberAvatar member={item.member} className="size-9" />
+      <Link href={profileHref} tabIndex={-1} aria-hidden="true" className="h-fit shrink-0">
+        <MemberAvatar member={item.member} className="size-9" />
+      </Link>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
@@ -78,10 +85,12 @@ function FeedRow({ item }: { item: FeedItem }) {
         {item.kind === "like" || item.kind === "listen" ? <MediaLink media={item.media} /> : null}
 
         {item.kind === "follow" ? (
-          <div className="mt-2.5 flex items-center gap-3">
+          <Link href={`/user/${item.followed.id}`} className="group mt-2.5 flex w-fit max-w-full items-center gap-3">
             <MemberAvatar member={item.followed} className="size-11" />
-            <span className="truncate text-[13.5px] font-semibold text-am-label">{item.followed.name}</span>
-          </div>
+            <span className="truncate text-[13.5px] font-semibold text-am-label group-hover:underline">
+              {item.followed.name}
+            </span>
+          </Link>
         ) : null}
       </div>
     </li>

@@ -10,6 +10,7 @@ export type MockSong = {
   gradient: string
   plays?: number
   releaseDate?: string
+  rating?: number
 }
 
 export type Credit = {
@@ -112,9 +113,18 @@ export type MockLibraryMedia = {
 }
 
 export type CommunityMember = {
+  id: string
   name: string
   initials: string
   gradient: string
+}
+
+export type UserProfile = CommunityMember & {
+  bio: string
+  interests: string[]
+  listened: MockSong[]
+  liked: MockSong[]
+  reviewed: MockSong[]
 }
 
 export type FeedItem = {

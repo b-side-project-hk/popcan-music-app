@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import { X } from "lucide-react"
 
 import { SUGGESTED_GENRES } from "@workspace/shared/mock-data"
@@ -20,9 +20,10 @@ import {
   ComboboxInput,
   ComboboxInputGroup,
 } from "@workspace/ui/components/combobox"
+import { InterestsContext } from "@/components/interests-provider"
 
 function SettingsInterestsField() {
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [selectedGenres, setSelectedGenres] = useContext(InterestsContext)
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const highlightedGenre = useRef<string | undefined>(undefined)

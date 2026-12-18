@@ -12,11 +12,15 @@ function SongRow({ id, title, songs }: { id: string; title: string; songs: MockS
       >
         {title}
       </h2>
-      <CarouselRow>
-        {songs.map((song) => (
-          <SongCard key={song.title} {...song} />
-        ))}
-      </CarouselRow>
+      {songs.length === 0 ? (
+        <p className="text-[14px] text-am-secondary-label">Nothing here yet.</p>
+      ) : (
+        <CarouselRow>
+          {songs.map((song) => (
+            <SongCard key={song.title} {...song} />
+          ))}
+        </CarouselRow>
+      )}
     </section>
   )
 }

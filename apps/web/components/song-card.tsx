@@ -1,6 +1,7 @@
 import type { MockSong } from "@workspace/shared/types"
+import { ReviewStars } from "@/components/reviews"
 
-function SongCard({ title, artist, gradient }: MockSong) {
+function SongCard({ title, artist, gradient, rating }: MockSong) {
   return (
     <div className="w-40 shrink-0">
       <div
@@ -19,6 +20,11 @@ function SongCard({ title, artist, gradient }: MockSong) {
       <div className="pt-2.5">
         <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">{title}</p>
         <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">{artist}</p>
+        {rating !== undefined ? (
+          <div className="pt-1.5">
+            <ReviewStars rating={rating} />
+          </div>
+        ) : null}
       </div>
     </div>
   )
