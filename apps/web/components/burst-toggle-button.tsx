@@ -20,6 +20,7 @@ function BurstToggleButton({
   size = "default",
   variant = "ghost",
   className,
+  fillOnActive = true,
 }: {
   icon: ReactElement<SVGProps<SVGSVGElement>>
   activeLabel: string
@@ -27,6 +28,7 @@ function BurstToggleButton({
   size?: keyof typeof SIZES
   variant?: "ghost" | "outline"
   className?: string
+  fillOnActive?: boolean
 }) {
   const [active, setActive] = useState(false)
   const [burstId, setBurstId] = useState(0)
@@ -64,7 +66,7 @@ function BurstToggleButton({
       {cloneElement(icon, {
         key: burstId,
         className: cn(iconSize, burstId > 0 && "animate-heart-pop"),
-        fill: active ? "currentColor" : "none",
+        fill: active && fillOnActive ? "currentColor" : "none",
         strokeWidth: 2,
       })}
       {burstId > 0

@@ -1,0 +1,106 @@
+"use client"
+
+import { useRef, useState } from "react"
+import { X } from "lucide-react"
+
+import { SUGGESTED_GENRES } from "@workspace/shared/mock-data"
+import {
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxPositioner,
+  ComboboxPortal,
+} from "@workspace/ui/components/combobox-popup"
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChipRemove,
+  ComboboxChips,
+  ComboboxInput,
+  ComboboxInputGroup,
+} from "@workspace/ui/components/combobox"
+
+function SettingsInterestsField() {
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
+  const [query, setQuery] = useState("")
+  const [open, setOpen] = useState(false)
+  const highlightedGenre = useRef<string | undefined>(undefined)
+
+  function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter" || highlightedGenre.current) return
+    const trimmed = query.trim()
+    if (!trimmed) return
+    setSelectedGenres((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]))
+    setQuery("")
+    setOpen(false)
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[14px] font-medium text-am-label">Interests</span>
+
+      <Combobox
+        items={SUGGESTED_GENRES}
+        multiple
+        value={selectedGenres}
+        onValueChange={(value) => {
+          setSelectedGenres(value)
+          setOpen(false)
+        }}
+        inputValue={query}
+        onInputValueChange={setQuery}
+        open={open}
+        onOpenChange={setOpen}
+        onItemHighlighted={(item) => {
+          highlightedGenre.current = item
+        }}
+      >
+        <ComboboxInputGroup className="min-h-11 rounded-lg border-none bg-am-fill px-3 focus-within:border-none focus-within:ring-0">
+          <ComboboxInput
+            onKeyDown={handleInputKeyDown}
+            placeholder="Search or add an interest"
+            aria-label="Interests"
+            className="text-[14px] text-am-label placeholder:text-am-secondary-label"
+          />
+        </ComboboxInputGroup>
+
+        <ComboboxChips
+          className="flex min-h-14 flex-wrap content-start items-center gap-1.5"
+          aria-label={selectedGenres.length > 0 ? "Selected interests" : undefined}
+        >
+          {selectedGenres.map((genre) => (
+            <ComboboxChip
+              key={genre}
+              aria-label={genre}
+              aria-description="Press Backspace or Delete to remove"
+              className="gap-1 rounded-full bg-black/[0.055] px-3 py-1 text-[13px] font-medium text-am-red"
+            >
+              {genre}
+              <ComboboxChipRemove aria-label={`Remove ${genre}`} className="text-am-red">
+                <X className="size-3.5" strokeWidth={2.4} />
+              </ComboboxChipRemove>
+            </ComboboxChip>
+          ))}
+        </ComboboxChips>
+
+        <ComboboxPortal>
+          <ComboboxPositioner>
+            <ComboboxPopup>
+              <ComboboxEmpty>{`Press Enter to add "${query.trim()}" as a new interest.`}</ComboboxEmpty>
+              <ComboboxList className="flex flex-wrap gap-2 px-2 pt-1 pb-2">
+                {(genre: string) => (
+                  <ComboboxItem key={genre} value={genre}>
+                    {genre}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxPopup>
+          </ComboboxPositioner>
+        </ComboboxPortal>
+      </Combobox>
+    </div>
+  )
+}
+
+export { SettingsInterestsField }

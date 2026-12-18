@@ -9,7 +9,9 @@ import type { ArtistRole } from "@workspace/shared/types"
 import { SongRow } from "../../song-row"
 
 function RoleFilter({ roles }: { roles: ArtistRole[] }) {
-  const [selectedRoles, setSelectedRoles] = useState<Set<string>>(new Set())
+  const [selectedRoles, setSelectedRoles] = useState<Set<string>>(
+    () => new Set(roles.slice(0, 3).map(({ role }) => role)),
+  )
 
   function toggleRole(role: string) {
     setSelectedRoles((prev) => {
@@ -33,12 +35,12 @@ function RoleFilter({ roles }: { roles: ArtistRole[] }) {
             <Button
               key={role}
               type="button"
-              variant="outline"
+              variant="ghost"
               aria-pressed={isSelected}
               onClick={() => toggleRole(role)}
               className={cn(
-                "h-10 rounded-full border-black/[0.12] bg-transparent px-4 text-[15px] font-medium text-am-label hover:bg-black/[0.04]",
-                isSelected && "border-am-blue bg-am-blue/10 text-am-blue hover:bg-am-blue/15",
+                "h-10 rounded-full bg-am-fill px-5 text-[15px] font-medium text-am-label hover:bg-am-fill/70",
+                isSelected && "bg-am-red/10 text-am-red hover:bg-am-red/10 hover:text-am-red",
               )}
             >
               {role} · {count}

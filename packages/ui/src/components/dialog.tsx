@@ -19,8 +19,9 @@ function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) 
 function DialogContent({
   className,
   children,
+  side = "center",
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Popup>) {
+}: React.ComponentProps<typeof DialogPrimitive.Popup> & { side?: "center" | "right" }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop
@@ -30,7 +31,11 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-white shadow-2xl outline-none",
+          "fixed z-50 flex flex-col bg-white shadow-2xl outline-none",
+          side === "center" &&
+            "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-2xl",
+          side === "right" &&
+            "inset-y-0 right-0 left-auto h-full w-2/5 translate-x-0 rounded-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full",
           className,
         )}
         {...props}

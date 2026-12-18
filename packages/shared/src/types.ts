@@ -83,3 +83,33 @@ export type Playlist = {
   songCount: number
   songs: MockSong[]
 }
+
+export type ProfileReview = {
+  mediaId: string
+  mediaType: "Song" | "Album"
+  mediaTitle: string
+  mediaArtist: string
+  gradient: string
+  rating: number
+  text: string
+  likes: number
+}
+
+export type LikedReview = ProfileReview & {
+  reviewer: string
+}
+
+export type MockLibraryMedia = {
+  title: string
+  artist: string
+  gradient: string
+  releaseDate: string
+  plays: number
+  mediaType: "Song" | "Album"
+}
+
+export type CommunityMember = {
+  name: string
+  initials: string
+  gradient: string
+}

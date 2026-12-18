@@ -1,27 +1,30 @@
 "use client"
 
 import { useState } from "react"
-import { MoreVertical } from "lucide-react"
 
 import type { Playlist } from "@workspace/shared/types"
-import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
+import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
-
-import { PlaylistActions } from "./playlist-actions"
-import { PlaylistMeta } from "./playlist-meta"
+import { MoreOptionsButton } from "@/components/more-options-button"
+import { PlaylistActions } from "@/components/playlist-actions"
+import { PlaylistMeta } from "@/components/playlist-meta"
 
 const PAGE_SIZE = 3
 // Buttons float on the card's own edge, vertically centered on the 2nd song row.
 const NAV_BUTTON_CENTER_Y = 155
 const NAV_BUTTON_VISIBILITY = "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
 
-function PlaylistCard({ title, creator, songCount, songs }: Playlist) {
+function PlaylistCard({
+  title,
+  creator,
+  songCount,
+  songs,
+  gradient,
+  description,
+  showSaveButton,
+  showAddButton,
+  canEdit,
+}: Playlist & { showSaveButton?: boolean; showAddButton?: boolean; canEdit?: boolean }) {
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(songs.length / PAGE_SIZE)
   const visibleSongs = songs.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
@@ -50,24 +53,9 @@ function PlaylistCard({ title, creator, songCount, songs }: Playlist) {
                 <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">{song.artist}</p>
               </div>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`More options for ${song.title}`}
-                      className="size-7 shrink-0 rounded-full text-am-secondary-label hover:bg-black/[0.06] hover:text-am-label"
-                    >
-                      <MoreVertical className="size-4" strokeWidth={2.2} />
-                    </Button>
-                  }
-                />
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem>View this song</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <MoreOptionsButton label={`More options for ${song.title}`}>
+                <DropdownMenuItem>View this song</DropdownMenuItem>
+              </MoreOptionsButton>
             </div>
           </li>
         ))}
@@ -102,7 +90,15 @@ function PlaylistCard({ title, creator, songCount, songs }: Playlist) {
       ) : null}
 
       <div className="pt-3.5">
-        <PlaylistActions title={title} />
+        <PlaylistActions
+          title={title}
+          gradient={gradient}
+          description={description}
+          songs={songs}
+          showSaveButton={showSaveButton}
+          showAddButton={showAddButton}
+          canEdit={canEdit}
+        />
       </div>
     </div>
   )

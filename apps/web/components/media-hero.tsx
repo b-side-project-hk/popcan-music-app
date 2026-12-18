@@ -2,6 +2,7 @@ import { Star } from "lucide-react"
 
 import { AddToListButton } from "@/components/add-to-list-button"
 import { FavoriteButton } from "@/components/favorite-button"
+import { ListenedButton } from "@/components/listened-button"
 import { MediaArtwork } from "@/components/media-artwork"
 import { PlayButton } from "@/components/play-button"
 import { ShareButton } from "@/components/share-button"
@@ -46,11 +47,17 @@ function MediaHero({
                 </span>
                 <span className="text-[14px] font-medium text-am-secondary-label">/5</span>
               </div>
-              <span className="pt-0.5 text-[13px] text-am-secondary-label">{ratingCount} Ratings</span>
+              <a
+                href="#reviews"
+                className="pt-0.5 text-[13px] text-am-secondary-label underline-offset-2 hover:text-am-label hover:underline"
+              >
+                {ratingCount} Ratings
+              </a>
             </div>
           </div>
 
           <FavoriteButton size="lg" />
+          <ListenedButton size="lg" />
         </div>
 
         <div className="flex items-center gap-3">

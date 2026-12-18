@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
+import { Dialog } from "@workspace/ui/components/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,9 +18,11 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
 import { SearchBar } from "@/components/search-bar"
+import { SettingsDialogContent } from "@/components/settings-dialog"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [bumpId, setBumpId] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   useEffect(() => {
     function handlePlaylistAdded() {
@@ -40,9 +44,13 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <Menu />
       </Button>
 
-      <span className="shrink-0 text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label">
-        Music
-      </span>
+      <Link
+        href="/"
+        className="flex shrink-0 items-center gap-[3px] text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label"
+      >
+        <Image src="/logo.svg" alt="" width={36} height={36} className="-mr-2" />
+        PopCan
+      </Link>
 
       <div className="flex min-w-0 flex-1 justify-center">
         <SearchBar />
@@ -97,7 +105,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               Community
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem className="gap-2" onClick={() => setSettingsOpen(true)}>
               <Settings className="size-4" strokeWidth={2.2} />
               Settings
             </DropdownMenuItem>
@@ -108,6 +116,10 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <SettingsDialogContent />
+        </Dialog>
       </div>
     </header>
   )

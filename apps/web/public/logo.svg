@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 6 480 480" width="480" height="480" role="img" aria-label="Pop can logo">
+  <title>Pop can logo</title>
+  <g fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="rotate(12 256 290)">
+    <!-- Can body -->
+    <path d="M195 172 L174 214 L174 384 L192 412 C206 434 306 434 320 412 L338 384 L338 214 L317 172"/>
+    <!-- Open top -->
+    <ellipse cx="256" cy="172" rx="61" ry="21"/>
+    <!-- Wave band -->
+    <path d="M174 322 C228 352 284 250 338 286"/>
+    <!-- Pop burst -->
+    <path d="M175 133 L145 118"/>
+    <path d="M212 105 L191 71"/>
+    <path d="M254 102 L252 62"/>
+  </g>
+</svg>

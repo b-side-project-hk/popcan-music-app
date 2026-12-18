@@ -1,4 +1,4 @@
-import type { Album, Artist, MockArtist, MockSong, Playlist, Song } from "./types.js"
+import type { Album, Artist, CommunityMember, LikedReview, MockArtist, MockLibraryMedia, MockSong, Playlist, ProfileReview, Review, Song } from "./types.js"
 
 export const POPULAR_ARTISTS: MockArtist[] = [
   { name: "Nova Ray", initials: "NR", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
@@ -281,6 +281,14 @@ export const ARTISTS: Artist[] = [
           { title: "Wildfire", artist: "Rocco James", gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)" },
         ],
       },
+      {
+        role: "Featuring",
+        count: 3,
+        songs: [
+          { title: "Static Heart", artist: "Juno Vale", gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)" },
+          { title: "Slow Burn", artist: "Faye Winters", gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)" },
+        ],
+      },
     ],
     crossoverArtists: [
       { name: "Sable Cole", initials: "SC", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
@@ -467,6 +475,63 @@ export function getAlbumById(id: string) {
   return ALBUMS.find((album) => album.id === id)
 }
 
+function reviewOf(
+  media: { id: string; title: string; artist: string; gradient: string },
+  mediaType: "Song" | "Album",
+  overrides: { rating: number; text: string; likes: number },
+): ProfileReview {
+  return {
+    mediaId: media.id,
+    mediaType,
+    mediaTitle: media.title,
+    mediaArtist: media.artist,
+    gradient: media.gradient,
+    ...overrides,
+  }
+}
+
+function likedReviewOf(
+  media: { id: string; title: string; artist: string; gradient: string },
+  mediaType: "Song" | "Album",
+  review: Review,
+): LikedReview {
+  return {
+    ...reviewOf(media, mediaType, review),
+    reviewer: review.reviewer,
+  }
+}
+
+const midnightGlowSong = getSongById("midnight-glow")!
+const electricBloomSong = getSongById("electric-bloom")!
+const neonTideSong = getSongById("neon-tide")!
+const stupidSong = getSongById("stupid-song")!
+const dandelionAlbum = getAlbumById("dandelion")!
+
+export const WRITTEN_REVIEWS: ProfileReview[] = [
+  reviewOf(dandelionAlbum, "Album", {
+    rating: 4,
+    text: "A really consistent listen front to back — \"stupid song\" and \"comedown\" are the standouts for me.",
+    likes: 15,
+  }),
+  reviewOf(midnightGlowSong, "Song", {
+    rating: 5,
+    text: "This has been on repeat since it dropped, the synth work in the last chorus completely sells it.",
+    likes: 9,
+  }),
+  reviewOf(electricBloomSong, "Song", {
+    rating: 4,
+    text: "Perfect summer single, the hook is impossible to get out of your head.",
+    likes: 5,
+  }),
+]
+
+export const LIKED_REVIEWS: LikedReview[] = [
+  likedReviewOf(dandelionAlbum, "Album", dandelionAlbum.reviews[0]!),
+  likedReviewOf(neonTideSong, "Song", neonTideSong.reviews[0]!),
+  likedReviewOf(electricBloomSong, "Song", electricBloomSong.reviews[0]!),
+  likedReviewOf(stupidSong, "Song", stupidSong.reviews[1]!),
+]
+
 export const PLAYLISTS: Playlist[] = [
   {
     id: "late-night-drive",
@@ -518,3 +583,125 @@ export const PLAYLISTS: Playlist[] = [
 export function getPlaylistById(id: string) {
   return PLAYLISTS.find((playlist) => playlist.id === id)
 }
+
+const LISTENED_ALBUM_TITLES = [
+  "Paper Moons",
+  "Static & Gold",
+  "Midnight Ferry",
+  "Sundowner",
+  "Glass Orchard",
+  "Roadside Attraction",
+  "Low Tide",
+  "Marigold",
+]
+
+const LISTENED_ALBUM_GRADIENTS = [ALBUMS[0]!.gradient, ...ALL_SONGS_GRADIENTS]
+
+export const LISTENED_MEDIA: MockLibraryMedia[] = [
+  ...ALL_SONGS.slice(0, 20).map((song) => ({
+    title: song.title,
+    artist: song.artist,
+    gradient: song.gradient,
+    releaseDate: song.releaseDate!,
+    plays: song.plays!,
+    mediaType: "Song" as const,
+  })),
+  ...LISTENED_ALBUM_TITLES.map((title, index) => {
+    const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
+    const year = decadeStart + ((index * 9) % 10)
+    const month = (index * 4) % 12
+    const day = 1 + ((index * 13) % 28)
+    const releaseDate = new Date(year, month, day)
+
+    return {
+      title,
+      artist: POPULAR_ARTISTS[(index + 3) % POPULAR_ARTISTS.length]!.name,
+      gradient: LISTENED_ALBUM_GRADIENTS[index % LISTENED_ALBUM_GRADIENTS.length]!,
+      plays: 8000 + ((index * 53) % LISTENED_ALBUM_TITLES.length) * 12000,
+      releaseDate: releaseDate.toISOString(),
+      mediaType: "Album" as const,
+    }
+  }),
+]
+
+const LIKED_ALBUM_TITLES = [
+  "Velvet Horizon",
+  "Northbound",
+  "Cathedral Static",
+  "Afterlight",
+  "Coastline Runner",
+  "Blue Hour Radio",
+]
+
+const LIKED_ALBUM_GRADIENTS = [ALBUMS[0]!.gradient, ...ALL_SONGS_GRADIENTS]
+
+export const LIKED_MEDIA: MockLibraryMedia[] = [
+  ...ALL_SONGS.slice(20, 34).map((song) => ({
+    title: song.title,
+    artist: song.artist,
+    gradient: song.gradient,
+    releaseDate: song.releaseDate!,
+    plays: song.plays!,
+    mediaType: "Song" as const,
+  })),
+  ...LIKED_ALBUM_TITLES.map((title, index) => {
+    const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
+    const year = decadeStart + ((index * 6) % 10)
+    const month = (index * 3) % 12
+    const day = 1 + ((index * 17) % 28)
+    const releaseDate = new Date(year, month, day)
+
+    return {
+      title,
+      artist: POPULAR_ARTISTS[(index + 5) % POPULAR_ARTISTS.length]!.name,
+      gradient: LIKED_ALBUM_GRADIENTS[index % LIKED_ALBUM_GRADIENTS.length]!,
+      plays: 5000 + ((index * 41) % LIKED_ALBUM_TITLES.length) * 9000,
+      releaseDate: releaseDate.toISOString(),
+      mediaType: "Album" as const,
+    }
+  }),
+]
+
+export const FOLLOWING: CommunityMember[] = [
+  { name: "yingyangman", initials: "YM", gradient: "linear-gradient(150deg, #7c3aed, #2e1065)" },
+  { name: "waveridr", initials: "WR", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { name: "kai.codes", initials: "KC", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
+  { name: "sundeckstereo", initials: "SS", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+  { name: "nightowlfm", initials: "NF", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+]
+
+export const FOLLOWERS: CommunityMember[] = [
+  { name: "Ansherina Torres", initials: "AT", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+  { name: "reeve.b", initials: "RB", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+  { name: "static.hearts", initials: "SH", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+  { name: "porchlightradio", initials: "PR", gradient: "linear-gradient(150deg, #a3e635, #1a2e05)" },
+  { name: "meadow.tapes", initials: "MT", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+]
+
+export const BLOCKED: CommunityMember[] = [
+  { name: "staticnoisebot", initials: "SN", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
+]
+
+export const SUGGESTED_GENRES: string[] = [
+  "Pop",
+  "Hip-Hop",
+  "R&B",
+  "Rock",
+  "Indie",
+  "Electronic",
+  "Jazz",
+  "Classical",
+  "Country",
+  "K-Pop",
+]
+
+export const SUGGESTED_MEMBERS: CommunityMember[] = [
+  { name: "duskframes", initials: "DF", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
+  { name: "lunarcassette", initials: "LC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },
+  { name: "Reeve Landry", initials: "RL", gradient: "linear-gradient(150deg, #34d399, #064e3b)" },
+  { name: "afterglow.fm", initials: "AF", gradient: "linear-gradient(150deg, #f472b6, #500724)" },
+  { name: "quietstaticco", initials: "QS", gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)" },
+  { name: "Halden Cruz", initials: "HC", gradient: "linear-gradient(150deg, #fbbf24, #78350f)" },
+  { name: "velvetrewind", initials: "VR", gradient: "linear-gradient(150deg, #c084fc, #3b0764)" },
+  { name: "Marisol Bray", initials: "MB", gradient: "linear-gradient(150deg, #f87171, #450a0a)" },
+]

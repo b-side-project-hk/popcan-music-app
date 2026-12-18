@@ -13,7 +13,7 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
     const el = scrollRef.current
     if (!el) return
 
-    function updateScrollState() {
+    const updateScrollState = () => {
       setCanScrollLeft(el.scrollLeft > 1)
       setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
     }
