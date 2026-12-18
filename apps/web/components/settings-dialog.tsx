@@ -8,6 +8,7 @@ import { DialogClose, DialogContent, DialogTitle } from "@workspace/ui/component
 import { cn } from "@workspace/ui/lib/utils"
 import { SelectMenu } from "@/components/select-menu"
 import { FIELD_CLASS, SettingsProfileTab } from "@/components/settings-profile-tab"
+import { SettingsSecurityTab } from "@/components/settings-security-tab"
 
 const TABS = ["Profile", "Security and Sign-in", "Display Language", "Privacy"] as const
 
@@ -50,6 +51,8 @@ function SettingsDialogContent() {
 
         <div className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
           {activeTab === "Profile" && <SettingsProfileTab />}
+
+          {activeTab === "Security and Sign-in" && <SettingsSecurityTab />}
 
           {activeTab === "Display Language" && (
             <div className="flex flex-col gap-5">
