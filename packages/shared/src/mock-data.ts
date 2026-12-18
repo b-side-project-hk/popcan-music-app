@@ -682,6 +682,19 @@ export const BLOCKED: CommunityMember[] = [
   { name: "staticnoisebot", initials: "SN", gradient: "linear-gradient(150deg, #fb7185, #4c0519)" },
 ]
 
+export const SUGGESTED_GENRES: string[] = [
+  "Pop",
+  "Hip-Hop",
+  "R&B",
+  "Rock",
+  "Indie",
+  "Electronic",
+  "Jazz",
+  "Classical",
+  "Country",
+  "K-Pop",
+]
+
 export const SUGGESTED_MEMBERS: CommunityMember[] = [
   { name: "duskframes", initials: "DF", gradient: "linear-gradient(150deg, #fb923c, #7c2d12)" },
   { name: "lunarcassette", initials: "LC", gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)" },

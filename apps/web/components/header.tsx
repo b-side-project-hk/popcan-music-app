@@ -6,6 +6,7 @@ import { Bell, Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings,
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
+import { Dialog } from "@workspace/ui/components/dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,9 +17,11 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
 import { SearchBar } from "@/components/search-bar"
+import { SettingsDialogContent } from "@/components/settings-dialog"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const [bumpId, setBumpId] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   useEffect(() => {
     function handlePlaylistAdded() {
@@ -100,7 +103,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               Community
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2">
+            <DropdownMenuItem className="gap-2" onClick={() => setSettingsOpen(true)}>
               <Settings className="size-4" strokeWidth={2.2} />
               Settings
             </DropdownMenuItem>
@@ -111,6 +114,10 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <SettingsDialogContent />
+        </Dialog>
       </div>
     </header>
   )
