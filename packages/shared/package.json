@@ -9,13 +9,28 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.2.15",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "exports": {
     "./types": "./src/types.ts",
     "./mock-data": "./src/mock-data.ts"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-email": "^6.11.21",
+    "resend": "^6.50.0",
+    "zod": "^4.4.3"
   }
 }
