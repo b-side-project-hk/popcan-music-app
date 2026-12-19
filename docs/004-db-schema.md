@@ -294,8 +294,8 @@
 | --- | --- | --- | --- | --- |
 | id | integer | Yes | Identity | [PK] Song ID |
 | song_name | text | Yes | — | Song title |
-| release_date | date | Yes | — | Release date |
-| publish_time | timestamptz | No | — | my903 article time |
+| release_date | date | Yes | — | Date of publish_time, in Hong Kong time |
+| publish_time | timestamptz | No | — | my903 publish time (schedule_ts) |
 | description_text | text | No | — | Song intro |
 | lyric | text | No | — | Lyrics |
 | image_url | text | No | — | Cover link in R2 |
@@ -416,7 +416,7 @@
 | --- | --- | --- | --- | --- |
 | id | integer | Yes | Identity | [PK] Raw song ID |
 | song_name | text | No | — | Song title |
-| publish_time | timestamptz | No | — | my903 article time |
+| publish_time | timestamptz | No | — | my903 publish time (schedule_ts) |
 | singer | text[] | No | — | Singer names |
 | composer | text[] | No | — | Composer names |
 | arranger | text[] | No | — | Arranger names |

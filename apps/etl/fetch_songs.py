@@ -1,7 +1,5 @@
-from datetime import datetime
-
 from pop_can.db.database import Database
-from pop_can.etl.utils import HKT, html_to_text
+from pop_can.etl.utils import html_to_text, parse_hkt_time
 
 
 def parse_song(payload: dict) -> dict:
@@ -35,10 +33,8 @@ def parse_song(payload: dict) -> dict:
 
     return {
         "song_name": song["name"],
-        # The site exposes create_date/create_time as og:published_time.
-        "publish_time": datetime.fromisoformat(
-            f"{article['create_date']}T{article['create_time']}"
-        ).replace(tzinfo=HKT),
+        # Not create_date: older songs were all loaded on the same day.
+        "publish_time": parse_hkt_time(article["schedule_ts"]),
         "singer": song.get("singer_list", []),
         "composer": song.get("composer_list", []),
         "arranger": song.get("arranger_list", []),

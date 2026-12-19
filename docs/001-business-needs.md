@@ -18,7 +18,10 @@ This file lists what the app needs. Some needs are not built yet.
 - other users cannot see private data
 - user can browse without signing in
 - user sees a sign-in popup when they click something that needs sign-in
-- system imports songs, albums and artists from Spotify / Apple Music on a schedule and saves them in the database
+- system imports songs, artist names and credits from my903 on a schedule and saves them in the database
+- album covers are default pictures and artist photos are default avatars in the MVP
+- song's release date is the date my903 published it
+- Spotify and Apple Music are only for playing songs
 - app has no admin page in the MVP
 - app has light mode only in the MVP
 
@@ -237,7 +240,8 @@ This file lists what the app needs. Some needs are not built yet.
 - user can click "Share" to copy the page link
 - user sees "URL copied to clipboard" for 2 seconds
 - user can see credits: photo, name and role
-- roles are Composer, Lyricist, Producer, Mixing Engineer and Mastering Engineer
+- roles are Composer, Lyricist and Producer
+- mixing and mastering engineers are not in the MVP
 - one person can have more than one role
 - user can scroll the credits left and right
 - "Play" opens the song on Spotify or Apple Music, not inside PopCan
@@ -290,12 +294,14 @@ This file lists what the app needs. Some needs are not built yet.
 - user can read, write and like reviews (see "song (reviews part)")
 - "Add to list" on an album adds all its tracks
 - marking an album as listened does not mark its tracks
+- "Play" opens that platform's search results when there is no direct album link
 - album page has no credits for now (may be added later)
 
 ## artist
 
 - user can see photo, name and short description
 - user can click "Play", choose Spotify or Apple Music, and open the artist's page there
+- "Play" opens that platform's search results when there is no direct artist link
 - user can click "Share" to copy the page link
 - user can see role buttons with song count (e.g. "Vocal · 24")
 - roles can be Vocal, Composer, Lyricist, Producer and Featuring

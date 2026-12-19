@@ -3,6 +3,7 @@ import re
 
 from pop_can.db.database import Database
 from pop_can.etl.etl_logging import log_event
+from pop_can.etl.utils import HKT
 
 logger = logging.getLogger("etl.transform_songs")
 
@@ -98,6 +99,7 @@ def transform_song(song: dict) -> dict:
     return {
         "song": {
             "song_name": song["song_name"],
+            "release_date": song["publish_time"].astimezone(HKT).date(),
             "publish_time": song["publish_time"],
             "description_text": song["description_text"],
             "lyric": song["lyric"],
@@ -127,14 +129,15 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
             cur.execute(
                 """
                 INSERT INTO curated.songs
-                    (song_name, publish_time, description_text, lyric, image_url,
-                     youtube_id, article_id_903, song_id_903, batch_id)
+                    (song_name, release_date, publish_time, description_text,
+                     lyric, image_url, youtube_id, article_id_903, song_id_903, batch_id)
                 VALUES
-                    (%(song_name)s, %(publish_time)s, %(description_text)s,
-                     %(lyric)s, %(image_url)s, %(youtube_id)s,
+                    (%(song_name)s, %(release_date)s, %(publish_time)s,
+                     %(description_text)s, %(lyric)s, %(image_url)s, %(youtube_id)s,
                      %(article_id_903)s, %(song_id_903)s, %(batch_id)s)
                 ON CONFLICT (article_id_903) DO UPDATE SET
                     song_name = EXCLUDED.song_name,
+                    release_date = EXCLUDED.release_date,
                     publish_time = EXCLUDED.publish_time,
                     description_text = EXCLUDED.description_text,
                     lyric = EXCLUDED.lyric,
