@@ -8,7 +8,7 @@ import { PLAYLIST_SORT_OPTIONS, PlaylistCollection } from "@/components/playlist
 import { PlaylistViewToggle, type ViewMode } from "@/components/playlist-view-toggle"
 import { SortByButton } from "@/components/sort-by-button"
 
-const MEMBER_FILTERS = ["All members", "My friends"] as const
+const MEMBER_FILTERS = ["All members", "Following"] as const
 type MemberFilter = (typeof MEMBER_FILTERS)[number]
 
 function PlaylistsGrid({ playlists }: { playlists: Playlist[] }) {
