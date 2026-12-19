@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Heart, History, ListMusic, MessageSquare, Settings, Users } from "lucide-react"
+import { Compass, Heart, History, ListMusic, MessageSquare, Settings, Users } from "lucide-react"
 
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
@@ -17,6 +17,9 @@ const navItems = [
   { href: "/profile/community", label: "Community", icon: Users },
 ]
 
+const itemClassName =
+  "flex h-9 items-center gap-3 overflow-hidden rounded-[8px] px-[15px] text-[14px] font-medium whitespace-nowrap transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]"
+
 function ProfileSidebar() {
   const pathname = usePathname()
   const collapsed = useSidebarCollapsed()
@@ -28,6 +31,23 @@ function ProfileSidebar() {
         collapsed ? "w-[4.5rem]" : "w-48",
       )}
     >
+      <Link
+        href="/"
+        title={collapsed ? "Explore" : undefined}
+        className={cn(itemClassName, "shrink-0 text-am-label")}
+      >
+        <Compass className="size-[18px] shrink-0 text-[#4a4a4f]" strokeWidth={1.9} />
+        {!collapsed && "Explore"}
+      </Link>
+
+      <div className="my-2 h-px bg-black/[0.06]" />
+
+      {!collapsed && (
+        <h2 className="mb-0.5 flex h-6 shrink-0 items-center px-[15px] text-[13px] font-semibold whitespace-nowrap text-am-secondary-label">
+          My Space
+        </h2>
+      )}
+
       <ul className="flex flex-col gap-0.5">
         {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href
@@ -38,7 +58,7 @@ function ProfileSidebar() {
                 href={href}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  "flex h-9 items-center gap-3 overflow-hidden rounded-[8px] px-[15px] text-[14px] font-medium whitespace-nowrap transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]",
+                  itemClassName,
                   isActive ? "bg-black/[0.055] text-am-red" : "text-am-label",
                 )}
               >
@@ -63,9 +83,7 @@ function ProfileSidebar() {
                 <button
                   type="button"
                   title={collapsed ? "Settings" : undefined}
-                  className={cn(
-                    "flex h-9 w-full items-center gap-3 overflow-hidden rounded-[8px] px-[15px] text-[14px] font-medium whitespace-nowrap text-am-label transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]",
-                  )}
+                  className={cn(itemClassName, "w-full text-am-label")}
                 >
                   <Settings className="size-[18px] shrink-0 text-[#4a4a4f]" strokeWidth={1.9} />
                   {!collapsed && "Settings"}
