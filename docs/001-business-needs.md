@@ -616,7 +616,8 @@ This menu opens from "Add to list" and from track buttons.
 - user can pick interests from a list
 - list has Pop, Hip-Hop, R&B, Rock, Indie, Electronic, Jazz, Classical, Country and K-Pop
 - user can search the list by typing
-- user can press Enter to add a new interest
+- list shows the word the user is typing as the last choice, after the default ones
+- user can click that choice or press Enter to add it as a new interest
 - same interest cannot be added twice
 - user can remove an interest
 - interests show on the user's profile
@@ -627,7 +628,7 @@ This menu opens from "Add to list" and from track buttons.
 - gender and date of birth are private
 - user can pick max 10 interests in the MVP
 - new interest shows on the user's public profile page
-- new interest is added to the pick list for only that user
+- new interest is not saved in the pick list, so user must type it again after removing it
 - interests save only after the user clicks "Save"
 
 ### Security and Sign-in tab
