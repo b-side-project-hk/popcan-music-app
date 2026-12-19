@@ -14,12 +14,12 @@
 
 # Backend
 
-- Node.js 26: runtime, same pinned version for local, CI and Vercel
+- Node.js 26: runtime, same pinned version for local, CI and Vercel. pnpm downloads the version set in `pnpm-workspace.yaml`
 - Next.js: server code, in the same app as the frontend
 - Resend: email
 - Better Auth: create session in db, browser stores session cookies. Also makes the 6-digit email codes, and stores them hashed
 - Better Auth Have I Been Pwned plugin: rejects leaked passwords
-- Argon2id: hashes passwords
+- Argon2id: hashes passwords, built into Node.js
 - Zod: checks that incoming data is valid, e.g. forms
 - React Email: email templates, sent by Resend
 
@@ -42,6 +42,7 @@
 
 - Postgres: main database
 - Drizzle ORM: defines tables and runs queries in TypeScript. Owns all tables, including the data pipeline's
+- pg: connects Drizzle to Postgres
 
 # Infra / CI-CD
 
