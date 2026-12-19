@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 
-import { CURRENT_USER } from "@workspace/shared/mock-data"
+import { CURRENT_USER, CURRENT_USER_EMAIL } from "@workspace/shared/mock-data"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { DialogClose } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
@@ -23,8 +23,8 @@ const FIELD_CLASS =
   "h-11 rounded-lg border-none bg-am-fill px-3.5 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
 
 function SettingsProfileTab() {
-  const [name, setName] = useState("")
-  const [email, setEmail] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
   const [gender, setGender] = useState<Gender>("Prefer not to say")
   const [dateOfBirth, setDateOfBirth] = useState("")
   const [description, setDescription] = useState("")
@@ -35,22 +35,33 @@ function SettingsProfileTab() {
 
       <SettingsProfilePictureField />
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium text-am-label">Name</span>
-        <Input value={name} onValueChange={setName} placeholder="Your name" aria-label="Name" className={FIELD_CLASS} />
-      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-am-label">First name</span>
+          <Input
+            value={firstName}
+            onValueChange={setFirstName}
+            placeholder="First name"
+            aria-label="First name"
+            className={FIELD_CLASS}
+          />
+        </label>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[14px] font-medium text-am-label">Last name</span>
+          <Input
+            value={lastName}
+            onValueChange={setLastName}
+            placeholder="Last name"
+            aria-label="Last name"
+            className={FIELD_CLASS}
+          />
+        </label>
+      </div>
 
-      <label className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium text-am-label">Email</span>
-        <Input
-          type="email"
-          value={email}
-          onValueChange={setEmail}
-          placeholder="you@example.com"
-          aria-label="Email"
-          className={FIELD_CLASS}
-        />
-      </label>
+        <span className="text-[14px] text-am-secondary-label">{CURRENT_USER_EMAIL}</span>
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium text-am-label">Gender</span>
