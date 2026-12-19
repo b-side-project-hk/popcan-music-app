@@ -5,7 +5,6 @@ import { X } from "lucide-react"
 
 import { SUGGESTED_GENRES } from "@workspace/shared/mock-data"
 import {
-  ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
   ComboboxPopup,
@@ -28,11 +27,15 @@ function SettingsInterestsField() {
   const [open, setOpen] = useState(false)
   const highlightedGenre = useRef<string | undefined>(undefined)
 
+  const typed = query.trim()
+  const typedGenre =
+    [...SUGGESTED_GENRES, ...selectedGenres].find((genre) => genre.toLowerCase() === typed.toLowerCase()) ?? typed
+  const genres =
+    typedGenre && !SUGGESTED_GENRES.includes(typedGenre) ? [...SUGGESTED_GENRES, typedGenre] : SUGGESTED_GENRES
+
   function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Enter" || highlightedGenre.current) return
-    const trimmed = query.trim()
-    if (!trimmed) return
-    setSelectedGenres((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]))
+    if (e.key !== "Enter" || highlightedGenre.current || !typedGenre) return
+    setSelectedGenres((prev) => (prev.includes(typedGenre) ? prev : [...prev, typedGenre]))
     setQuery("")
     setOpen(false)
   }
@@ -42,7 +45,7 @@ function SettingsInterestsField() {
       <span className="text-[14px] font-medium text-am-label">Interests</span>
 
       <Combobox
-        items={SUGGESTED_GENRES}
+        items={genres}
         multiple
         value={selectedGenres}
         onValueChange={(value) => {
@@ -88,7 +91,6 @@ function SettingsInterestsField() {
         <ComboboxPortal>
           <ComboboxPositioner>
             <ComboboxPopup>
-              <ComboboxEmpty>{`Press Enter to add "${query.trim()}" as a new interest.`}</ComboboxEmpty>
               <ComboboxList className="flex flex-wrap gap-2 px-2 pt-1 pb-2">
                 {(genre: string) => (
                   <ComboboxItem key={genre} value={genre}>
