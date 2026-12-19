@@ -36,7 +36,7 @@
 
   `apps/etl/config.py` (the `Settings` class) loads both files into one typed object and validates them. A new setting is declared there and listed in exactly one of `.env.example` or `apps/etl/config.toml`. Pass configuration in (hand down `Settings` or the specific values) instead of importing it as a global.
 
-  Env vars that only Docker Compose are in `.env.example`, with a comment that says what reads them.
+  Env vars that only Docker Compose reads are listed in `.env.example`, with a comment that says what reads them.
 - **Minimize inline comments:** Prefer clear, self-explanatory code over comments. Avoid inline comments unless they explain a non-obvious, exceptional, or otherwise important piece of logic.
 - **Short comments:** Write comments in short, simple sentences and cover only the important details. Keep docstrings short too.
 - **Long notes:** Put long explanations in `docs/`, not in code comments.
