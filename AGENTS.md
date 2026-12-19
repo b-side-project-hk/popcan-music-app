@@ -12,8 +12,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Next.js Architecture Guidelines
 - **Server Components First:** Default to React Server Components (RSC). Only add `'use client'` at the lowest possible leaf component that strictly requires state, hooks, or browser event listeners.
-- **Native Data Fetching:** Fetch data directly inside async Server Components using `fetch` or direct DB calls. Do not set up API route wrappers, custom fetch clients, or state managers unless asked.
-- **App Router Conventions:** Stick strictly to Next.js patterns (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, and Server Actions).
+- **Page Loads:** Pages get their first data on the server. Read the database directly inside async Server Components, and do not call our own endpoints from there.
+- **Everything Else Calls Endpoints:** Search, load more, side panels and all saves call the endpoints in `docs/005-api-routes.md` from the browser. Use plain `fetch`, or Better Auth's own client for its endpoints. Do not use Server Actions. Do not add custom fetch clients or state managers unless asked.
+- **Shared Logic:** Keep queries and permission checks in `packages/shared`, so pages and endpoints use the same code.
+- **App Router Conventions:** Stick strictly to Next.js patterns (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, and `route.ts` for endpoints).
 - **Flat Co-location:** Keep styles, sub-components, and helpers inside the route folder where they are used. Only move items to global `/components` or `/lib` if shared across multiple routes.
 - **Shared Components:** If a component ends up identical (or near-identical) across two or more routes, do not keep duplicate copies — move the single implementation to `apps/web/components/` and import it via the `@/components/*` alias. Delete the per-route copies rather than leaving them alongside the shared one.
 

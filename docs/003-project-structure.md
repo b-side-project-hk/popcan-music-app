@@ -13,8 +13,8 @@
 
 # apps/web (Next.js: frontend and backend)
 
-- apps/web/app/: pages, plus components and Server Actions used by only one page
-- apps/web/app/api: endpoints, e.g. Better Auth
+- apps/web/app/: pages, plus components used by only one page. Pages load their first data from the db on the server
+- apps/web/app/api: endpoints for everything else, e.g. search, load more, side panels, saves and Better Auth
 - apps/web/components: components used by more than 1 page
 - apps/web/lib: helpers for this app only
 - apps/web/public: font and logo
