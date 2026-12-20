@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 
 import type { LikedReview, ProfileReview } from "@workspace/shared/types"
 import { SortByButton } from "@/components/sort-by-button"
@@ -32,12 +32,10 @@ function ReviewTabs({
   const reviews =
     activeTab === "Written" ? written : activeTab === "Liked" ? liked : []
 
-  const sortedReviews = useMemo(() => {
-    if (sortBy === "Popularity") {
-      return [...reviews].sort((a, b) => b.likes - a.likes)
-    }
-    return reviews
-  }, [reviews, sortBy])
+  const sortedReviews =
+    sortBy === "Popularity"
+      ? [...reviews].sort((a, b) => b.likes - a.likes)
+      : reviews
 
   return (
     <>
