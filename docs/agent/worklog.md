@@ -731,3 +731,68 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:22:37+01:00] TASK-00012 / Attempt 1
+
+### Execution
+- Task: TASK-00012
+- Attempt: 1
+- Session ID: 5d39b8a8-497b-4426-8cb6-d448843b7908
+- Started: 2026-12-20T22:19:02+01:00
+- Finished: 2026-12-20T22:22:37+01:00
+- Estimated cost: 0.5 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET /api/search with the four groups, types, limit (default 4, max 50), page, hasMore and 400 on bad input.
+- Added the shared query in packages/shared/src/db/search.ts and the Zod schema in schemas/search.ts. Matching is ILIKE with % and _ escaped. Only public playlists show.
+- Songs and albums match the title or artist name and sort by likes. Artists sort by song count, with their roles. Playlists sort by saves.
+- Rewrote the header search box to call the endpoint after a 250 ms pause. An older request is aborted, so a slow answer never replaces a newer one. The filter refetches. Results link to the right pages, and the box clears after a click.
+- Added English and 繁體中文 text under i18n `search`.
+- Added 16 Vitest tests in apps/web/__tests__/search-api.test.ts, including one that proves non-public playlists never show.
+- format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- The docs give playlists only id and name, so playlist results show a placeholder picture, not a real one.
+- Albums have no likes of their own, so album popularity is the likes on their songs.
+- I exported matchSong, artistNames, likeCount and escapeLike from db/songs.ts, and ROLE_NAMES and ROLE_ORDER from db/artist.ts, so search reuses them.
+- The filter dropdown shows translated labels, and the code maps them back to the type keys.
+- search-results.tsx is 163 lines, over the 150-line guide. It was 181 before.
+- The 400 response uses the message `Invalid search`.
+
+### To try by hand with real services
+- I did not open the page in a browser, so the UI is untested by hand. Start the dev db with data, run the app, and type in the header search box.
+- Check that results appear after about 250 ms and that each filter changes them.
+- Check that clicking a result opens its page and clears the box.
+- Check that X clears the box, clicking outside closes the results, and clicking the box again reopens them.
+- Check that a word with no match shows `No results for "xxx"`.
+- Switch the language to 繁體中文 and check the text. No new .env keys are needed.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00012-search
+- Commit(s) on the branch: e4f9e96
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

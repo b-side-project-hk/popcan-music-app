@@ -38,6 +38,21 @@ export const zhHant: Text = {
     message: "無法載入此頁面，請再試一次。",
     retry: "再試一次",
   },
+  search: {
+    placeholder: "搜尋",
+    filterLabel: "篩選搜尋結果",
+    clear: "清除搜尋",
+    filters: {
+      all: "全部",
+      songs: "歌曲",
+      albums: "專輯",
+      artists: "歌手",
+      playlists: "播放清單",
+    },
+    playlist: "播放清單",
+    noResults: "找不到「{query}」的結果",
+    failed: "搜尋失敗，請再試一次。",
+  },
   songs: {
     title: "所有歌曲",
     allYear: "所有年份",

@@ -5,25 +5,63 @@ import { Search, X } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import type { SearchResponse } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
+import { useText } from "@/components/text-provider"
 
 import { SearchResults } from "./search-results"
 
 const SEARCH_FILTERS = [
-  "All",
-  "Songs",
-  "Albums",
-  "Artists",
-  "Playlists",
+  "all",
+  "songs",
+  "albums",
+  "artists",
+  "playlists",
 ] as const
+const SEARCH_DELAY_MS = 250
 
 type SearchFilter = (typeof SEARCH_FILTERS)[number]
 
 function SearchBar() {
+  const text = useText().search
   const [query, setQuery] = useState("")
-  const [searchFilter, setSearchFilter] = useState<SearchFilter>("All")
+  const [filter, setFilter] = useState<SearchFilter>("all")
   const [isOpen, setIsOpen] = useState(false)
+  const [results, setResults] = useState<{
+    term: string
+    data: SearchResponse
+  } | null>(null)
+  const [failed, setFailed] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const term = query.trim()
+
+  useEffect(() => {
+    if (!term) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ q: term })
+      if (filter !== "all") params.set("types", filter)
+      try {
+        const response = await fetch(`/api/search?${params}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error("Search failed")
+        setResults({
+          term,
+          data: (await response.json()) as SearchResponse,
+        })
+        setFailed(false)
+      } catch {
+        if (controller.signal.aborted) return
+        setResults(null)
+        setFailed(true)
+      }
+    }, SEARCH_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [term, filter])
 
   useEffect(() => {
     if (!isOpen) return
@@ -46,6 +84,7 @@ function SearchBar() {
 
   function handleClear() {
     setQuery("")
+    setResults(null)
     setIsOpen(false)
   }
 
@@ -53,10 +92,14 @@ function SearchBar() {
     <div ref={containerRef} className="relative w-full max-w-[520px]">
       <div className="flex h-[38px] w-full items-center gap-1 rounded-full border border-black/[0.07] bg-am-fill pr-1.5 pl-1.5">
         <FilterDropdown
-          value={searchFilter}
-          options={SEARCH_FILTERS}
-          onChange={(filter) => setSearchFilter(filter as SearchFilter)}
-          ariaLabel="Filter search results"
+          value={text.filters[filter]}
+          options={SEARCH_FILTERS.map((key) => text.filters[key])}
+          onChange={(label) =>
+            setFilter(
+              SEARCH_FILTERS.find((key) => text.filters[key] === label)!
+            )
+          }
+          ariaLabel={text.filterLabel}
         />
 
         <div className="relative min-w-0 flex-1">
@@ -67,9 +110,10 @@ function SearchBar() {
           <Input
             value={query}
             onValueChange={handleQueryChange}
-            onFocus={() => setIsOpen(query.trim().length > 0)}
-            placeholder="Search"
-            aria-label="Search"
+            onFocus={() => setIsOpen(term.length > 0)}
+            onClick={() => setIsOpen(term.length > 0)}
+            placeholder={text.placeholder}
+            aria-label={text.placeholder}
             className="h-[30px] rounded-full border-none bg-transparent pr-8 pl-8 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
           />
           {query ? (
@@ -77,7 +121,7 @@ function SearchBar() {
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Clear search"
+              aria-label={text.clear}
               onClick={handleClear}
               className="absolute top-1/2 right-0.5 size-6 -translate-y-1/2 rounded-full text-am-secondary-label hover:bg-black/5"
             >
@@ -87,11 +131,11 @@ function SearchBar() {
         </div>
       </div>
 
-      {isOpen && query.trim() ? (
+      {isOpen && term && (results || failed) ? (
         <div className="absolute inset-x-0 top-full z-50 mt-2">
           <SearchResults
-            query={query}
-            filter={searchFilter}
+            query={results?.term ?? term}
+            results={results?.data ?? null}
             onSelect={handleClear}
           />
         </div>
@@ -101,4 +145,3 @@ function SearchBar() {
 }
 
 export { SearchBar }
-export type { SearchFilter }

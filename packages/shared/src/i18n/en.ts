@@ -36,6 +36,21 @@ export const en = {
     message: "The page could not be loaded. Please try again.",
     retry: "Try again",
   },
+  search: {
+    placeholder: "Search",
+    filterLabel: "Filter search results",
+    clear: "Clear search",
+    filters: {
+      all: "All",
+      songs: "Songs",
+      albums: "Albums",
+      artists: "Artists",
+      playlists: "Playlists",
+    },
+    playlist: "Playlist",
+    noResults: 'No results for "{query}"',
+    failed: "Search failed. Please try again.",
+  },
   songs: {
     title: "All Songs",
     allYear: "All Year",

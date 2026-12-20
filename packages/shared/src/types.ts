@@ -176,3 +176,15 @@ export type SongsResponse = {
 export type ArtistsResponse = {
   artists: ArtistRef[]
 }
+
+export type SearchArtist = ArtistRef & { roles: string[] }
+
+export type SearchPlaylist = { id: string; name: string }
+
+export type SearchResponse = {
+  songs: SongListItem[]
+  albums: SongListItem[]
+  artists: SearchArtist[]
+  playlists: SearchPlaylist[]
+  hasMore: boolean
+}
