@@ -38,4 +38,17 @@ export const zhHant: Text = {
     message: "無法載入此頁面，請再試一次。",
     retry: "再試一次",
   },
+  songs: {
+    title: "所有歌曲",
+    allYear: "所有年份",
+    filterByYear: "依年份篩選歌曲",
+    sortBy: "排序方式",
+    popularity: "人氣",
+    newest: "最新",
+    oldest: "最舊",
+    loadingMore: "正在載入更多歌曲…",
+    empty: "沒有符合篩選條件的歌曲。",
+    loadFailed: "無法載入歌曲。",
+    retry: "再試一次",
+  },
 }
