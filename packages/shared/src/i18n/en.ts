@@ -105,4 +105,13 @@ export const en = {
     pickRole: "Pick a role to see songs.",
     filterByRole: "Filter by role",
   },
+  email: {
+    signUpSubject: "Your PopCan sign-up code",
+    resetSubject: "Your PopCan password reset code",
+    signUpIntro: "Use this code to finish creating your PopCan account.",
+    resetIntro: "Use this code to reset your PopCan password.",
+    codeLabel: "Your code",
+    expires: "This code stops working after 10 minutes.",
+    ignore: "If you did not ask for this, you can ignore this email.",
+  },
 }
