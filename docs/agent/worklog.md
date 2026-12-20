@@ -179,3 +179,70 @@ None
 None
 
 ---
+
+
+## [2026-12-20T21:38:47+01:00] TASK-00003 / Attempt 1
+
+### Execution
+- Task: TASK-00003
+- Attempt: 1
+- Session ID: 2cd5dd2a-8a15-4164-bbc9-13dcdc6b1a16
+- Started: 2026-12-20T21:33:57+01:00
+- Finished: 2026-12-20T21:38:47+01:00
+- Estimated cost: 1.38 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added `pnpm db:seed`. It runs `scripts/seed.mts` and `scripts/seed.sql`.
+- The seed restores `mock_data/no_embeddings.dump` into a temporary database in the same container. It copies the rows into our tables with postgres_fdw, in one transaction, and then drops the temporary database. Rows keep their IDs and use "on conflict do update".
+- After the sequences are set, new rows get free IDs. I tested one new row in each of the 11 seeded tables, then rolled them back.
+- `docker-compose.yml` now gives the container `./mock_data` as a read-only folder. `.gitignore` now ignores the `apps/web/public/mock-images` link. The seed makes that link to `mock_data/article_images`.
+- Counts checked with queries on the dev database: 3549 songs, 3878 artists, 7 roles, 22389 credits, 3549 raw songs, 7 `etl_runs`. Charts: 193 charts and 3860 items, in both `raw` and `curated`.
+- Dates and pictures: 0 songs have a `release_date` that differs from the Hong Kong date of `publish_time`. 20 songs have a `publish_time` in the last 7 days. 3545 songs have `/mock-images/img-article-<id>.jpg`. 4 songs have no `image_url` (articles 6779, 6780, 6781, 6784).
+- Demo albums: 12, each with 1 artist and 10 tracks numbered 1 to 10. All 120 tracks have that artist as a singer, no album has a picture, and every name ends in `(demo)`.
+- Running the seed again gave the same counts. A temporary user with 2 likes, 1 review and 1 playlist with a song was still there after the second run. I removed the user afterwards.
+- The seed stops with a message when `DATABASE_URL` is empty or not on localhost, when the dump is missing, and when the database is not running. It also stops when the port in `DATABASE_URL` is not the compose database port, or when the container cannot see `mock_data`. I ran the first and the port case by hand. The other three have tests in `packages/shared/src/__tests__/seed.test.ts`.
+- `http://localhost:3000/mock-images/img-article-1591.jpg` returned 200 as a 65029-byte JPEG while `next dev` ran, so Next.js follows the link and I did not need to copy the files. I stopped the dev server afterwards.
+- `pnpm format --force`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (35 tests pass) and `pnpm build` all pass. `git status` is clean after the commit and after seeding. The ETL checks did not run, because `apps/etl/pyproject.toml` does not exist.
+
+### Decisions made (different from the plan)
+- The script is named `scripts/seed.mts`, not `.ts`. The root `package.json` has no `"type": "module"`, so a `.ts` file made Node print a warning on every run. I did not change the root `package.json` for it.
+- `scripts/` is not covered by `pnpm lint`, `pnpm typecheck` or `pnpm format`. I formatted `seed.mts` with Prettier and typechecked it with `tsc` by hand. Both were clean.
+- The seed reads the user and database name from `DATABASE_URL` and runs `psql` inside the container, so the host and port in the URL are only checked, not used. It does not start the database, because the task wants a message when the database is not running. It tells you to run `docker compose up -d --wait`.
+- The new mount means an already running container needs `docker compose up -d --wait` once. I ran that on `sing-k-bird-db-1`, which was already up when I started. The `db-data` volume was kept, so nothing was lost. I left the container running.
+- The newest songs are spaced 6 hours apart (`NEW_SONG_GAP_HOURS`), so all 20 stay inside the last 7 days for about 2 days. After that, run the seed again to refresh them.
+- The 20 newest songs change only in `curated`. `raw.songs` keeps the original my903 times and the original my903 image links.
+- The demo albums use the 12 artists with the most singer credits, and their IDs are 1 to 12. Each album's date is its newest track's date. Each seed run deletes and rebuilds the track list and the artist link of these 12 albums.
+- I did not write a test that runs the whole seed. The dump is gitignored, so CI does not have it. The counts above are the proof for that part.
+
+### To try by hand with real services
+- Start the app with `docker compose up -d --wait`, `pnpm db:migrate`, `pnpm db:seed` and `pnpm dev`. Then open `http://localhost:3000/mock-images/img-article-1591.jpg`. No `.env` keys are needed beyond `DATABASE_URL` and `TEST_DATABASE_URL`.
+- Run `pnpm db:seed` on a computer that has no `mock_data/no_embeddings.dump` and check that the message says the dump is missing.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00003-song-data
+- Commit(s) on the branch: 89b0f3f
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

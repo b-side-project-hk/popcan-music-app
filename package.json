@@ -10,7 +10,8 @@
     "typecheck": "turbo typecheck",
     "test": "docker compose up -d --wait && turbo test --concurrency=1",
     "db:generate": "pnpm --filter @workspace/shared db:generate",
-    "db:migrate": "pnpm --filter @workspace/shared db:migrate"
+    "db:migrate": "pnpm --filter @workspace/shared db:migrate",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.mts"
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
