@@ -28,4 +28,14 @@ export const zhHant: Text = {
     community: "社群",
     settings: "設定",
   },
+  notFound: {
+    title: "找不到頁面",
+    message: "我們找不到你要的頁面。",
+    home: "回到首頁",
+  },
+  error: {
+    title: "發生錯誤",
+    message: "無法載入此頁面，請再試一次。",
+    retry: "再試一次",
+  },
 }

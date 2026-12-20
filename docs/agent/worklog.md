@@ -368,3 +368,64 @@ None
 None
 
 ---
+
+
+## [2026-12-20T21:53:43+01:00] TASK-00006 / Attempt 1
+
+### Execution
+- Task: TASK-00006
+- Attempt: 1
+- Session ID: b2395e59-c34b-4a8d-a38a-2de29291d0ef
+- Started: 2026-12-20T21:51:07+01:00
+- Finished: 2026-12-20T21:53:43+01:00
+- Estimated cost: 0.36 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added a Skeleton base component in packages/ui.
+- Added app/not-found.tsx: it shows the header, a message and a Go to home link. An unknown link like /nothing-here returns 404.
+- Added app/error.tsx: it shows a message and a Try again button that calls Next's retry. It never shows the error message or digest.
+- Added loading.tsx for (main) and for profile with grey placeholder shapes.
+- Added not-found and error text in English and 繁體中文 in packages/shared/src/i18n.
+- Added a Vitest test for the not-found and error pages in both languages.
+- Format, lint, typecheck, test and build all pass. Checked in a real browser that /song/99999 shows the not-found page with the header and sidebar, and that / does not.
+
+### Decisions made (different from the plan)
+- This Next.js version gives error.tsx a `retry` prop. The docs say `retry` re-fetches and re-renders the segment, so I used it instead of `reset`.
+- /song, /album, /artist, /playlists and /user with an unknown id return 200 and show the not-found page. The task notes say this is fine, because loading.tsx streams first. I checked the page for /song, /album, /artist, /playlists and /user with curl. I only looked at /song/99999 in the browser.
+- I put one loading.tsx on each route group, (main) and profile, not one per page. This also covers the song, album, artist and user detail pages. The profile pages share one grid skeleton, which is not an exact shape for each of them.
+- There is only one error.tsx, at the app root. It sits inside the root layout, so the header stays when a page fails.
+- I left out console.error in error.tsx, so nothing technical shows and no logging is added. The task did not ask for it.
+
+### To try by hand with real services
+- I did not see the error page in a browser. To try it, make a page throw (for example, throw in a server component under (main)), then run it in dev. Check that the message appears with no details, and that Try again loads the page again.
+- To see the loading state, throttle the network or add a delay to a page, then open / and /profile/playlists. Grey pulsing shapes should show.
+- To see the Chinese text, set the language cookie to zh-Hant and open /nothing-here.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00006-loading-error-not-found
+- Commit(s) on the branch: f21ec87
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
