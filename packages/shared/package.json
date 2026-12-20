@@ -25,7 +25,9 @@
   "exports": {
     "./types": "./src/types.ts",
     "./mock-data": "./src/mock-data.ts",
-    "./db/*": "./src/db/*.ts"
+    "./db/*": "./src/db/*.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/*": "./src/i18n/*.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.31",

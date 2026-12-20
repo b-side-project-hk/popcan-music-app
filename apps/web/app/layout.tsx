@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { Geist, Geist_Mono } from "next/font/google"
 
+import { getLanguage, getText, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
 import "@workspace/ui/globals.css"
 import { AppShell } from "@/components/app-shell"
 import { InterestsProvider } from "@/components/interests-provider"
+import { TextProvider } from "@/components/text-provider"
 import { cn } from "@workspace/ui/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
@@ -17,14 +20,17 @@ export const metadata: Metadata = {
   title: "PopCan",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const cookieStore = await cookies()
+  const language = getLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value)
+
   return (
     <html
-      lang="en"
+      lang={language}
       className={cn(
         "scroll-smooth antialiased",
         fontMono.variable,
@@ -33,9 +39,11 @@ export default function RootLayout({
       )}
     >
       <body className="flex min-h-svh flex-col">
-        <InterestsProvider>
-          <AppShell>{children}</AppShell>
-        </InterestsProvider>
+        <TextProvider text={getText(language)}>
+          <InterestsProvider>
+            <AppShell>{children}</AppShell>
+          </InterestsProvider>
+        </TextProvider>
       </body>
     </html>
   )

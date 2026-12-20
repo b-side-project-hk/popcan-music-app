@@ -6,17 +6,18 @@ import { Home, ListMusic, Music, Users } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 import { useSidebarCollapsed } from "@/components/app-shell"
-
-const navItems = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/songs", label: "Songs", icon: Music },
-  { href: "/playlists", label: "Playlists", icon: ListMusic },
-  { href: "/social", label: "Social", icon: Users },
-]
+import { useText } from "@/components/text-provider"
 
 function Sidebar() {
   const pathname = usePathname()
   const collapsed = useSidebarCollapsed()
+  const text = useText().sidebar
+  const navItems = [
+    { href: "/", label: text.home, icon: Home },
+    { href: "/songs", label: text.songs, icon: Music },
+    { href: "/playlists", label: text.playlists, icon: ListMusic },
+    { href: "/social", label: text.social, icon: Users },
+  ]
 
   return (
     <aside

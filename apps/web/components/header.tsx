@@ -30,8 +30,10 @@ import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
 import { NotificationsMenu } from "@/components/notifications-menu"
 import { SearchBar } from "@/components/search-bar"
 import { SettingsDialogContent } from "@/components/settings-dialog"
+import { useText } from "@/components/text-provider"
 
 function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+  const text = useText().header
   const [bumpId, setBumpId] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -55,7 +57,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       <Button
         variant="outline"
         size="icon"
-        aria-label="Toggle sidebar"
+        aria-label={text.toggleSidebar}
         onClick={onToggleSidebar}
       >
         <Menu />
@@ -88,7 +90,7 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Account"
+                aria-label={text.account}
                 className="relative rounded-full"
               >
                 {bumpId > 0 && (
@@ -119,35 +121,35 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               className="gap-2"
             >
               <ListMusic className="size-4" strokeWidth={2.2} />
-              Playlists
+              {text.playlists}
             </DropdownMenuItem>
             <DropdownMenuItem
               render={<Link href="/profile/listened-songs" />}
               className="gap-2"
             >
               <History className="size-4" strokeWidth={2.2} />
-              Listened Songs
+              {text.listenedSongs}
             </DropdownMenuItem>
             <DropdownMenuItem
               render={<Link href="/profile/liked-songs" />}
               className="gap-2"
             >
               <Heart className="size-4" strokeWidth={2.2} />
-              Liked Songs
+              {text.likedSongs}
             </DropdownMenuItem>
             <DropdownMenuItem
               render={<Link href="/profile/reviews" />}
               className="gap-2"
             >
               <MessageSquare className="size-4" strokeWidth={2.2} />
-              Reviews
+              {text.reviews}
             </DropdownMenuItem>
             <DropdownMenuItem
               render={<Link href="/profile/community" />}
               className="gap-2"
             >
               <Users className="size-4" strokeWidth={2.2} />
-              Community
+              {text.community}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -155,12 +157,12 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               onClick={() => setSettingsOpen(true)}
             >
               <Settings className="size-4" strokeWidth={2.2} />
-              Settings
+              {text.settings}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-2 text-destructive">
               <LogOut className="size-4" strokeWidth={2.2} />
-              Sign out
+              {text.signOut}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

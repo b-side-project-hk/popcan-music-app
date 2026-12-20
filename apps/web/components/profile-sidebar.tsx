@@ -16,14 +16,7 @@ import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
 import { useSidebarCollapsed } from "@/components/app-shell"
 import { SettingsDialogContent } from "@/components/settings-dialog"
-
-const navItems = [
-  { href: "/profile/playlists", label: "Playlists", icon: ListMusic },
-  { href: "/profile/listened-songs", label: "Listened Songs", icon: History },
-  { href: "/profile/liked-songs", label: "Liked Songs", icon: Heart },
-  { href: "/profile/reviews", label: "Reviews", icon: MessageSquare },
-  { href: "/profile/community", label: "Community", icon: Users },
-]
+import { useText } from "@/components/text-provider"
 
 const itemClassName =
   "flex h-9 items-center gap-3 overflow-hidden rounded-[8px] px-[15px] text-[14px] font-medium whitespace-nowrap transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]"
@@ -31,6 +24,18 @@ const itemClassName =
 function ProfileSidebar() {
   const pathname = usePathname()
   const collapsed = useSidebarCollapsed()
+  const text = useText().profileSidebar
+  const navItems = [
+    { href: "/profile/playlists", label: text.playlists, icon: ListMusic },
+    {
+      href: "/profile/listened-songs",
+      label: text.listenedSongs,
+      icon: History,
+    },
+    { href: "/profile/liked-songs", label: text.likedSongs, icon: Heart },
+    { href: "/profile/reviews", label: text.reviews, icon: MessageSquare },
+    { href: "/profile/community", label: text.community, icon: Users },
+  ]
 
   return (
     <aside
@@ -41,21 +46,21 @@ function ProfileSidebar() {
     >
       <Link
         href="/"
-        title={collapsed ? "Explore" : undefined}
+        title={collapsed ? text.explore : undefined}
         className={cn(itemClassName, "shrink-0 text-am-label")}
       >
         <Compass
           className="size-[18px] shrink-0 text-[#4a4a4f]"
           strokeWidth={1.9}
         />
-        {!collapsed && "Explore"}
+        {!collapsed && text.explore}
       </Link>
 
       <div className="my-2 h-px bg-black/[0.06]" />
 
       {!collapsed && (
         <h2 className="mb-0.5 flex h-6 shrink-0 items-center px-[15px] text-[13px] font-semibold whitespace-nowrap text-am-secondary-label">
-          My Space
+          {text.mySpace}
         </h2>
       )}
 
@@ -96,14 +101,14 @@ function ProfileSidebar() {
               render={
                 <button
                   type="button"
-                  title={collapsed ? "Settings" : undefined}
+                  title={collapsed ? text.settings : undefined}
                   className={cn(itemClassName, "w-full text-am-label")}
                 >
                   <Settings
                     className="size-[18px] shrink-0 text-[#4a4a4f]"
                     strokeWidth={1.9}
                   />
-                  {!collapsed && "Settings"}
+                  {!collapsed && text.settings}
                 </button>
               }
             />
