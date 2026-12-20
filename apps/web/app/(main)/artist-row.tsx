@@ -1,7 +1,10 @@
+"use client"
+
 import Link from "next/link"
 
 import type { ArtistRef } from "@workspace/shared/types"
 import { MemberAvatar } from "@/components/member-avatar"
+import { useText } from "@/components/text-provider"
 
 import { CarouselRow } from "./carousel-row"
 
@@ -29,6 +32,8 @@ function ArtistRow({
   title: string
   artists: ArtistRef[]
 }) {
+  const text = useText().home
+
   return (
     <section aria-labelledby={`${id}-heading`}>
       <h2
@@ -37,11 +42,15 @@ function ArtistRow({
       >
         {title}
       </h2>
-      <CarouselRow>
-        {artists.map((artist) => (
-          <ArtistCard key={artist.id} {...artist} />
-        ))}
-      </CarouselRow>
+      {artists.length === 0 ? (
+        <p className="text-[14px] text-am-secondary-label">{text.empty}</p>
+      ) : (
+        <CarouselRow>
+          {artists.map((artist) => (
+            <ArtistCard key={artist.id} {...artist} />
+          ))}
+        </CarouselRow>
+      )}
     </section>
   )
 }

@@ -49,4 +49,12 @@ export const en = {
     loadFailed: "Songs could not be loaded.",
     retry: "Try again",
   },
+  home: {
+    newHits: "New Hits",
+    popularArtists: "Popular Artists",
+    popularHits: "Popular Hits",
+    empty: "Nothing here yet.",
+    scrollLeft: "Scroll left",
+    scrollRight: "Scroll right",
+  },
 }

@@ -172,3 +172,7 @@ export type SongsResponse = {
   songs: SongListItem[]
   hasMore: boolean
 }
+
+export type ArtistsResponse = {
+  artists: ArtistRef[]
+}

@@ -491,3 +491,62 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:09:41+01:00] TASK-00008 / Attempt 1
+
+### Execution
+- Task: TASK-00008
+- Attempt: 1
+- Session ID: 72da74ed-b7a1-4e33-9829-d3450fb8949c
+- Started: 2026-12-20T22:06:21+01:00
+- Finished: 2026-12-20T22:09:41+01:00
+- Estimated cost: 0.38 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The home page now loads New Hits (last 7 days, newest first, up to 12) and Popular Hits (12 most liked) with the TASK-00007 song query, `getSongs`.
+- Added `getPopularArtists` in packages/shared/src/db/artists.ts. It counts likes on songs where the artist is the singer. Ties go to the artist with more songs, then the lowest ID. It returns 12 artists.
+- Added GET /api/artists in the docs shape, and an `ArtistsResponse` type.
+- Each row shows "Nothing here yet." when empty, and the arrow buttons' labels now come from i18n.
+- All home text is in en and zh-hant under `home`.
+- Added a Vitest test for /api/artists covering empty, ordering, singer-only counting and the 12-artist limit.
+- format, lint, typecheck, test and build all pass. A dev server showed real artist links on the page and real data from /api/artists. I did not open the page in a browser to look at the arrow buttons or the empty state.
+
+### Decisions made (different from the plan)
+- SongRow and ArtistRow are now client components so they can use `useText`. Other pages, including client components, also use these rows, so they could not read the language cookie on the server.
+- Popular Artists includes artists with 0 likes, so the row is filled when there are few likes. The task did not say either way.
+- The review step was skipped, as `review=off` was set.
+
+### To try by hand with real services
+- Run `pnpm db:seed`, then open / and check that all three rows show items and the arrows appear only when there is more to scroll.
+- Switch the language to 繁體中文 and check the row titles and the empty text.
+- Click a song and an artist and check that the right page opens.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00008-home-page
+- Commit(s) on the branch: 17e1b6e
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
