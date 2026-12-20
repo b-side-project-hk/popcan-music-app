@@ -70,6 +70,7 @@ export const zhHant: Text = {
       Lyricist: "作詞",
       Producer: "監製",
     },
+    addToPlaylist: "將「{title}」加入播放清單",
     play: "播放",
     playWithSpotify: "用 Spotify 播放",
     playWithAppleMusic: "用 Apple Music 播放",

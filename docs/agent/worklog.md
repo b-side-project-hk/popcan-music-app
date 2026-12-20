@@ -611,3 +611,65 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:15:42+01:00] TASK-00010 / Attempt 1
+
+### Execution
+- Task: TASK-00010
+- Attempt: 1
+- Session ID: be7f79ea-f1b9-402b-8c3f-95d4eb2d6b64
+- Started: 2026-12-20T22:13:14+01:00
+- Finished: 2026-12-20T22:15:42+01:00
+- Estimated cost: 0.32 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET /api/albums/:id. It returns the album in the docs shape, with artists, tracks in order and the average rating. An unknown or non-number ID returns 404.
+- Added getAlbum in packages/shared/src/db/albums.ts and parseAlbumId in packages/shared/src/schemas/albums.ts.
+- The album page now reads the database on the server. It uses MediaHero and PlayButton, the same as the song page.
+- Track titles link to the song page. Track buttons show on hover, and always on touch screens.
+- Moved the track button label into i18n (English and 繁體中文).
+- Added apps/web/__tests__/album-api.test.ts with 3 tests: 404 cases, track and artist order, and rating average that skips only-me reviews.
+- format, lint, typecheck, test and build all pass. I also ran the dev server and checked the album page and API with curl.
+
+### Decisions made (different from the plan)
+- parseAlbumId re-exports parseSongId, because the ID rules are the same.
+- isLiked, isListened, myReview and myDraft are fixed placeholders (false or null), as on the song page. Likes, listens and reviews belong to later tasks.
+- The Reviews section on the album page gets an empty list until TASK-00025.
+- TrackActions is now a client component, so it can use i18n for the playlist button label. The playlist page shares it and gets the same change.
+- I did not open the page in a browser with the playwright-cli skill. I only checked the status codes and the rendered links with curl, so the hover and touch behaviour has not been seen.
+
+### To try by hand with real services
+- Open /album/1 on a desktop browser. Track buttons should show only on hover.
+- Open /album/1 on a touch device, or with touch emulation. Track buttons should always show.
+- Click Play on the album. Check it opens Spotify and Apple Music, or their search results when there is no link.
+- Switch the language to 繁體中文 and check the album page text.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00010-album-page
+- Commit(s) on the branch: cd72050
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

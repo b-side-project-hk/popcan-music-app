@@ -68,6 +68,7 @@ export const en = {
       Lyricist: "Lyricist",
       Producer: "Producer",
     },
+    addToPlaylist: 'Add "{title}" to a playlist',
     play: "Play",
     playWithSpotify: "Play with Spotify",
     playWithAppleMusic: "Play with Apple Music",
