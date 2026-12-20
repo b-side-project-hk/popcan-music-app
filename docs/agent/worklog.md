@@ -246,3 +246,60 @@ None
 None
 
 ---
+
+
+## [2026-12-20T21:42:38+01:00] TASK-00004 / Attempt 1
+
+### Execution
+- Task: TASK-00004
+- Attempt: 1
+- Session ID: 3377272d-a5f2-40b8-bcf9-ceeff7e1a21c
+- Started: 2026-12-20T21:38:50+01:00
+- Finished: 2026-12-20T21:42:38+01:00
+- Estimated cost: 0.43 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added `packages/shared/src/i18n` with `en.ts`, `zh-hant.ts` and `index.ts`. `index.ts` has `getLanguage`, `getText` and the `Text` type. `Text` comes from the English object. The 繁體中文 object is typed with it, so `tsc` fails when a key is missing. I removed a key to confirm this, then restored it.
+- The root layout is now async. It reads the `language` cookie, sets `<html lang>`, and wraps the app in a new `TextProvider` (`apps/web/components/text-provider.tsx`). Only the chosen language is sent to the browser. `useText()` reads it in client components.
+- The header, the account menu, `Sidebar` and `ProfileSidebar` now take all their text from i18n, including `aria-label` and `title`.
+- Added tests. `packages/shared/src/__tests__/i18n.test.ts` covers the zh-Hant cookie, no cookie and unknown values. `apps/web/__tests__/sidebar-language.test.tsx` renders `Sidebar` in both languages.
+- `pnpm format --force`, `lint`, `typecheck`, `test` and `build` all pass. I also ran `next start` and fetched pages with curl. With `language=zh-Hant`, the HTML has `lang="zh-Hant"` and 繁體中文 text. With `language=fr` or no cookie, it has `lang="en"` and English text. I did not open the pages in a browser, because I could not run Playwright in this session.
+
+### Decisions made (different from the plan)
+- Shared files import each other by `@workspace/shared/i18n/*`, not by relative `./x.js` paths. The `.js` form passes `tsc` but fails in the Next.js build. I added `./i18n` and `./i18n/*` to the exports of `packages/shared/package.json` to support this.
+- The i18n text has no functions yet, because functions cannot go from the server layout to client components. The task notes allow functions for text with a number or a name. A later task that needs one must format it outside the provider or change this design.
+- The search bar and the notifications menu are inside the header, but they are separate components with their own tasks, so I left their text in English. The settings dialog opened from the header is also unchanged.
+- 'Social' is 社交 and 'Community' is 社群, so the two labels differ. Written Hong Kong Chinese is used: 喜愛的歌曲 and 已聽歌曲.
+- I left the commit without a Co-Authored-By line, following the saved memory for this repo.
+
+### To try by hand with real services
+- Run `pnpm dev`, then in the browser dev tools set a cookie `language=zh-Hant` for localhost and reload. The header, the account menu and the sidebars on `/` and `/profile/playlists` should be in 繁體中文. Hover over a collapsed sidebar icon to check the tooltip. Delete the cookie and reload to get English again. No `.env` keys are needed.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00004-two-languages
+- Commit(s) on the branch: bf11336
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
