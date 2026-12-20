@@ -7,7 +7,6 @@ import {
   ilike,
   lt,
   ne,
-  or,
   sql,
   type SQL,
 } from "drizzle-orm"
@@ -25,7 +24,7 @@ const NEW_DAYS = 7
 // Drizzle drops table names in single-table queries, so these subqueries
 // use aliases and write the outer song as curated.songs.id.
 // Singers come first, then featured artists.
-const artistNames = sql<string>`coalesce((
+export const artistNames = sql<string>`coalesce((
   select string_agg(a.name, ', ' order by (r.role_name = 'featuring'), sar.work_group_index, a.id)
   from curated.songs_artists_roles sar
   join curated.artists a on a.id = sar.artist_id
@@ -34,10 +33,20 @@ const artistNames = sql<string>`coalesce((
     and r.role_name in ('singer', 'featuring')
 ), '')`
 
-const likeCount = sql<number>`(select count(*) from public.likes l where l.song_id = curated.songs.id)`
+export const likeCount = sql<number>`(select count(*) from public.likes l where l.song_id = curated.songs.id)`
 
-function escapeLike(text: string): string {
+export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, "\\$&")
+}
+
+// Matches the song title or any artist name.
+export function matchSong(pattern: string): SQL {
+  return sql`(${ilike(songs.songName, pattern)} or exists (
+    select 1 from curated.songs_artists_roles sar
+    join curated.artists a on a.id = sar.artist_id
+    where sar.song_id = curated.songs.id
+      and a.name ilike ${pattern}
+  ))`
 }
 
 function getFilters(query: SongsQuery): (SQL | undefined)[] {
@@ -55,18 +64,7 @@ function getFilters(query: SongsQuery): (SQL | undefined)[] {
     )
   }
   if (query.q) {
-    const pattern = `%${escapeLike(query.q)}%`
-    filters.push(
-      or(
-        ilike(songs.songName, pattern),
-        sql`exists (
-          select 1 from curated.songs_artists_roles sar
-          join curated.artists a on a.id = sar.artist_id
-          where sar.song_id = curated.songs.id
-            and a.name ilike ${pattern}
-        )`
-      )
-    )
+    filters.push(matchSong(`%${escapeLike(query.q)}%`))
   }
   return filters
 }

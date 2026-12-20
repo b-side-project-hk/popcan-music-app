@@ -6,7 +6,7 @@ import type { Artist, ArtistRole } from "@workspace/shared/types"
 
 export const CROSSOVER_ARTISTS_COUNT = 12
 
-const ROLE_ORDER = [
+export const ROLE_ORDER = [
   "Vocal",
   "Composer",
   "Lyricist",
@@ -16,7 +16,7 @@ const ROLE_ORDER = [
 ]
 
 // Database role name to the role shown on the page.
-const ROLE_NAMES: Record<string, string> = {
+export const ROLE_NAMES: Record<string, string> = {
   singer: "Vocal",
   composer: "Composer",
   lyricist: "Lyricist",
