@@ -11,6 +11,13 @@ export const zhHant: Text = {
     community: "社群",
     settings: "設定",
     signOut: "登出",
+    signIn: "登入",
+  },
+  signInPopup: {
+    title: "登入以繼續",
+    body: "你需要 PopCan 帳戶才能使用此功能。",
+    button: "登入",
+    close: "暫時不要",
   },
   sidebar: {
     home: "首頁",

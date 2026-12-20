@@ -9,6 +9,13 @@ export const en = {
     community: "Community",
     settings: "Settings",
     signOut: "Sign out",
+    signIn: "Sign in",
+  },
+  signInPopup: {
+    title: "Sign in to continue",
+    body: "You need a PopCan account to do this.",
+    button: "Sign in",
+    close: "Not now",
   },
   sidebar: {
     home: "Home",

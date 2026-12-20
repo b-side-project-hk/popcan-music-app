@@ -1,10 +1,9 @@
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { getCurrentUser } from "@workspace/shared/auth/auth"
 import { getDb } from "@workspace/shared/db/client"
 import { getMe } from "@workspace/shared/db/me"
 import type { Me } from "@workspace/shared/types"
+import { getSessionUser } from "@/lib/session"
 
 export type SignInStep =
   | "/sign-in"
@@ -25,7 +24,7 @@ export async function getSignInStep(): Promise<{
   step: SignInStep | null
   email: string | null
 }> {
-  const user = await getCurrentUser(await headers())
+  const user = await getSessionUser()
   const me = user ? await getMe(getDb(), user.id) : null
   return { step: findSignInStep(me), email: me?.email ?? null }
 }
@@ -34,4 +33,10 @@ export async function getSignInStep(): Promise<{
 export async function redirectToMissingStep(): Promise<void> {
   const { step } = await getSignInStep()
   if (step && step !== "/sign-in") redirect(step)
+}
+
+// Sends a signed-out user to sign-in, and any other user to the missing step.
+export async function redirectToSignIn(): Promise<void> {
+  const { step } = await getSignInStep()
+  if (step) redirect(step)
 }

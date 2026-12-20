@@ -32,6 +32,7 @@ function BurstToggleButton({
   variant = "ghost",
   className,
   fillOnActive = true,
+  onBeforeToggle,
 }: {
   icon: ReactElement<SVGProps<SVGSVGElement>>
   activeLabel: string
@@ -40,6 +41,7 @@ function BurstToggleButton({
   variant?: "ghost" | "outline"
   className?: string
   fillOnActive?: boolean
+  onBeforeToggle?: () => boolean
 }) {
   const [active, setActive] = useState(false)
   const [burstId, setBurstId] = useState(0)
@@ -52,6 +54,7 @@ function BurstToggleButton({
   }, [burstId])
 
   function handleClick() {
+    if (onBeforeToggle && !onBeforeToggle()) return
     setActive((prev) => {
       const next = !prev
       if (next) setBurstId((id) => id + 1)

@@ -5,8 +5,11 @@ import { getText } from "@workspace/shared/i18n"
 import { getRequestLanguage } from "@/lib/language"
 import "@workspace/ui/globals.css"
 import { AppShell } from "@/components/app-shell"
+import { FeedbackProvider } from "@/components/feedback-provider"
 import { InterestsProvider } from "@/components/interests-provider"
 import { TextProvider } from "@/components/text-provider"
+import { UserProvider } from "@/components/user-provider"
+import { getSessionUser } from "@/lib/session"
 import { cn } from "@workspace/ui/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
@@ -26,6 +29,8 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const language = await getRequestLanguage()
+  const sessionUser = await getSessionUser()
+  const user = sessionUser ? { imageUrl: sessionUser.image ?? null } : null
 
   return (
     <html
@@ -39,9 +44,13 @@ export default async function RootLayout({
     >
       <body className="flex min-h-svh flex-col">
         <TextProvider text={getText(language)}>
-          <InterestsProvider>
-            <AppShell>{children}</AppShell>
-          </InterestsProvider>
+          <UserProvider user={user}>
+            <FeedbackProvider>
+              <InterestsProvider>
+                <AppShell>{children}</AppShell>
+              </InterestsProvider>
+            </FeedbackProvider>
+          </UserProvider>
         </TextProvider>
       </body>
     </html>
