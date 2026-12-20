@@ -1,54 +1,29 @@
-import Form from "next/form"
+import { redirect } from "next/navigation"
 
-import { Button } from "@workspace/ui/components/button"
+import { getText } from "@workspace/shared/i18n"
+import { getRequestLanguage } from "@/lib/language"
+import { getSignInStep } from "@/lib/sign-in-step"
 
 import { Logo } from "../../logo"
+import { TermsForm } from "./terms-form"
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { step } = await getSignInStep()
+  if (step !== "/sign-in/terms") redirect(step ?? "/")
+
+  const language = await getRequestLanguage()
+  const text = getText(language).signIn
+
   return (
     <>
       <Logo />
-      <Form
-        action="/sign-in/name"
-        className="mt-12 flex w-full max-w-sm flex-col"
-      >
+      <div className="mt-12 flex w-full max-w-sm flex-col">
         <h1 className="text-2xl font-semibold tracking-[-0.01em] text-am-label">
-          Terms of Service
+          {text.termsTitle}
         </h1>
-        <p className="mt-2 text-muted-foreground">
-          To get started, please review and agree to our Terms of Service and
-          Privacy Policy.
-        </p>
-
-        <label className="mt-6 flex items-start gap-3 text-muted-foreground">
-          <input
-            type="checkbox"
-            required
-            className="mt-1 size-4 shrink-0 accent-am-red"
-          />
-          <span>
-            I agree to the{" "}
-            <a
-              href="#"
-              className="text-foreground underline underline-offset-2"
-            >
-              Terms of Service
-            </a>{" "}
-            and consent to the use of my data as described in the{" "}
-            <a
-              href="#"
-              className="text-foreground underline underline-offset-2"
-            >
-              Privacy Policy
-            </a>
-            .
-          </span>
-        </label>
-
-        <Button type="submit" className="mt-6 h-10 rounded-full">
-          Accept and Continue
-        </Button>
-      </Form>
+        <p className="mt-2 text-muted-foreground">{text.termsIntro}</p>
+        <TermsForm language={language} />
+      </div>
     </>
   )
 }

@@ -1,8 +1,8 @@
 import { z } from "zod"
 
+import { MAX_NAME_LENGTH } from "@workspace/shared/schemas/limits"
 import { GENDERS, LANGUAGES, VISIBILITIES } from "@workspace/shared/db/schema"
 
-export const MAX_NAME_LENGTH = 50
 export const MAX_DESCRIPTION_LENGTH = 250
 export const MAX_CUSTOM_GENDER_LENGTH = 50
 export const MAX_INTERESTS = 10

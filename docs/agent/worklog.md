@@ -988,3 +988,68 @@ None
 None
 
 ---
+
+
+## [2026-12-20T23:04:55+01:00] TASK-00016 / Attempt 1
+
+### Execution
+- Task: TASK-00016
+- Attempt: 1
+- Session ID: d9fff783-487d-4828-af63-a26a1ba3b0cb
+- Started: 2026-12-20T22:52:15+01:00
+- Finished: 2026-12-20T23:04:55+01:00
+- Estimated cost: 1 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The sign-in pages now work. Format, lint, typecheck, test and build all pass. I ran the new-user flow in a browser: email, code, password, terms, name, home.
+- The sign-in page checks the email with /api/auth/check-email. A new email gets a code and goes to /sign-in/verify. An old email with a password shows a password box, and a wrong password shows an error. A Google-only email shows a message to use Google.
+- The verify page has two steps. The code step shows the email and Back, with separate errors for a wrong code, an old code and too many tries. Resend is off for 30 seconds. Without an email in sessionStorage it goes back to /sign-in. After the code, the same page shows the password step, which also serves a signed-in user with no password and no Google.
+- The terms page opens the Terms of Service and Privacy Policy in popups. Accept and Continue stays off until the box is ticked. The name page rejects empty names, names with only spaces and names over 50 letters.
+- The main and profile layouts send a signed-in user with a missing step to that step. The /sign-in page sends a finished user home.
+- The language switch is on all sign-in pages. It sets the language cookie, and also saves the language to the account when the user is signed in. All text is in i18n in both languages.
+- I added a first draft of the Terms of Service and Privacy Policy in packages/shared/src/legal, in both languages. The team must review it. It has no company name or address.
+- I installed better-auth in apps/web at the same version as packages/shared, for the browser client. I added a Vitest test for the missing-step logic.
+
+### Decisions made (different from the plan)
+- Password errors: POST /api/me/password only says 400 for weak or leaked. The page checks the length itself, using shared limits. The server's 400 shows the 'too common or leaked' message. I did not change the endpoint.
+- I moved the code length, password limits and name limit into packages/shared/src/schemas/limits.ts. Client code can then import them without pulling in the database code. auth.ts and schemas/me.ts now import them.
+- The browser sets the language cookie with the Cookie Store API, because the lint rule rejects writing document.cookie.
+- 'Continue with Google' is still a button that does nothing. TASK-00017 covers it. There is no forgot-password link yet, because TASK-00018 covers it. Wrong Google or password method messages for Google are also left for TASK-00017.
+- The missing-step redirect sits in the (main) and profile layouts, not in a proxy, so each of those pages makes one extra user lookup. Pages outside those layouts, such as not-found, are not checked.
+- No edits to docs/. I did not run a review, since review=off.
+
+### To try by hand with real services
+- Real emails: set RESEND_API_KEY and EMAIL_FROM in .env, start the app, and sign up with a real address. Check that the code email arrives in English and in 繁體中文. Resend should work after 30 seconds, and the old code should stop working.
+- Without a Resend key: start with RESEND_API_KEY= (empty). The code is printed in the terminal. That is how I tested it.
+- Read the draft Terms of Service and Privacy Policy in both languages in the terms popups, and have the team review them.
+- Leaked password: type a well-known leaked password of 15 or more characters at the password step. You should see the 'too common or leaked' message. This needs network access to the Have I Been Pwned service.
+- My browser test left test accounts named like flow1234@example.com in the dev database. Delete them if you want a clean database.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00016-sign-in-pages
+- Commit(s) on the branch: 752dda8
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
