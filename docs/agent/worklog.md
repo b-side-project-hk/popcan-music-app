@@ -1241,3 +1241,68 @@ None
 None
 
 ---
+
+
+## [2026-12-20T23:36:12+01:00] TASK-00020 / Attempt 1
+
+### Execution
+- Task: TASK-00020
+- Attempt: 1
+- Session ID: bbe82a1d-abd0-4d9e-a5ce-97902385a7e4
+- Started: 2026-12-20T23:29:45+01:00
+- Finished: 2026-12-20T23:36:12+01:00
+- Estimated cost: 0.69 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added scripts/seed-demo.sql. It makes 30 demo members (demo1 to demo30@example.com) with Chinese and English names.
+- Each member has a credential account using the demo password hash made by hashPassword from TASK-00014.
+- The members have follows in both directions, 4 blocks, and profiles with all 3 visibility choices, descriptions and interests.
+- They have likes and listens on songs and albums. Every song has a different like count.
+- They have 158 reviews. One song has 16 public ones, 18 reviews are over 600 letters, and all 3 visibilities and many ratings are used. There are also review likes and drafts.
+- They have playlists with all 3 visibilities, one empty and one with 30 songs, plus saves and read and unread notifications, many older than 5 days.
+- demo1 has at least one of each kind of data.
+- scripts/seed.mts now runs the demo SQL after the mock data and prints demo1@example.com and the password. The localhost check is unchanged.
+- A rerun keeps fixed IDs and gives the same counts. Demo-owned rows are deleted and made again, and users, accounts and interests are updated in place.
+- Added packages/shared/src/__tests__/seed-demo.test.ts. It runs the SQL on the test database and checks every requirement, including sign-in with the demo password, a rerun, and demo1 coverage.
+- format, lint, typecheck, test (88 pass) and build all pass. The seed also ran twice on the dev database with the same counts.
+
+### Decisions made (different from the plan)
+- The password hash is made in seed.mts with a dynamic import of packages/shared/src/auth/password.ts. It is imported late so the existing seed tests, which copy seed.mts into a temp folder, still stop at their early checks.
+- A rerun makes a new password hash because the salt is random. The rows and IDs stay the same.
+- The seed deletes and remakes demo-owned likes, reviews, playlists and similar rows. Real users' likes on demo reviews and saves of demo playlists are lost on a rerun. Other users' own rows are not touched.
+- The commit has no Co-Authored-By line, because of the saved user rule. This differs from the attribution reminder.
+- The demo SQL is a separate file, scripts/seed-demo.sql. The test runs it through docker compose psql on popcan_test.
+
+### To try by hand with real services
+- Run `docker compose up -d --wait` and `pnpm db:seed`. The end of the output should show `demo1@example.com / popcan demo password`.
+- Start the web app and sign in as demo1@example.com. Check the profile, reviews, playlists, notifications and Popularity pages.
+- I did not open any page in a browser. Nothing in this task changes a page.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00020-demo-members
+- Commit(s) on the branch: 791d26c
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
