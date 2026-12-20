@@ -64,6 +64,24 @@ export function EmailForm({ initialError }: { initialError: string }) {
     router.push("/")
   }
 
+  async function forgotPassword() {
+    setError("")
+    setBusy(true)
+    try {
+      const sent = await authClient.emailOtp.requestPasswordReset({ email })
+      if (sent.error) {
+        setError(sent.error.status === 429 ? text.tooManyTries : text.failed)
+      } else {
+        sessionStorage.setItem(EMAIL_KEY, email)
+        router.push("/sign-in/reset")
+        return
+      }
+    } catch {
+      setError(text.failed)
+    }
+    setBusy(false)
+  }
+
   async function continueWithGoogle() {
     setError("")
     const result = await authClient.signIn.social({
@@ -116,6 +134,16 @@ export function EmailForm({ initialError }: { initialError: string }) {
             onChange={(event) => setPassword(event.target.value)}
             className="h-10 rounded-2xl px-4 shadow-sm"
           />
+        )}
+        {method === "password" && (
+          <button
+            type="button"
+            onClick={forgotPassword}
+            disabled={busy}
+            className="self-start text-sm text-muted-foreground hover:text-foreground"
+          >
+            {text.forgotPassword}
+          </button>
         )}
         {error && (
           <p role="alert" className="text-sm text-destructive">

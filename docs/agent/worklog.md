@@ -1116,3 +1116,65 @@ None
 None
 
 ---
+
+
+## [2026-12-20T23:25:21+01:00] TASK-00018 / Attempt 1
+
+### Execution
+- Task: TASK-00018
+- Attempt: 1
+- Session ID: a73c377c-044f-44a9-acc4-c8176265be9a
+- Started: 2026-12-20T23:19:48+01:00
+- Finished: 2026-12-20T23:25:21+01:00
+- Estimated cost: 0.4 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added a 'Forgot password?' button under the password box on /sign-in. It requests a reset code, saves the email and opens /sign-in/reset.
+- Added the /sign-in/reset page with 6 code boxes, a new password field, Resend (30s wait) and Back. After a good reset it signs in with the new password and goes home.
+- Error messages cover a wrong code, an old code, too many code tries, too many requests, and a password that is too short, too long or leaked. A missing email sends the user back to /sign-in.
+- Moved the code boxes and the saved-email hook into sign-in/code-boxes.tsx. Both the verify and reset pages use them.
+- Added i18n text in English and 繁體中文, plus a render test for the reset form.
+- format, lint, typecheck, test and build all pass. I did not open the page in a browser.
+
+### Decisions made (different from the plan)
+- The 'Forgot password?' text key already existed in i18n, so I reused it and added resetTitle, resetPassword, newPasswordLabel and newPasswordPlaceholder.
+- The reset form maps Better Auth error codes (OTP_EXPIRED, PASSWORD_COMPROMISED, PASSWORD_TOO_SHORT, PASSWORD_TOO_LONG) to messages. I took these codes from the Better Auth source and did not check them against live responses.
+- If the sign-in after a successful reset fails, the user goes to /sign-in, because the password is already changed.
+- The password length check on the reset form repeats the one in password-form.tsx. That is two copies, so I did not extract it.
+
+### To try by hand with real services
+- Start the app with RESEND_API_KEY= (empty) so codes print in the terminal.
+- Open /sign-in, enter the email of a user with a password, click Continue with Email, then click 'Forgot password?'. Check that you land on /sign-in/reset and the code shows in the terminal.
+- Try a wrong code, a short password and a leaked password such as 'password1234567'. Check the error messages. The leaked-password check calls the real Have I Been Pwned service.
+- Type the right code and a new password. Check that you land on home, the old password no longer works, and other signed-in browsers are signed out.
+- Check that Resend turns on after 30 seconds, Back goes to /sign-in, and opening /sign-in/reset directly in a fresh tab goes to /sign-in.
+- Check the page in 繁體中文 too.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00018-forgot-password
+- Commit(s) on the branch: 2fd0806
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

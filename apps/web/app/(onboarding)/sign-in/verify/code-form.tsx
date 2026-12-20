@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
@@ -11,18 +11,10 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useText } from "@/components/text-provider"
 import { authClient } from "@/lib/auth-client"
 
+import { CodeBoxes, useSavedEmail } from "../code-boxes"
 import { EMAIL_KEY } from "../email-key"
 
 const RESEND_SECONDS = 30
-
-// The email is null while the server renders, and "" when none is saved.
-function useSavedEmail(): string | null {
-  return useSyncExternalStore(
-    () => () => {},
-    () => sessionStorage.getItem(EMAIL_KEY) ?? "",
-    () => null
-  )
-}
 
 export function CodeForm() {
   const router = useRouter()
@@ -43,15 +35,6 @@ export function CodeForm() {
     const timer = setTimeout(() => setSecondsLeft(secondsLeft - 1), 1000)
     return () => clearTimeout(timer)
   }, [secondsLeft])
-
-  // Keeps typing at the end, where the blinking caret is drawn
-  function keepCaretAtEnd({
-    currentTarget: input,
-  }: React.SyntheticEvent<HTMLInputElement>) {
-    if (input.selectionStart === input.selectionEnd) {
-      input.setSelectionRange(input.value.length, input.value.length)
-    }
-  }
 
   async function confirm(event: React.FormEvent) {
     event.preventDefault()
@@ -107,40 +90,7 @@ export function CodeForm() {
         </p>
       )}
       <form onSubmit={confirm} className="flex flex-col gap-3">
-        <div className="group relative grid grid-cols-6 gap-2">
-          {Array.from({ length: CODE_LENGTH }, (_, index) => (
-            <div
-              key={index}
-              aria-hidden
-              className={cn(
-                "flex aspect-square items-center justify-center rounded-2xl border border-border bg-background text-2xl shadow-sm",
-                index === Math.min(code.length, CODE_LENGTH - 1) &&
-                  "group-focus-within:border-ring group-focus-within:ring-3 group-focus-within:ring-ring/50"
-              )}
-            >
-              {code[index]}
-              {index === code.length && (
-                <span className="hidden h-6 w-px animate-caret-blink bg-foreground group-focus-within:block" />
-              )}
-            </div>
-          ))}
-          {/* One invisible input over the boxes, so paste and SMS/email autofill work natively */}
-          <input
-            value={code}
-            onChange={(event) =>
-              setCode(
-                event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH)
-              )
-            }
-            onClick={keepCaretAtEnd}
-            onKeyUp={keepCaretAtEnd}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            aria-label={text.codeLabel}
-            autoFocus
-            className="absolute inset-0 text-base opacity-0"
-          />
-        </div>
+        <CodeBoxes code={code} onChange={setCode} />
 
         {error && (
           <p role="alert" className="text-sm text-destructive">
