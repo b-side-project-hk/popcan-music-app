@@ -858,3 +858,71 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:42:22+01:00] TASK-00014 / Attempt 1
+
+### Execution
+- Task: TASK-00014
+- Attempt: 1
+- Session ID: 2b20dfc2-43d7-493c-8f97-fd15c546fe6a
+- Started: 2026-12-20T22:33:58+01:00
+- Finished: 2026-12-20T22:42:22+01:00
+- Estimated cost: 0.74 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Better Auth now answers under /api/auth/ through packages/shared/src/auth/auth.ts. The route is apps/web/app/api/auth/[...all]/route.ts.
+- It uses our own tables and column names. It adds POST /api/auth/check-email, which returns password, google or new.
+- Sign-in codes have 6 digits, last 10 minutes, are stored hashed, and allow 5 tries before a 403. A new code replaces the old one.
+- An email that already has a password or Google gets no sign-in code, and the answer is still 200. The new user gets the language of the language cookie.
+- Passwords are 15 to 128 characters and are checked against leaked passwords. They are hashed with Argon2id from node:crypto (19 MiB, 2 passes, 1 lane), with the settings stored in the hash text.
+- Password change and reset end the user's other sessions. A Google-only email gets no reset code, and the answer is still 200.
+- Rate limits are on in every environment and kept in public.rate_limits. They follow the limits in the task notes.
+- Endpoints not in the docs return 404. getCurrentUser(headers) gives pages and endpoints the signed-in user, or null.
+- BETTER_AUTH_SECRET and BETTER_AUTH_URL are in .env.example. I added a random secret and the URL to your .env and did not touch the other lines.
+- Added packages/shared/src/__tests__/auth.test.ts with 26 tests on the test database. The email and the leaked-password service are mocked. format, lint, typecheck, test and build all pass. I skipped the review step because the task said review=off.
+
+### Decisions made (different from the plan)
+- The 404 for closed endpoints is an allow-list in handleAuthRequest, not Better Auth's disabledPaths. This way no endpoint outside docs/005-api-routes.md is open, and server code can still call Better Auth's own functions.
+- Google endpoints (/sign-in/social, /callback/google, /link-social) are closed until TASK-00017. /delete-user is open because it is in the docs. It is enabled with Better Auth's defaults and I did not test it.
+- Change-password always sets revokeOtherSessions. Better Auth then makes a new session, so the response has a token, not the null shown in docs/005. The old session cookie is replaced.
+- Reset-password is limited to 5 tries in 10 minutes, and a code locks after 5 wrong tries. So the 403 only shows after the rate limit window has passed, and the 6th try inside the window gets a 429. The test clears the rate limit before the 6th try.
+- getCurrentUser is in auth.ts, not its own file. Exporting getAuth caused a TypeScript error about unnameable inferred types, so getAuth stays private.
+- I did not use the testUtils plugin. The tests create sessions by signing in with a password.
+- I did not install any package. better-auth was already in packages/shared, and the web route only calls handleAuthRequest.
+- I left out the Co-Authored-By line in the commit, as your saved preference says.
+
+### To try by hand with real services
+- Start the dev server with Resend keys unset. Call POST /api/auth/email-otp/send-verification-otp with {"email":"you@mail.com","type":"sign-in"}. The 6-digit code is printed in the server log. Then call POST /api/auth/sign-in/email-otp with that code to sign in. Keys needed: BETTER_AUTH_SECRET, BETTER_AUTH_URL, DATABASE_URL.
+- To get a real email, set RESEND_API_KEY and EMAIL_FROM and repeat the steps above. Check that the email arrives in English, and in 繁體中文 when the language=zh-Hant cookie is sent.
+- Try a leaked password such as password1234567 on /api/auth/email-otp/reset-password or /api/auth/change-password. This calls the real api.pwnedpasswords.com, which the tests did not use. Expect a 400.
+- Run the dev server and send more than 10 wrong passwords to /api/auth/sign-in/email. Expect a 429 and rows in public.rate_limits. The tests did not send any IP header, so they used one shared rate-limit bucket per path. On Vercel, check that the client IP header is picked up, so each user gets their own count.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00014-sign-in-server
+- Commit(s) on the branch: 317021e
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
