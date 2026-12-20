@@ -51,4 +51,12 @@ export const zhHant: Text = {
     loadFailed: "無法載入歌曲。",
     retry: "再試一次",
   },
+  home: {
+    newHits: "新歌",
+    popularArtists: "熱門歌手",
+    popularHits: "熱門歌曲",
+    empty: "這裡還沒有內容。",
+    scrollLeft: "向左捲動",
+    scrollRight: "向右捲動",
+  },
 }

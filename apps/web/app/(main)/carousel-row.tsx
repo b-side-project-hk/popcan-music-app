@@ -3,8 +3,10 @@
 import { useLayoutEffect, useRef, useState } from "react"
 
 import { CarouselNavButton } from "@/components/carousel-nav-button"
+import { useText } from "@/components/text-provider"
 
 function CarouselRow({ children }: { children: React.ReactNode }) {
+  const text = useText().home
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -48,7 +50,7 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
       {canScrollLeft ? (
         <CarouselNavButton
           direction="left"
-          ariaLabel="Scroll left"
+          ariaLabel={text.scrollLeft}
           onClick={() => scroll(-1)}
           centerY={80}
         />
@@ -57,7 +59,7 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
       {canScrollRight ? (
         <CarouselNavButton
           direction="right"
-          ariaLabel="Scroll right"
+          ariaLabel={text.scrollRight}
           onClick={() => scroll(1)}
           centerY={80}
         />
