@@ -30,6 +30,8 @@ const ORIGIN = "http://localhost:3000"
 vi.stubEnv("DATABASE_URL", process.env.TEST_DATABASE_URL ?? "")
 vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-test-secret-test-secret-1234")
 vi.stubEnv("BETTER_AUTH_URL", ORIGIN)
+vi.stubEnv("GOOGLE_CLIENT_ID", "test-client-id")
+vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-client-secret")
 
 const { getCurrentUser, handleAuthRequest } =
   await import("@workspace/shared/auth/auth")
@@ -95,10 +97,25 @@ function lastCode(): string {
   return sendCodeEmail.mock.calls.at(-1)![0].code
 }
 
+let googleProfile: Record<string, unknown> = {}
+
+function fakeIdToken(): string {
+  const part = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url")
+  return `${part({ alg: "none" })}.${part(googleProfile)}.sig`
+}
+
 beforeAll(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string | URL | Request) => {
+      if (String(url).includes("oauth2.googleapis.com/token")) {
+        return Response.json({
+          access_token: "fake",
+          token_type: "Bearer",
+          id_token: fakeIdToken(),
+        })
+      }
       const prefix = String(url).split("/range/")[1] ?? ""
       const leaked = createHash("sha1")
         .update(LEAKED)
@@ -480,5 +497,167 @@ describe("closed endpoints", () => {
     const cookie = await signIn("pw@mail.com")
     expect((await post("/sign-out", {}, { cookie })).status).toBe(200)
     expect(await getCurrentUser(new Headers({ cookie }))).toBeNull()
+  })
+})
+
+describe("google", () => {
+  const callbacks = {
+    callbackURL: "/",
+    newUserCallbackURL: "/sign-in/terms",
+    errorCallbackURL: "/sign-in",
+  }
+
+  function profile(email: string, sub = "g-100") {
+    googleProfile = {
+      sub,
+      email,
+      email_verified: true,
+      name: "Amy Chan",
+      given_name: "Amy",
+      family_name: "Chan",
+      picture: "https://photos.example/amy.jpg",
+    }
+  }
+
+  // Starts Google, then plays Google's answer. Returns the final redirect.
+  async function goThroughGoogle(
+    start: () => Promise<Response>,
+    answer = "code=abc"
+  ) {
+    const started = await start()
+    expect(started.status).toBe(200)
+    const { url } = await started.json()
+    const state = new URL(url).searchParams.get("state")
+    return handleAuthRequest(
+      new Request(
+        `${ORIGIN}/api/auth/callback/google?${answer}&state=${state}`,
+        {
+          headers: { cookie: cookieOf(started) },
+        }
+      )
+    )
+  }
+
+  // Signs in with an email code, so these tests do not need password hashing.
+  async function signInWithCode(email: string) {
+    await post("/email-otp/send-verification-otp", { email, type: "sign-in" })
+    return cookieOf(
+      await post("/sign-in/email-otp", { email, otp: lastCode() })
+    )
+  }
+
+  // Gives a user a password row without hashing, which needs Node 26.
+  async function addFakePassword(userId: string) {
+    await db.insert(accounts).values({
+      userId,
+      providerId: "credential",
+      accountId: userId,
+      password: "not-a-real-hash",
+    })
+  }
+
+  async function addPasswordUser(email: string) {
+    const [user] = await db
+      .insert(users)
+      .values({ email, name: "Amy" })
+      .returning()
+    await addFakePassword(user!.id)
+    return user!
+  }
+
+  const startSignIn = () =>
+    post("/sign-in/social", { provider: "google", ...callbacks })
+
+  test("opens Google's page with the callback address", async () => {
+    const res = await startSignIn()
+    const { url } = await res.json()
+    const link = new URL(url)
+    expect(link.origin).toBe("https://accounts.google.com")
+    expect(link.searchParams.get("redirect_uri")).toBe(
+      `${ORIGIN}/api/auth/callback/google`
+    )
+  })
+
+  test("a new user gets the names from Google, no photo, and goes to terms", async () => {
+    profile("new@mail.com")
+    const res = await goThroughGoogle(startSignIn)
+    expect(res.status).toBe(302)
+    expect(res.headers.get("location")).toBe("/sign-in/terms")
+    const [user] = await db.select().from(users)
+    expect(user).toMatchObject({
+      email: "new@mail.com",
+      firstName: "Amy",
+      lastName: "Chan",
+      imageUrl: null,
+      termsAcceptedAt: null,
+    })
+    const [account] = await db.select().from(accounts)
+    expect(account!.providerId).toBe("google")
+  })
+
+  test("an old Google user goes straight to home", async () => {
+    const user = await addUser("old@mail.com", ["google"])
+    profile("old@mail.com", "g-1")
+    const res = await goThroughGoogle(startSignIn)
+    expect(res.headers.get("location")).toBe("/")
+    expect(await db.select().from(users)).toHaveLength(1)
+    const me = await getCurrentUser(new Headers({ cookie: cookieOf(res) }))
+    expect(me?.id).toBe(user.id)
+  })
+
+  test("an email with an account but no Google goes back with an error", async () => {
+    await addPasswordUser("pw@mail.com")
+    profile("pw@mail.com")
+    const res = await goThroughGoogle(startSignIn)
+    const location = new URL(res.headers.get("location")!, ORIGIN)
+    expect(location.pathname).toBe("/sign-in")
+    expect(location.searchParams.get("error")).toBe("account_not_linked")
+    expect(res.headers.getSetCookie().join()).not.toContain("session_token")
+    const found = await db.select().from(accounts)
+    expect(found.map((a) => a.providerId)).toEqual(["credential"])
+  })
+
+  test("cancelling at Google goes back with an error", async () => {
+    const res = await goThroughGoogle(startSignIn, "error=access_denied")
+    const location = new URL(res.headers.get("location")!, ORIGIN)
+    expect(location.pathname).toBe("/sign-in")
+    expect(location.searchParams.get("error")).toBeTruthy()
+  })
+
+  test("a user with a password can turn on Google", async () => {
+    const user = await addUser("pw@mail.com", [])
+    const cookie = await signInWithCode("pw@mail.com")
+    await addFakePassword(user.id)
+    profile("pw@mail.com")
+    const res = await goThroughGoogle(() =>
+      post("/link-social", { provider: "google", callbackURL: "/" }, { cookie })
+    )
+    expect(res.headers.get("location")).toBe("/")
+    const found = await db.select().from(accounts)
+    expect(found.map((a) => a.providerId).sort()).toEqual([
+      "credential",
+      "google",
+    ])
+    expect(found.every((a) => a.userId === user.id)).toBe(true)
+  })
+
+  test("a Google account with a different email is refused", async () => {
+    const user = await addUser("pw@mail.com", [])
+    const cookie = await signInWithCode("pw@mail.com")
+    await addFakePassword(user.id)
+    profile("other@mail.com")
+    const res = await goThroughGoogle(() =>
+      post("/link-social", { provider: "google", callbackURL: "/" }, { cookie })
+    )
+    expect(
+      new URL(res.headers.get("location")!, ORIGIN).searchParams.get("error")
+    ).toBe("email_does_not_match")
+    const found = await db.select().from(accounts)
+    expect(found.map((a) => a.providerId)).toEqual(["credential"])
+  })
+
+  test("link-social needs a signed-in user", async () => {
+    const res = await post("/link-social", { provider: "google" })
+    expect(res.status).toBe(401)
   })
 })

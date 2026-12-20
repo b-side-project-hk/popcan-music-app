@@ -1053,3 +1053,66 @@ None
 None
 
 ---
+
+
+## [2026-12-20T23:11:25+01:00] TASK-00017 / Attempt 1
+
+### Execution
+- Task: TASK-00017
+- Attempt: 1
+- Session ID: 640bb702-6771-4f2b-8d5f-e3f0d39396c8
+- Started: 2026-12-20T23:04:59+01:00
+- Finished: 2026-12-20T23:11:25+01:00
+- Estimated cost: 0.56 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Google sign-in is set up in `packages/shared/src/auth/auth.ts`. It turns on only when GOOGLE_CLIENT_ID is set, so the app starts without the keys. Implicit account linking is off.
+- A new Google user gets first and last name from Google, and the photo is not saved. They go to the terms page and then home, and skip the name and password steps.
+- The routes `/sign-in/social`, `/link-social` and `/callback/google` are open and rate limited.
+- The "Continue with Google" button on the sign-in page starts the flow. The page shows a message when Google sends the user back with an error: the email already has an account, the user cancelled, or Google failed. The text is in English and 繁體中文.
+- Added 8 Google tests with fake Google answers: opening Google's page, a new user, an old user, an email that already has an account, cancelling, turning Google on, a different email being refused, and link-social without sign-in.
+- `pnpm format`, `lint`, `typecheck`, `test` and `build` all pass. The test run included 78 shared tests and 92 web tests.
+- With the real keys in `.env`, I started the dev server and called `POST /api/auth/sign-in/social`. I followed the returned URL and it reached Google's sign-in page, with no `invalid_client` or `redirect_uri_mismatch` error. I did not sign in. The dev server is stopped.
+
+### Decisions made (different from the plan)
+- The Google tests that need an existing password user add the credential row directly with a fake hash. They sign in with an email code. Argon2 needs Node 26, and the plain `npx vitest` run used Node 23. `pnpm test` passed all tests.
+- The firstName and lastName user fields are now additional fields in Better Auth, so Google's names can be saved. Email sign-up and update-user stay closed, so users cannot set them this way.
+- Google's redirect has no `/sign-in/terms` host. Better Auth sends relative redirects, so the tests expect `/sign-in/terms` and `/` as paths.
+
+### To try by hand with real services
+- Keys needed in `.env`: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, BETTER_AUTH_URL=http://localhost:3000.
+- Run `pnpm dev`, open /sign-in, click "Continue with Google" and sign in with a Google account that has no account here. You should see the terms page, then home. Check that the first and last name are filled and no photo is saved.
+- Sign in with Google again using the same account. You should go straight to home.
+- Sign in with Google using an email that already has an email or password account. You should go back to /sign-in with the message that this email already has an account.
+- Cancel on Google's page. You should go back to /sign-in with a message.
+- Link test: signed in with a password, call `POST /api/auth/link-social` with {"provider":"google","callbackURL":"/"} and finish at Google. A Google account with a different email should be refused. There is no button for this yet (TASK-00039).
+- If Google shows `redirect_uri_mismatch`, add `http://localhost:3000/api/auth/callback/google` to the OAuth client in the Google Cloud console. It did not appear in my check.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00017-google-sign-in
+- Commit(s) on the branch: 1c70118
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

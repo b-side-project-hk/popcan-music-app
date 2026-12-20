@@ -115,6 +115,10 @@ export const en = {
     continueWithGoogle: "Continue with Google",
     or: "or",
     googleOnly: 'This email uses Google. Click "Continue with Google".',
+    googleExists:
+      "This email already has an account. Please continue with your email.",
+    googleCancelled: "Google sign-in was cancelled. Please try again.",
+    googleFailed: "Google sign-in did not work. Please try again.",
     wrongPassword: "The email or password is wrong.",
     tooManyTries: "Too many tries. Please wait a few minutes.",
     failed: "Something went wrong. Please try again.",
