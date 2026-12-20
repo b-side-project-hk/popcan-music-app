@@ -1,6 +1,9 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { getAlbumById, getReviews } from "@workspace/shared/mock-data"
+import { getDb } from "@workspace/shared/db/client"
+import { getAlbum } from "@workspace/shared/db/albums"
+import { parseAlbumId } from "@workspace/shared/schemas/albums"
 import { MediaHero } from "@/components/media-hero"
 import { Reviews } from "@/components/reviews"
 import { TrackActions } from "@/components/track-actions"
@@ -11,7 +14,8 @@ export default async function AlbumPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const album = getAlbumById(Number(id))
+  const albumId = parseAlbumId(id)
+  const album = albumId === null ? null : await getAlbum(getDb(), albumId)
 
   if (!album) {
     notFound()
@@ -33,23 +37,26 @@ export default async function AlbumPage({
       <ul className="flex flex-col pt-10">
         {album.tracks.map((track) => (
           <li
-            key={track.number}
+            key={track.id}
             className="border-t border-black/[0.08] first:border-t-0"
           >
             <div className="group/row flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
               <span className="w-6 shrink-0 text-[15px] text-am-secondary-label">
                 {track.number}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-am-label">
+              <Link
+                href={`/song/${track.id}`}
+                className="min-w-0 flex-1 truncate text-[16px] font-medium text-am-label hover:underline"
+              >
                 {track.title}
-              </span>
+              </Link>
               <TrackActions trackTitle={track.title} />
             </div>
           </li>
         ))}
       </ul>
 
-      <Reviews reviews={getReviews("album", album.id)} media={album} />
+      <Reviews reviews={[]} media={album} />
     </main>
   )
 }
