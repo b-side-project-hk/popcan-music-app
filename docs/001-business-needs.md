@@ -209,7 +209,7 @@ This file lists what the app needs. Some needs are not built yet.
 ## songs
 
 - user can see "All Songs"
-- user can filter by "All Year", "2020s", "2010s", "2000s", "1990s" or "1980s"
+- user can filter by "All Year" or a single year, from 2022 to this year
 - "All Year" is the default
 - user can sort by "Popularity", "Newest" or "Oldest"
 - "Popularity" is the default
@@ -219,7 +219,6 @@ This file lists what the app needs. Some needs are not built yet.
 - filter and sort stay at the top when user scrolls
 - user can click a song to open the song page
 - user sees a message when no song matches the filter
-- songs page has no filter for songs before 1980 for now
 - songs page has no genre filter for now
 
 ## song
@@ -240,7 +239,7 @@ This file lists what the app needs. Some needs are not built yet.
 - user can click "Share" to copy the page link
 - user sees "URL copied to clipboard" for 2 seconds
 - user can see credits: photo, name and role
-- roles are Composer, Lyricist and Producer
+- roles are Composer, Arranger, Lyricist and Producer
 - mixing and mastering engineers are not in the MVP
 - one person can have more than one role
 - user can scroll the credits left and right
@@ -304,7 +303,7 @@ This file lists what the app needs. Some needs are not built yet.
 - "Play" opens that platform's search results when there is no direct artist link
 - user can click "Share" to copy the page link
 - user can see role buttons with song count (e.g. "Vocal · 24")
-- roles can be Vocal, Composer, Lyricist, Producer and Featuring
+- roles can be Vocal, Composer, Lyricist, Producer, Arranger and Featuring
 - user sees only the roles this artist has
 - first 3 roles are on by default
 - user can turn each role on or off
@@ -343,7 +342,7 @@ This file lists what the app needs. Some needs are not built yet.
 ## playlist
 
 - user can see picture, name and description
-- user can click "Play" and choose Spotify or Apple Music
+- user can see "Play", but it does nothing in the MVP
 - user can click "Save" (button then says "Saved")
 - user can click "Saved" to remove it
 - user can click "Share" to copy the page link

@@ -552,7 +552,7 @@ None
 | Authentication | Not required. Signed-in users also see their own marks, e.g. `isLiked` |
 | Permissions | None |
 | Path parameters | None |
-| Query parameters | `q` (title or artist), `new` (true = last 7 days), `decade` (2020s, 2010s, 2000s, 1990s, 1980s), `sort` (popularity, newest, oldest), `page` (12 per page) |
+| Query parameters | `q` (title or artist), `new` (true = last 7 days), `year` (e.g. 2026, empty = all years), `sort` (popularity, newest, oldest), `page` (12 per page) |
 | Possible status codes | 200 OK, 400 invalid filter |
 
 **Request body**
