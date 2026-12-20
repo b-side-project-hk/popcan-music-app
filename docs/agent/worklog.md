@@ -796,3 +796,65 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:33:55+01:00] TASK-00013 / Attempt 1
+
+### Execution
+- Task: TASK-00013
+- Attempt: 1
+- Session ID: b49d8777-44e3-4acf-a293-7fe68d5ca72f
+- Started: 2026-12-20T22:30:20+01:00
+- Finished: 2026-12-20T22:33:55+01:00
+- Estimated cost: 0.24 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added `sendCodeEmail({ to, code, reason, language })` in `packages/shared/src/email/send-code-email.ts`.
+- Added a React Email template, `templates/code-email.tsx`. The HTML shows the code in large type and says it stops working after 10 minutes. A plain text version is sent too.
+- Added an `email` section to the English and 繁體中文 i18n files.
+- Without `RESEND_API_KEY` the email is printed to the terminal and not sent. In production a missing key throws.
+- A Resend error is logged by name and message only, then the function throws. The code and the key are never logged.
+- Added 6 tests with a fake Resend. They cover both languages, both reasons, no key, no key in production, and a Resend error. All 44 shared tests pass.
+- Added `EMAIL_FROM` to `.env.example`. Added `RESEND_API_KEY`, `EMAIL_FROM` and `NODE_ENV` to `globalEnv` in `turbo.json`, which cleared lint warnings.
+- Real send to `delivered@resend.dev` with the key in `.env`: Resend accepted it, with no error returned.
+- Format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- No `@react-email/components` package is installed, and I could not add one. The template uses plain React elements with inline styles. Resend renders it through its `react` option.
+- Added `"jsx": "react-jsx"` to `packages/shared/tsconfig.json` so `.tsx` files compile.
+- Added `./email/*` and `./email/templates/*` to the exports in `packages/shared/package.json`.
+- The function throws if `RESEND_API_KEY` is set but `EMAIL_FROM` is missing. The task did not say what to do here.
+- I added `EMAIL_FROM` to my local `.env`, which is gitignored.
+
+### To try by hand with real services
+- Set `RESEND_API_KEY` and `EMAIL_FROM=PopCan <onboarding@resend.dev>` in `.env`. Call `sendCodeEmail` with your own account address and check the layout in a real inbox, in both languages.
+- Remove `RESEND_API_KEY` and call the function in dev. The email text should appear in the server terminal.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00013-email
+- Commit(s) on the branch: 6c3e0d7
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

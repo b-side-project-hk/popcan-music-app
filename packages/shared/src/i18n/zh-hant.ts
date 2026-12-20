@@ -107,4 +107,13 @@ export const zhHant: Text = {
     pickRole: "選擇一個角色來查看歌曲。",
     filterByRole: "依角色篩選",
   },
+  email: {
+    signUpSubject: "你的 PopCan 註冊驗證碼",
+    resetSubject: "你的 PopCan 密碼重設驗證碼",
+    signUpIntro: "請使用此驗證碼完成建立 PopCan 帳戶。",
+    resetIntro: "請使用此驗證碼重設你的 PopCan 密碼。",
+    codeLabel: "你的驗證碼",
+    expires: "此驗證碼將在 10 分鐘後失效。",
+    ignore: "如果這不是你本人的操作，請忽略此電郵。",
+  },
 }

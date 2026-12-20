@@ -27,6 +27,8 @@
     "./mock-data": "./src/mock-data.ts",
     "./db/*": "./src/db/*.ts",
     "./schemas/*": "./src/schemas/*.ts",
+    "./email/*": "./src/email/*.ts",
+    "./email/templates/*": "./src/email/templates/*.tsx",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts"
   },
