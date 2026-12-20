@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import { cookies } from "next/headers"
 import { Geist, Geist_Mono } from "next/font/google"
 
-import { getLanguage, getText, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
+import { getText } from "@workspace/shared/i18n"
+import { getRequestLanguage } from "@/lib/language"
 import "@workspace/ui/globals.css"
 import { AppShell } from "@/components/app-shell"
 import { InterestsProvider } from "@/components/interests-provider"
@@ -25,8 +25,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const cookieStore = await cookies()
-  const language = getLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value)
+  const language = await getRequestLanguage()
 
   return (
     <html

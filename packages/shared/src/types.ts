@@ -188,3 +188,21 @@ export type SearchResponse = {
   playlists: SearchPlaylist[]
   hasMore: boolean
 }
+
+export type Me = {
+  id: string
+  email: string
+  firstName: string | null
+  lastName: string | null
+  imageUrl: string | null
+  description: string | null
+  gender: "female" | "male" | "custom" | "prefer_not_to_say"
+  customGender: string | null
+  dateOfBirth: string | null
+  language: "en" | "zh-Hant"
+  visibility: "public" | "followers" | "only_me"
+  notificationsEnabled: boolean
+  interests: string[]
+  termsAccepted: boolean
+  signInMethods: ("password" | "google")[]
+}

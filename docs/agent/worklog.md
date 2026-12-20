@@ -926,3 +926,65 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:52:12+01:00] TASK-00015 / Attempt 1
+
+### Execution
+- Task: TASK-00015
+- Attempt: 1
+- Session ID: cdf6867d-94c9-465b-a325-96d2b10ec072
+- Started: 2026-12-20T22:42:25+01:00
+- Finished: 2026-12-20T22:52:12+01:00
+- Estimated cost: 0.62 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET and PATCH /api/me, POST /api/me/terms and POST /api/me/password. All four return 401 when nobody is signed in.
+- Added the field limits in packages/shared/src/schemas/me.ts, so forms can reuse them.
+- Added the queries in packages/shared/src/db/me.ts.
+- Added setFirstPassword in auth.ts. It checks leaks with isPasswordCompromised first, then calls Better Auth's setPassword.
+- Added the Me type to types.ts and apps/web/lib/language.ts.
+- The root layout, the home page and the artist page now use the account language for signed-in users.
+- Added apps/web/__tests__/me-api.test.ts. It covers every status code and the validation rules.
+- Format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- I deleted apps/web/lib/.gitkeep, because the folder now has a real file.
+- PATCH accepts customGender only when the same request also sends gender custom. Changing gender to anything else clears customGender.
+- signInMethods lists password only when the credential account has a password hash.
+- Name is saved as the first and last name joined by a space, using the current value for whichever one was not sent.
+- The 400 responses on PATCH and password give no detail about which field failed.
+
+### To try by hand with real services
+- Sign in with a real account and call GET /api/me from the browser. Check the fields and signInMethods.
+- Sign in with Google, then POST /api/me/password with a long password. Then sign in by email and password. This needs the Google keys and the real https://api.pwnedpasswords.com. I mocked that service in tests.
+- Set language to zh-Hant with PATCH /api/me and reload the home page. It should show Chinese even when the language cookie says en.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00015-my-account-endpoints
+- Commit(s) on the branch: cee5c0e
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

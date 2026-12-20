@@ -1,8 +1,11 @@
 import { betterAuth } from "better-auth"
-import { createAuthMiddleware } from "better-auth/api"
+import { APIError, createAuthMiddleware } from "better-auth/api"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { emailOTP } from "better-auth/plugins/email-otp"
-import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
+import {
+  haveIBeenPwned,
+  isPasswordCompromised,
+} from "better-auth/plugins/haveibeenpwned"
 
 import { checkEmail } from "@workspace/shared/auth/check-email"
 import { hashPassword, verifyPassword } from "@workspace/shared/auth/password"
@@ -145,4 +148,19 @@ export async function handleAuthRequest(request: Request): Promise<Response> {
 export async function getCurrentUser(headers: Headers) {
   const session = await getAuth().api.getSession({ headers })
   return session?.user ?? null
+}
+
+// Saves a first password. Returns false when it is weak, leaked or not the first.
+export async function setFirstPassword(
+  headers: Headers,
+  newPassword: string
+): Promise<boolean> {
+  if (await isPasswordCompromised(newPassword)) return false
+  try {
+    await getAuth().api.setPassword({ headers, body: { newPassword } })
+    return true
+  } catch (error) {
+    if (error instanceof APIError && error.statusCode === 400) return false
+    throw error
+  }
 }
