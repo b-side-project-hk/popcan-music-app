@@ -79,4 +79,17 @@ export const zhHant: Text = {
     reviews: "評論",
     noReviews: "還沒有評論。",
   },
+  artist: {
+    roles: {
+      Vocal: "主唱",
+      Composer: "作曲",
+      Lyricist: "作詞",
+      Producer: "監製",
+      Arranger: "編曲",
+      Featuring: "合唱",
+    },
+    crossoverWith: "合作過的歌手",
+    pickRole: "選擇一個角色來查看歌曲。",
+    filterByRole: "依角色篩選",
+  },
 }

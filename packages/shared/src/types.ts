@@ -97,7 +97,7 @@ export type ArtistRole = {
 }
 
 export type Artist = ArtistRef & {
-  description: string
+  description: string | null
   spotifyUrl: string | null
   appleMusicUrl: string | null
   roles: ArtistRole[]

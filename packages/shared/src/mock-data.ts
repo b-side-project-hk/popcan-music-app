@@ -595,10 +595,6 @@ export const ARTISTS: Artist[] = [
   },
 ]
 
-export function getArtistById(id: number): Artist | undefined {
-  return ARTISTS.find((artist) => artist.id === id)
-}
-
 function mediaRefOf(
   media: Song | Album,
   mediaType: "Song" | "Album"
