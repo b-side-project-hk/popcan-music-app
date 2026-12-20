@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18
+    ports:
+      # Only this computer can connect, because the password is public.
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: popcan
+    volumes:
+      # Postgres 18 keeps its data in /var/lib/postgresql, not in .../data.
+      - db-data:/var/lib/postgresql
+    configs:
+      # Runs only when the volume is empty.
+      - source: create-test-db
+        target: /docker-entrypoint-initdb.d/create-test-db.sql
+    healthcheck:
+      # TCP, because the first-run setup server only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+configs:
+  create-test-db:
+    content: CREATE DATABASE popcan_test;
+
+volumes:
+  db-data:

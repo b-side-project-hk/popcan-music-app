@@ -118,3 +118,64 @@ Integration test failed due to incorrect database transaction handling.
 None
 
 ---
+
+
+## [2026-12-20T21:33:54+01:00] TASK-00002 / Attempt 2
+
+### Execution
+- Task: TASK-00002
+- Attempt: 2
+- Session ID: ba9f070b-91fd-4fed-aba2-908c6241afda
+- Started: 2026-12-20T21:29:12+01:00
+- Finished: 2026-12-20T21:33:54+01:00
+- Estimated cost: 0.71 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- `docker compose up -d --wait` starts Postgres 18 on port 5434. It creates `popcan` and `popcan_test`, and data stays in a volume.
+- `packages/shared/src/db/schema.ts` defines all 31 tables, with the first migration in `packages/shared/drizzle`. A comparison with `docs/004-db-schema.md` showed 211 columns in both and no differences.
+- Added `pnpm db:generate` and `pnpm db:migrate`. `pnpm test` now starts the database first and runs one package at a time.
+- The root `.env` is loaded in `next.config.ts`, `drizzle.config.ts` and both Vitest configs. `.env.example` lists `DATABASE_URL` and `TEST_DATABASE_URL`.
+- 30 tests pass in `packages/shared` (28 of them for the database) and 1 in `apps/web`. Format, lint, type checks and build pass.
+- On a throwaway database: a second migrate changed nothing, a row survived removing and restarting the container, tests and build passed with the database stopped, and tests left the dev rows unchanged. `pnpm db:generate` reported no changes.
+- Not run: ETL checks (`apps/etl` has no `pyproject.toml`) and a browser check (no page changed). The review was off.
+
+### Decisions made (different from the plan)
+- I reused the code from attempt 1 (branch `feat/TASK-00002-dev-database`, commit c047d49) and checked it again. I kept its migration files unchanged, so a dev database it had already migrated still matches.
+- Changed from attempt 1: the database only listens on 127.0.0.1, because its password is public. Other computers on your network cannot connect.
+- Changed from attempt 1: `turbo.json` keeps its old layout and only gains `globalEnv` for the two database URLs. The visibility test now also covers reviews and drafts.
+- `.env` already had both database keys, with the same values as `.env.example`, so I did not change it.
+- The commit has no Claude co-author line, because your saved preference asks for that.
+- The `sing-k-bird-db-1` container was already running when I started, probably from attempt 1. `pnpm test` recreated it with the new port setting, and I stopped it at the end. The data volume is kept.
+
+### To try by hand with real services
+- No external services or keys are needed.
+- Optional: run `docker compose up -d --wait`, then `pnpm db:migrate`. The keys `DATABASE_URL` and `TEST_DATABASE_URL` are already in your `.env`.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00002-dev-database-attempt-2
+- Commit(s) on the branch: ede5ff5
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
