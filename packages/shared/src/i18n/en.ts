@@ -26,4 +26,14 @@ export const en = {
     community: "Community",
     settings: "Settings",
   },
+  notFound: {
+    title: "Page not found",
+    message: "We could not find the page you are looking for.",
+    home: "Go to home",
+  },
+  error: {
+    title: "Something went wrong",
+    message: "The page could not be loaded. Please try again.",
+    retry: "Try again",
+  },
 }
