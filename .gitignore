@@ -46,7 +46,14 @@ yarn-error.log*
 next-env.d.ts
 
 # agent
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/do-task/
+!.claude/agents/
 .agent/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# temp
+mock_data/

@@ -41,6 +41,20 @@ Blue is the script. Orange is Claude.
 | Coding model, effort and spending cap | Top of `scripts/run-tasks.sh` |
 | Reviewer model, effort and instructions | `.claude/agents/task-reviewer.md` |
 | Task status and order | Top of each file in `docs/tasks` |
+| Sections of a new task | [task-template.md](task-template.md) |
+
+## Add a task
+
+```bash
+cp docs/agent/task-template.md docs/tasks/TASK-00001-song-list.md
+```
+
+1. Use the next free number, with 5 digits. Put the same ID in the file name, `id` and the title. Tasks run in file name order.
+2. Replace every `<...>`. Nobody answers questions during a run, so write down every decision.
+3. Keep it small enough for one session. Split it if it has more than one goal.
+4. Set `status` to `ready` and commit. The script does not start with uncommitted changes.
+
+Keep the template out of `docs/tasks`, because the script reads every `.md` file there as a task.
 
 ## Run it
 

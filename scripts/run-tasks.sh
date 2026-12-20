@@ -9,9 +9,9 @@
 #
 # Each task file starts with these lines:
 #   ---
-#   id: TASK-003
+#   id: TASK-00003
 #   status: ready            (draft, ready, in_progress, blocked or finished)
-#   depends_on: [TASK-001]
+#   depends_on: [TASK-00001]
 #   ---
 
 set -uo pipefail

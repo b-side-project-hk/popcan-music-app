@@ -21,10 +21,10 @@
 New entries are appended below.
 
 Here is a sample:
-## [2026-12-19T20:00:00+01:00] TASK-025 / Attempt 1
+## [2026-12-19T20:00:00+01:00] TASK-00025 / Attempt 1
 
 ### Execution
-- Task: TASK-025
+- Task: TASK-00025
 - Attempt: 1
 - Session ID: session-example-001
 - Started: 2026-12-19T19:00:00+01:00
@@ -52,7 +52,7 @@ Here is a sample:
 | Build | NOT RUN |
 
 ### Git
-- Branch: feat/TASK-025-profile
+- Branch: feat/TASK-00025-profile
 - Commit(s): def456
 - Pull request: None
 - Merge: No
