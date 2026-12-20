@@ -21,9 +21,11 @@ export default async function AlbumPage({
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <MediaHero
         title={album.title}
-        artist={album.artists.map((artist) => artist.name).join(", ")}
+        artists={album.artists}
         releaseDate={album.releaseDate}
         imageUrl={album.imageUrl}
+        spotifyUrl={album.spotifyUrl}
+        appleMusicUrl={album.appleMusicUrl}
         rating={album.rating}
         ratingCount={album.ratingCount}
       />

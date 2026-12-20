@@ -1,3 +1,6 @@
+"use client"
+
+import Link from "next/link"
 import { Star } from "lucide-react"
 
 import { AddToListButton } from "@/components/add-to-list-button"
@@ -6,9 +9,10 @@ import { FavoriteButton } from "@/components/favorite-button"
 import { ListenedButton } from "@/components/listened-button"
 import { PlayButton } from "@/components/play-button"
 import { ShareButton } from "@/components/share-button"
+import { useText } from "@/components/text-provider"
 
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-GB", {
+function formatDate(date: string, locale: string) {
+  return new Date(date).toLocaleDateString(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -18,19 +22,26 @@ function formatDate(date: string) {
 
 function MediaHero({
   title,
-  artist,
+  artists,
   releaseDate,
   imageUrl,
+  spotifyUrl,
+  appleMusicUrl,
   rating,
   ratingCount,
 }: {
   title: string
-  artist: string
+  artists: { id: number; name: string }[]
   releaseDate: string
   imageUrl: string | null
+  spotifyUrl: string | null
+  appleMusicUrl: string | null
   rating: number | null
   ratingCount: number
 }) {
+  const text = useText().song
+  const artistNames = artists.map((artist) => artist.name).join(", ")
+
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
       <Artwork
@@ -44,9 +55,18 @@ function MediaHero({
         </h1>
 
         <p className="flex flex-wrap items-center gap-x-2 text-[18px] text-am-secondary-label sm:text-[20px]">
-          <span className="font-medium text-am-label">{artist}</span>
+          <span className="font-medium text-am-label">
+            {artists.map((artist, index) => (
+              <span key={artist.id}>
+                {index > 0 ? ", " : null}
+                <Link href={`/artist/${artist.id}`} className="hover:underline">
+                  {artist.name}
+                </Link>
+              </span>
+            ))}
+          </span>
           <span aria-hidden="true">·</span>
-          <span>{formatDate(releaseDate)}</span>
+          <span>{formatDate(releaseDate, text.dateLocale)}</span>
         </p>
 
         <div className="flex items-center gap-4">
@@ -58,19 +78,29 @@ function MediaHero({
             />
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1">
-                <span className="text-[26px] leading-none font-bold text-am-label">
-                  {rating === null ? "–" : rating.toFixed(1)}
-                </span>
-                <span className="text-[14px] font-medium text-am-secondary-label">
-                  /5
-                </span>
+                {rating === null ? (
+                  <span className="text-[16px] font-semibold text-am-label">
+                    {text.noRatings}
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-[26px] leading-none font-bold text-am-label">
+                      {rating.toFixed(1)}
+                    </span>
+                    <span className="text-[14px] font-medium text-am-secondary-label">
+                      /5
+                    </span>
+                  </>
+                )}
               </div>
-              <a
-                href="#reviews"
-                className="pt-0.5 text-[13px] text-am-secondary-label underline-offset-2 hover:text-am-label hover:underline"
-              >
-                {ratingCount} Ratings
-              </a>
+              {rating === null ? null : (
+                <a
+                  href="#reviews"
+                  className="pt-0.5 text-[13px] text-am-secondary-label underline-offset-2 hover:text-am-label hover:underline"
+                >
+                  {text.ratings.replace("{count}", String(ratingCount))}
+                </a>
+              )}
             </div>
           </div>
 
@@ -79,7 +109,12 @@ function MediaHero({
         </div>
 
         <div className="flex items-center gap-3">
-          <PlayButton />
+          <PlayButton
+            title={title}
+            artist={artistNames}
+            spotifyUrl={spotifyUrl}
+            appleMusicUrl={appleMusicUrl}
+          />
 
           <AddToListButton />
 

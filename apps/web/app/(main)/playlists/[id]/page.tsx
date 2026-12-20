@@ -37,7 +37,12 @@ export default async function PlaylistPage({
           </p>
 
           <div className="flex items-center gap-3">
-            <PlayButton />
+            <PlayButton
+              title={playlist.name}
+              artist=""
+              spotifyUrl={null}
+              appleMusicUrl={null}
+            />
 
             <SaveButton />
 

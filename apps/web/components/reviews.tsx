@@ -8,6 +8,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import type { Review } from "@workspace/shared/types"
 import { MemberAvatar } from "@/components/member-avatar"
 import { SortByButton } from "@/components/sort-by-button"
+import { useText } from "@/components/text-provider"
 import { StarRatingInput } from "@/components/star-rating-input"
 import { WriteReviewDrawerContent } from "@/components/write-review-drawer-content"
 
@@ -155,6 +156,7 @@ function Reviews({
   reviews: Review[]
   media: { title: string; imageUrl: string | null }
 }) {
+  const text = useText().song
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [yourRating, setYourRating] = useState(0)
   const [isRatingDrawerOpen, setIsRatingDrawerOpen] = useState(false)
@@ -184,7 +186,7 @@ function Reviews({
           id="reviews-heading"
           className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label"
         >
-          Reviews
+          {text.reviews}
         </h2>
 
         <SortByButton
@@ -209,9 +211,15 @@ function Reviews({
       </Dialog>
 
       <div className="rounded-[12px] bg-am-fill px-5">
-        {sortedReviews.map((review) => (
-          <ReviewCard key={review.id} {...review} />
-        ))}
+        {sortedReviews.length === 0 ? (
+          <p className="py-5 text-[14px] text-am-secondary-label">
+            {text.noReviews}
+          </p>
+        ) : (
+          sortedReviews.map((review) => (
+            <ReviewCard key={review.id} {...review} />
+          ))
+        )}
       </div>
     </section>
   )

@@ -550,3 +550,64 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:13:12+01:00] TASK-00009 / Attempt 1
+
+### Execution
+- Task: TASK-00009
+- Attempt: 1
+- Session ID: 891f13be-fc4f-4409-aa4b-f2ed3e5013f4
+- Started: 2026-12-20T22:09:43+01:00
+- Finished: 2026-12-20T22:13:12+01:00
+- Estimated cost: 0.53 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- GET /api/songs/:id returns the song in the documented shape: singers then featured artists, credits, rating with 1 decimal and rating count. Unknown, non-number and too-large IDs return 404.
+- The song page reads the song from the database on the server. Artist names link to their pages. The release date follows the language.
+- With no ratings the page says 'No ratings yet' and hides the ratings link. Only-me reviews are not counted.
+- Credits show one card per person with all their roles, in the order Composer, Arranger, Lyricist, Producer. rap_lyricist shows as Lyricist.
+- Play opens the song link or the platform search in a new tab. Share shows its message for 2 seconds. The reviews part shows the no-reviews message.
+- MediaHero and PlayButton stay shared. The album, artist and playlist pages were updated to pass the new props.
+- A new test file, song-api.test.ts, covers 404s, credits and roles, and rating averages. format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- MediaHero is now a client component, because it needs the language text for the date and labels.
+- PlayButton takes title, artist and the two links. The artist page passes the artist name and the playlist page passes the playlist name, so Play opens a search there.
+- Role names stay in English in the API. The Credits component translates them with i18n.
+- ID checking is in parseSongId in packages/shared/src/schemas/songs.ts, so the page and the endpoint share it.
+- Reviews shows the no-reviews message when its list is empty. The song page passes an empty list until TASK-00025.
+
+### To try by hand with real services
+- Run the dev server with a seeded database and open /song/<id> in English and 繁體中文. Check the date format, 'No ratings yet', credit cards and the Play menu (Spotify and Apple Music open in a new tab).
+- Click Share and check that the 'URL copied to clipboard' message disappears after 2 seconds.
+- No .env keys are needed beyond DATABASE_URL.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00009-song-page
+- Commit(s) on the branch: eeee34f
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
