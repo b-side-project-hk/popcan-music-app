@@ -13,6 +13,8 @@ const NEW_SONG_GAP_HOURS = 6
 const DEMO_ALBUM_COUNT = 12
 const MIN_ALBUM_SONGS = 6
 const MAX_ALBUM_SONGS = 10
+const DEMO_EMAIL = "demo1@example.com"
+const DEMO_PASSWORD = "popcan demo password"
 
 const root = join(import.meta.dirname, "..")
 
@@ -121,6 +123,26 @@ function copyDump(url: URL): void {
   }
 }
 
+async function addDemoMembers(url: URL): Promise<void> {
+  // Loaded here, so the checks above can stop before it is needed.
+  const { hashPassword } = await import(
+    join(root, "packages/shared/src/auth/password.ts")
+  )
+  runInDb(
+    [
+      "psql",
+      "--quiet",
+      "--set=ON_ERROR_STOP=1",
+      `--set=password_hash=${await hashPassword(DEMO_PASSWORD)}`,
+      "-U",
+      decodeURIComponent(url.username),
+      "-d",
+      url.pathname.slice(1),
+    ],
+    readFileSync(join(import.meta.dirname, "seed-demo.sql"), "utf8")
+  )
+}
+
 function linkImages(): void {
   const link = join(root, PUBLIC, IMAGE_FOLDER)
   if (existsSync(link)) return
@@ -134,8 +156,10 @@ try {
   }
   checkDatabase(url)
   copyDump(url)
+  await addDemoMembers(url)
   linkImages()
   console.log("The database is filled.")
+  console.log(`Sign in as a demo member: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
