@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
+import { useText } from "@/components/text-provider"
 
 function SortByButton({
   options,
@@ -17,6 +18,8 @@ function SortByButton({
   options: readonly string[]
   onSelect: (option: string) => void
 }) {
+  const text = useText().songs
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -28,7 +31,7 @@ function SortByButton({
             className="h-8 gap-1.5 rounded-full px-3 text-[13px] font-semibold text-am-label"
           >
             <ListFilter className="size-3.5" strokeWidth={2.2} />
-            Sort by
+            {text.sortBy}
             <ChevronDown className="size-3.5" strokeWidth={2.2} />
           </Button>
         }

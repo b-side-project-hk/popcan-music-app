@@ -429,3 +429,65 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:01:54+01:00] TASK-00007 / Attempt 1
+
+### Execution
+- Task: TASK-00007
+- Attempt: 1
+- Session ID: ad6d6782-fa92-4097-b365-8c06b830da76
+- Started: 2026-12-20T21:56:55+01:00
+- Finished: 2026-12-20T22:01:54+01:00
+- Estimated cost: 0.68 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET /api/songs: 12 per page, hasMore, q, year, new, sort and page, with 400 errors as { error }.
+- Added the query in packages/shared/src/db/songs.ts, a lazy getDb() in db/client.ts, and the Zod schema in schemas/songs.ts.
+- /songs shows the first 12 songs in the server HTML. The grid loads more on scroll with the spinner, restarts on a filter or sort change, aborts older requests, skips songs already shown, and shows empty and error messages.
+- The year filter is All Year plus each year from this year down to 2022. All page text is in i18n in both languages. SortByButton now takes its label from i18n.
+- Added 19 endpoint tests on the test database. pnpm format, lint, typecheck, test and build all pass, and the build also passes with an unreachable DATABASE_URL.
+- Checked in a real browser: the first HTML has 12 songs, and scrolling gave 24. I did not click the year filter, the sort menu or the error state in the browser.
+
+### Decisions made (different from the plan)
+- year must be an integer from 2022 to this year, matching the page filter. The docs do not give a range, so 2021 or a future year returns 400.
+- new=true uses curated.songs.publish_time in the last 7 days. Songs with no publish_time are left out.
+- isLiked and isListened are always false, as the task says (TASK-00021).
+- The web Vitest config now sets DATABASE_URL from TEST_DATABASE_URL inside the test workers and runs the shared migration setup. migrate-test-db.ts now finds the drizzle folder from its own file path, so it works from apps/web.
+- Drizzle drops table names in single-table queries, so the subqueries in db/songs.ts use aliases and write the outer song as curated.songs.id.
+- Added SongListItem and SongsResponse to packages/shared/src/types.ts. Added a ./schemas/* export to packages/shared/package.json.
+- Followed the saved memory and left the Co-Authored-By: Claude line out of the commit, though the attribution reminder asks for it.
+
+### To try by hand with real services
+- Run `pnpm db:seed` and `pnpm dev`, then open /songs. Pick a year and each sort, and scroll to the end. Check that no song shows twice and the empty message appears when nothing matches.
+- Switch the language cookie to zh-Hant and check the page text.
+- In browser dev tools, block /api/songs and scroll or change the filter. Check that the error message and Try again button show. Click Try again with the block off.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00007-songs-page
+- Commit(s) on the branch: c4f3c86
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

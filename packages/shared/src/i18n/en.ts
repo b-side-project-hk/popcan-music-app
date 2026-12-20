@@ -36,4 +36,17 @@ export const en = {
     message: "The page could not be loaded. Please try again.",
     retry: "Try again",
   },
+  songs: {
+    title: "All Songs",
+    allYear: "All Year",
+    filterByYear: "Filter songs by year",
+    sortBy: "Sort by",
+    popularity: "Popularity",
+    newest: "Newest",
+    oldest: "Oldest",
+    loadingMore: "Loading more songs…",
+    empty: "No songs match your filter.",
+    loadFailed: "Songs could not be loaded.",
+    retry: "Try again",
+  },
 }

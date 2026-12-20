@@ -161,3 +161,14 @@ export type NotificationItem = {
   time: string
   isNew?: boolean
 } & ({ kind: "follow" } | { kind: "like"; review: MediaRef })
+
+export type SongListItem = SongSummary & {
+  releaseDate: string
+  isLiked: boolean
+  isListened: boolean
+}
+
+export type SongsResponse = {
+  songs: SongListItem[]
+  hasMore: boolean
+}
