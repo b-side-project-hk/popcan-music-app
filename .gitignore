@@ -57,3 +57,5 @@ next-env.d.ts
 
 # temp
 mock_data/
+# Link to mock_data, made by pnpm db:seed
+apps/web/public/mock-images
