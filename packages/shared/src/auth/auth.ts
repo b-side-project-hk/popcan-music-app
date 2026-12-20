@@ -9,6 +9,11 @@ import {
 
 import { checkEmail } from "@workspace/shared/auth/check-email"
 import { hashPassword, verifyPassword } from "@workspace/shared/auth/password"
+import {
+  CODE_LENGTH,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from "@workspace/shared/schemas/limits"
 import { getDb } from "@workspace/shared/db/client"
 import {
   accounts,
@@ -20,11 +25,8 @@ import {
 import { sendCodeEmail } from "@workspace/shared/email/send-code-email"
 import { getLanguage, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
 
-const CODE_LENGTH = 6
 const CODE_MINUTES = 10
 const CODE_TRIES = 5
-const MIN_PASSWORD_LENGTH = 15
-const MAX_PASSWORD_LENGTH = 128
 
 // Limits are { window in seconds, max tries }.
 const RATE_LIMITS = {
