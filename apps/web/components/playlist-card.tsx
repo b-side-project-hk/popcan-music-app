@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import type { Playlist } from "@workspace/shared/types"
 import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
+import { Artwork } from "@/components/artwork"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { PlaylistActions } from "@/components/playlist-actions"
@@ -16,11 +17,10 @@ const NAV_BUTTON_VISIBILITY =
   "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
 
 function PlaylistCard({
-  title,
-  creator,
+  name,
+  user,
   songCount,
   songs,
-  gradient,
   description,
   showSaveButton,
   showAddButton,
@@ -43,23 +43,22 @@ function PlaylistCard({
   return (
     <div className="group relative w-60 shrink-0 rounded-[12px] bg-am-fill p-4">
       <p className="truncate text-[16px] leading-[20px] font-bold text-am-label">
-        {title}
+        {name}
       </p>
       <div className="pt-1">
-        <PlaylistMeta creator={creator} songCount={songCount} />
+        <PlaylistMeta creator={user.name} songCount={songCount} />
       </div>
 
       <ul className="mt-3.5">
         {visibleSongs.map((song) => (
           <li
-            key={song.title}
+            key={song.id}
             className="border-b border-black/[0.06] last:border-0"
           >
             <div className="flex items-center gap-2.5 rounded-[8px] px-1.5 py-2 transition-colors hover:bg-black/[0.045]">
-              <div
-                className="size-10 shrink-0 rounded-[8px]"
-                style={{ backgroundImage: song.gradient }}
-                aria-hidden="true"
+              <Artwork
+                imageUrl={song.imageUrl}
+                className="size-10 rounded-[8px]"
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] leading-[17px] font-semibold text-am-label">
@@ -89,7 +88,7 @@ function PlaylistCard({
       {canGoLeft ? (
         <CarouselNavButton
           direction="left"
-          ariaLabel={`Show previous songs in ${title}`}
+          ariaLabel={`Show previous songs in ${name}`}
           onClick={() => setPage((current) => current - 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
@@ -99,7 +98,7 @@ function PlaylistCard({
       {canGoRight ? (
         <CarouselNavButton
           direction="right"
-          ariaLabel={`Show more songs in ${title}`}
+          ariaLabel={`Show more songs in ${name}`}
           onClick={() => setPage((current) => current + 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
@@ -108,8 +107,8 @@ function PlaylistCard({
 
       <div className="pt-3.5">
         <PlaylistActions
-          title={title}
-          gradient={gradient}
+          title={name}
+          imageUrl={songs[0]?.imageUrl ?? null}
           description={description}
           songs={songs}
           showSaveButton={showSaveButton}

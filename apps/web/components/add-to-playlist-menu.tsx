@@ -52,7 +52,7 @@ function AddToPlaylistMenu({
   }
 
   const filteredPlaylists = PLAYLISTS.filter((playlist) =>
-    playlist.title.toLowerCase().includes(query.toLowerCase())
+    playlist.name.toLowerCase().includes(query.toLowerCase())
   )
 
   return (
@@ -105,7 +105,7 @@ function AddToPlaylistMenu({
                     />
                   </DropdownMenuCheckboxItemIndicator>
                 </span>
-                {playlist.title}
+                {playlist.name}
               </DropdownMenuCheckboxItem>
             )
           })

@@ -1,6 +1,7 @@
 import { Heart } from "lucide-react"
 
 import type { LikedReview, ProfileReview } from "@workspace/shared/types"
+import { Artwork } from "@/components/artwork"
 import { ReviewStars } from "@/components/reviews"
 
 function ReviewRow({
@@ -18,11 +19,7 @@ function ReviewRow({
         {index}
       </span>
 
-      <div
-        className="size-11 shrink-0 rounded-[8px]"
-        style={{ backgroundImage: review.gradient }}
-        aria-hidden="true"
-      />
+      <Artwork imageUrl={review.imageUrl} className="size-11 rounded-[8px]" />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2">

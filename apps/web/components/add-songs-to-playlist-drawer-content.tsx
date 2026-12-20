@@ -5,15 +5,15 @@ import { SongPickerDrawerContent } from "@/components/song-picker-drawer-content
 
 function AddSongsToPlaylistDrawerContent({
   title,
-  gradient,
+  imageUrl,
 }: {
   title: string
-  gradient: string
+  imageUrl: string | null
 }) {
   return (
     <SongPickerDrawerContent
       title={title}
-      leading={<PlaylistArtwork gradient={gradient} />}
+      leading={<PlaylistArtwork imageUrl={imageUrl} />}
       icon={<Plus />}
       getToggleLabels={(song) => ({
         activeLabel: `Remove ${song.title} from ${title}`,

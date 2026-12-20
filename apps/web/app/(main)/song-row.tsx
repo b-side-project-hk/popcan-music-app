@@ -1,4 +1,4 @@
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import { SongCard } from "@/components/song-card"
 
 import { CarouselRow } from "./carousel-row"
@@ -10,7 +10,7 @@ function SongRow({
 }: {
   id: string
   title: string
-  songs: MockSong[]
+  songs: SongSummary[]
 }) {
   return (
     <section aria-labelledby={`${id}-heading`}>
@@ -25,7 +25,7 @@ function SongRow({
       ) : (
         <CarouselRow>
           {songs.map((song) => (
-            <SongCard key={song.title} {...song} />
+            <SongCard key={song.id} {...song} />
           ))}
         </CarouselRow>
       )}

@@ -1,10 +1,6 @@
 import { notFound } from "next/navigation"
 
-import {
-  CURRENT_USER,
-  FOLLOWING,
-  getUserById,
-} from "@workspace/shared/mock-data"
+import { CURRENT_USER, getUserById } from "@workspace/shared/mock-data"
 import { ProfileHero } from "@/components/profile-hero"
 import { ShareButton } from "@/components/share-button"
 
@@ -31,9 +27,8 @@ export default async function UserPage({
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <ProfileHero
         name={user.name}
-        initials={user.initials}
-        gradient={user.gradient}
-        description={user.bio}
+        imageUrl={user.imageUrl}
+        description={user.description}
         tags={
           <InterestTags
             interests={user.interests}
@@ -42,9 +37,7 @@ export default async function UserPage({
         }
       >
         {isOwnProfile ? null : (
-          <FollowButton
-            initialFollowing={FOLLOWING.some((member) => member.id === user.id)}
-          />
+          <FollowButton initialFollowing={user.isFollowing} />
         )}
         <ShareButton />
       </ProfileHero>

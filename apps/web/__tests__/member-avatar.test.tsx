@@ -1,13 +1,27 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test } from "vitest"
 
-import { CURRENT_USER } from "@workspace/shared/mock-data"
 import { MemberAvatar } from "@/components/member-avatar"
 
-test("MemberAvatar shows the member's initials", () => {
+test("MemberAvatar shows the first letter of the name when there is no photo", () => {
   const html = renderToStaticMarkup(
-    <MemberAvatar member={CURRENT_USER} className="size-8" />
+    <MemberAvatar name="robin hale" imageUrl={null} className="size-8" />
   )
 
-  expect(html).toContain(CURRENT_USER.initials)
+  expect(html).toContain(">R<")
+  expect(html).not.toContain("<img")
+})
+
+test("MemberAvatar shows the photo when there is one", () => {
+  const html = renderToStaticMarkup(
+    <MemberAvatar
+      name="Robin Hale"
+      imageUrl="/mock-images/img-article-1591.jpg"
+      className="size-8"
+    />
+  )
+
+  expect(html).toContain("<img")
+  expect(html).toContain("img-article-1591.jpg")
+  expect(html).not.toContain(">R<")
 })

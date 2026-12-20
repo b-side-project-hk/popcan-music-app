@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import type { FeedItem, MediaRef } from "@workspace/shared/types"
+import { Artwork } from "@/components/artwork"
 import { MemberAvatar } from "@/components/member-avatar"
 import { ReviewLikeButton, ReviewStars } from "@/components/reviews"
 
@@ -10,11 +11,7 @@ function MediaLink({ media }: { media: MediaRef }) {
       href={`/${media.mediaType.toLowerCase()}/${media.mediaId}`}
       className="group mt-2.5 flex w-fit max-w-full items-center gap-3"
     >
-      <span
-        className="size-11 shrink-0 rounded-[8px]"
-        style={{ backgroundImage: media.gradient }}
-        aria-hidden="true"
-      />
+      <Artwork imageUrl={media.imageUrl} className="size-11 rounded-[8px]" />
       <span className="min-w-0">
         <span className="block truncate text-[13.5px] font-semibold text-am-label group-hover:underline">
           {media.mediaTitle}
@@ -53,7 +50,11 @@ function FeedRow({ item }: { item: FeedItem }) {
         aria-hidden="true"
         className="h-fit shrink-0"
       >
-        <MemberAvatar member={item.member} className="size-9" />
+        <MemberAvatar
+          name={item.member.name}
+          imageUrl={item.member.imageUrl}
+          className="size-9 text-[12px]"
+        />
       </Link>
 
       <div className="min-w-0 flex-1">
@@ -92,7 +93,11 @@ function FeedRow({ item }: { item: FeedItem }) {
             href={`/user/${item.followed.id}`}
             className="group mt-2.5 flex w-fit max-w-full items-center gap-3"
           >
-            <MemberAvatar member={item.followed} className="size-11" />
+            <MemberAvatar
+              name={item.followed.name}
+              imageUrl={item.followed.imageUrl}
+              className="size-11 text-[12px]"
+            />
             <span className="truncate text-[13.5px] font-semibold text-am-label group-hover:underline">
               {item.followed.name}
             </span>

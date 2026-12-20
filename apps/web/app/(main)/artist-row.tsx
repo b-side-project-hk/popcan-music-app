@@ -1,23 +1,22 @@
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
-import type { MockArtist } from "@workspace/shared/types"
+import Link from "next/link"
+
+import type { ArtistRef } from "@workspace/shared/types"
+import { MemberAvatar } from "@/components/member-avatar"
 
 import { CarouselRow } from "./carousel-row"
 
-function ArtistCard({ name, initials, gradient }: MockArtist) {
+function ArtistCard({ id, name, imageUrl }: ArtistRef) {
   return (
-    <div className="w-40 shrink-0">
-      <Avatar className="size-40 shadow-lg">
-        <AvatarFallback
-          className="text-[28px] font-semibold text-white/90"
-          style={{ backgroundImage: gradient }}
-        >
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+    <Link href={`/artist/${id}`} className="block w-40 shrink-0">
+      <MemberAvatar
+        name={name}
+        imageUrl={imageUrl}
+        className="size-40 text-[28px] shadow-lg"
+      />
       <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
         {name}
       </p>
-    </div>
+    </Link>
   )
 }
 
@@ -28,7 +27,7 @@ function ArtistRow({
 }: {
   id: string
   title: string
-  artists: MockArtist[]
+  artists: ArtistRef[]
 }) {
   return (
     <section aria-labelledby={`${id}-heading`}>
@@ -40,7 +39,7 @@ function ArtistRow({
       </h2>
       <CarouselRow>
         {artists.map((artist) => (
-          <ArtistCard key={artist.name} {...artist} />
+          <ArtistCard key={artist.id} {...artist} />
         ))}
       </CarouselRow>
     </section>

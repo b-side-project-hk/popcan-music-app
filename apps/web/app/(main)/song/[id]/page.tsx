@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { getSongById } from "@workspace/shared/mock-data"
+import { getSongById, getReviews } from "@workspace/shared/mock-data"
 import { MediaHero } from "@/components/media-hero"
 import { Reviews } from "@/components/reviews"
 
@@ -12,7 +12,7 @@ export default async function SongPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const song = getSongById(id)
+  const song = getSongById(Number(id))
 
   if (!song) {
     notFound()
@@ -22,15 +22,15 @@ export default async function SongPage({
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <MediaHero
         title={song.title}
-        artist={song.artist}
+        artist={song.artists.map((artist) => artist.name).join(", ")}
         releaseDate={song.releaseDate}
-        gradient={song.gradient}
+        imageUrl={song.imageUrl}
         rating={song.rating}
         ratingCount={song.ratingCount}
       />
 
       <Credits credits={song.credits} />
-      <Reviews reviews={song.reviews} media={song} />
+      <Reviews reviews={getReviews("song", song.id)} media={song} />
     </main>
   )
 }

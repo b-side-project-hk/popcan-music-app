@@ -1,6 +1,6 @@
 import { Bookmark, Plus } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
@@ -9,7 +9,7 @@ import { PlaylistDetailsDrawerContent } from "@/components/playlist-details-draw
 
 function PlaylistActions({
   title,
-  gradient,
+  imageUrl,
   description,
   songs,
   showSaveButton = true,
@@ -17,9 +17,9 @@ function PlaylistActions({
   canEdit = true,
 }: {
   title: string
-  gradient: string
+  imageUrl: string | null
   description: string
-  songs: MockSong[]
+  songs: SongSummary[]
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
@@ -50,7 +50,7 @@ function PlaylistActions({
             <Plus className="size-3.5" strokeWidth={2.5} />
             Add
           </DialogTrigger>
-          <AddSongsToPlaylistDrawerContent title={title} gradient={gradient} />
+          <AddSongsToPlaylistDrawerContent title={title} imageUrl={imageUrl} />
         </Dialog>
       ) : null}
       <Dialog>
@@ -68,7 +68,7 @@ function PlaylistActions({
         </DialogTrigger>
         <PlaylistDetailsDrawerContent
           title={title}
-          gradient={gradient}
+          imageUrl={imageUrl}
           description={description}
           songs={songs}
           canEdit={canEdit}

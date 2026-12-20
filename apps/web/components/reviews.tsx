@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { Heart, Star } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Dialog } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
-import type { MockSong, Review } from "@workspace/shared/types"
+import type { Review } from "@workspace/shared/types"
+import { MemberAvatar } from "@/components/member-avatar"
 import { SortByButton } from "@/components/sort-by-button"
 import { StarRatingInput } from "@/components/star-rating-input"
 import { WriteReviewDrawerContent } from "@/components/write-review-drawer-content"
@@ -118,51 +118,43 @@ function ReviewStars({ rating }: { rating: number }) {
   )
 }
 
-function ReviewCard({
-  reviewer,
-  initials,
-  gradient,
-  rating,
-  text,
-  moreLink,
-  likes,
-}: Review) {
+function ReviewCard({ user, rating, text, likeCount }: Review) {
   return (
     <div className="flex gap-3.5 border-b border-black/[0.06] py-5 last:border-0">
-      <Avatar className="size-9 shrink-0">
-        <AvatarFallback
-          className="text-[12px] font-semibold text-white/90"
-          style={{ backgroundImage: gradient }}
-        >
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+      <MemberAvatar
+        name={user.name}
+        imageUrl={user.imageUrl}
+        className="size-9 text-[12px]"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13.5px] text-am-secondary-label">
             Review by{" "}
-            <span className="font-semibold text-am-label">{reviewer}</span>
+            <span className="font-semibold text-am-label">{user.name}</span>
           </span>
           <ReviewStars rating={rating} />
         </div>
 
         <p className="pt-2.5 text-[13.5px] leading-[1.6] text-am-label/80">
           {text}
-          {moreLink ? (
-            <span className="font-semibold text-am-label"> more</span>
-          ) : null}
         </p>
 
         <div className="pt-3">
-          <ReviewLikeButton likes={likes} />
+          <ReviewLikeButton likes={likeCount} />
         </div>
       </div>
     </div>
   )
 }
 
-function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
+function Reviews({
+  reviews,
+  media,
+}: {
+  reviews: Review[]
+  media: { title: string; imageUrl: string | null }
+}) {
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [yourRating, setYourRating] = useState(0)
   const [isRatingDrawerOpen, setIsRatingDrawerOpen] = useState(false)
@@ -170,7 +162,7 @@ function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
 
   const sortedReviews = useMemo(() => {
     if (sortBy === "Popularity") {
-      return [...reviews].sort((a, b) => b.likes - a.likes)
+      return [...reviews].sort((a, b) => b.likeCount - a.likeCount)
     }
     return reviews
   }, [reviews, sortBy])
@@ -218,10 +210,7 @@ function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
 
       <div className="rounded-[12px] bg-am-fill px-5">
         {sortedReviews.map((review) => (
-          <ReviewCard
-            key={`${review.reviewer}-${review.text.slice(0, 12)}`}
-            {...review}
-          />
+          <ReviewCard key={review.id} {...review} />
         ))}
       </div>
     </section>

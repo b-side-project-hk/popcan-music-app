@@ -8,18 +8,19 @@ import {
 } from "react"
 
 import { NEW_HITS, POPULAR_HITS } from "@workspace/shared/mock-data"
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import { Artwork } from "@/components/artwork"
 import { BurstToggleButton } from "@/components/burst-toggle-button"
 import { PickerDrawerContent } from "@/components/picker-drawer-content"
 
 const TABS = ["New songs", "Popular songs"] as const
 type Tab = (typeof TABS)[number]
 
-const SONGS_BY_TAB: Record<Tab, MockSong[]> = {
+const SONGS_BY_TAB: Record<Tab, SongSummary[]> = {
   "New songs": NEW_HITS,
   "Popular songs": POPULAR_HITS,
 }
@@ -37,17 +38,17 @@ function SongPickerDrawerContent({
   leading?: ReactNode
   icon?: ReactElement<SVGProps<SVGSVGElement>>
   fillOnActive?: boolean
-  getToggleLabels?: (song: MockSong) => {
+  getToggleLabels?: (song: SongSummary) => {
     activeLabel: string
     inactiveLabel: string
   }
-  action?: (song: MockSong) => ReactNode
+  action?: (song: SongSummary) => ReactNode
   footer?: ReactNode
 }) {
   const [selectedTab, setSelectedTab] = useState<Tab | null>(null)
 
   const activeTabs = selectedTab ? [selectedTab] : TABS
-  const songsById = new Map<string, MockSong>()
+  const songsById = new Map<string, SongSummary>()
   for (const tab of activeTabs) {
     for (const song of SONGS_BY_TAB[tab]) {
       songsById.set(`${song.title}-${song.artist}`, song)
@@ -84,11 +85,7 @@ function SongPickerDrawerContent({
       }
       renderItem={(song) => (
         <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
-          <div
-            className="size-12 shrink-0 rounded-[8px]"
-            style={{ backgroundImage: song.gradient }}
-            aria-hidden="true"
-          />
+          <Artwork imageUrl={song.imageUrl} className="size-12 rounded-[8px]" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
               {song.title}

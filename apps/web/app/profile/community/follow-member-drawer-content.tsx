@@ -1,8 +1,8 @@
 import { UserPlus } from "lucide-react"
 
 import { SUGGESTED_MEMBERS } from "@workspace/shared/mock-data"
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { BurstToggleButton } from "@/components/burst-toggle-button"
+import { MemberAvatar } from "@/components/member-avatar"
 import { PickerDrawerContent } from "@/components/picker-drawer-content"
 
 function FollowMemberDrawerContent() {
@@ -15,14 +15,11 @@ function FollowMemberDrawerContent() {
       emptyMessage="No members found."
       renderItem={(member) => (
         <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
-          <Avatar className="size-12 shrink-0">
-            <AvatarFallback
-              className="text-[13px] font-semibold text-white/90"
-              style={{ backgroundImage: member.gradient }}
-            >
-              {member.initials}
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar
+            name={member.name}
+            imageUrl={member.imageUrl}
+            className="size-12 text-[13px]"
+          />
           <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-am-label">
             {member.name}
           </p>

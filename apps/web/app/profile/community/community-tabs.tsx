@@ -3,11 +3,11 @@
 import { useState } from "react"
 import Link from "next/link"
 
-import type { CommunityMember } from "@workspace/shared/types"
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import type { UserRef } from "@workspace/shared/types"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
+import { MemberAvatar } from "@/components/member-avatar"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { TabBar } from "@/components/tab-bar"
 
@@ -25,9 +25,9 @@ function CommunityTabs({
   followers,
   blocked,
 }: {
-  following: CommunityMember[]
-  followers: CommunityMember[]
-  blocked: CommunityMember[]
+  following: UserRef[]
+  followers: UserRef[]
+  blocked: UserRef[]
 }) {
   const [activeTab, setActiveTab] = useState<Tab>("Following")
   const members =
@@ -58,14 +58,11 @@ function CommunityTabs({
               <span className="w-5 shrink-0 text-[13px] text-am-secondary-label tabular-nums">
                 {index + 1}
               </span>
-              <Avatar className="size-9 shrink-0">
-                <AvatarFallback
-                  className="text-[12px] font-semibold text-white/90"
-                  style={{ backgroundImage: member.gradient }}
-                >
-                  {member.initials}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                name={member.name}
+                imageUrl={member.imageUrl}
+                className="size-9 text-[12px]"
+              />
               <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-am-label">
                 {member.name}
               </span>
