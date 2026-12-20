@@ -22,13 +22,14 @@ BUILD_BRANCH="agent/build"
 TASKS_DIR="docs/tasks"
 WORKLOG="docs/agent/worklog.md"
 RUNS_DIR=".agent/runs"
-MODEL="opus"
+MODEL="sonnet"
 EFFORT="high"
 MAX_BUDGET_USD=20
 MAX_BLOCKED_IN_A_ROW=2
 # on or off. Off skips the task-reviewer subagent, to save tokens.
+# Change it for one run with: REVIEW=off scripts/run-tasks.sh
 # Its model and effort are in .claude/agents/task-reviewer.md
-REVIEW="on"
+REVIEW="${REVIEW:-on}"
 
 # Claude must not change these. A task that does is blocked.
 PROTECTED_PATHS=(docs scripts/run-tasks.sh .claude AGENTS.md CLAUDE.md)

@@ -60,8 +60,9 @@ Keep the template out of `docs/tasks`, because the script reads every `.md` file
 ## Run it
 
 ```bash
-caffeinate -i scripts/run-tasks.sh 1   # one task, then stop
-caffeinate -i scripts/run-tasks.sh     # every task that can be done
+caffeinate -i scripts/run-tasks.sh 1              # one task, then stop
+caffeinate -i scripts/run-tasks.sh                # every task that can be done
+REVIEW=off caffeinate -i scripts/run-tasks.sh 5   # five tasks, without the reviewer
 ```
 
 The terminal shows each step live. Results are in [worklog.md](worklog.md).
