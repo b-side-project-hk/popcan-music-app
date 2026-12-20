@@ -37,10 +37,17 @@ const RATE_LIMITS = {
   "/check-email": { window: 60, max: 20 },
   "/email-otp/reset-password": { window: 10 * 60, max: 5 },
   "/change-password": { window: 10 * 60, max: 5 },
+  "/sign-in/social": { window: 5 * 60, max: 10 },
+  "/link-social": { window: 5 * 60, max: 10 },
 }
 
-// Other Better Auth endpoints stay closed. Google comes in TASK-00017.
-const OPEN_PATHS = [...Object.keys(RATE_LIMITS), "/sign-out", "/delete-user"]
+// Other Better Auth endpoints stay closed.
+const OPEN_PATHS = [
+  ...Object.keys(RATE_LIMITS),
+  "/sign-out",
+  "/delete-user",
+  "/callback/google",
+]
 
 function createAuth() {
   return betterAuth({
@@ -59,6 +66,8 @@ function createAuth() {
       fields: { image: "imageUrl" },
       additionalFields: {
         language: { type: "string", required: false, input: false },
+        firstName: { type: "string", required: false },
+        lastName: { type: "string", required: false },
       },
       deleteUser: { enabled: true },
     },
@@ -73,6 +82,22 @@ function createAuth() {
         verify: ({ hash, password }) => verifyPassword(password, hash),
       },
     },
+    // Missing keys switch Google off, so the app still starts.
+    socialProviders: process.env.GOOGLE_CLIENT_ID
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+            // Only the names are saved, not the photo.
+            mapProfileToUser: (profile) => ({
+              firstName: profile.given_name,
+              lastName: profile.family_name,
+              image: undefined,
+            }),
+          },
+        }
+      : {},
+    account: { accountLinking: { disableImplicitLinking: true } },
     rateLimit: { enabled: true, storage: "database", customRules: RATE_LIMITS },
     databaseHooks: {
       user: {
