@@ -4,10 +4,10 @@ import { PlaylistTabs } from "./playlist-tabs"
 
 export default function ProfilePlaylistsPage() {
   const created = PLAYLISTS.filter(
-    (playlist) => playlist.creator === CURRENT_USER.name
+    (playlist) => playlist.user.id === CURRENT_USER.id
   )
   const saved = PLAYLISTS.filter(
-    (playlist) => playlist.creator !== CURRENT_USER.name
+    (playlist) => playlist.user.id !== CURRENT_USER.id
   )
 
   return (

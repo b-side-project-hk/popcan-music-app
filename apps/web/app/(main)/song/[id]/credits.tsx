@@ -1,26 +1,25 @@
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import Link from "next/link"
+
 import type { Credit } from "@workspace/shared/types"
+import { MemberAvatar } from "@/components/member-avatar"
 
 import { CarouselRow } from "../../carousel-row"
 
-function CreditCard({ name, role, initials, gradient }: Credit) {
+function CreditCard({ artistId, name, imageUrl, roles }: Credit) {
   return (
-    <div className="w-40 shrink-0">
-      <Avatar className="size-40 shadow-lg">
-        <AvatarFallback
-          className="text-[28px] font-semibold text-white/90"
-          style={{ backgroundImage: gradient }}
-        >
-          {initials}
-        </AvatarFallback>
-      </Avatar>
+    <Link href={`/artist/${artistId}`} className="block w-40 shrink-0">
+      <MemberAvatar
+        name={name}
+        imageUrl={imageUrl}
+        className="size-40 text-[28px] shadow-lg"
+      />
       <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
         {name}
       </p>
       <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">
-        {role}
+        {roles.join(", ")}
       </p>
-    </div>
+    </Link>
   )
 }
 
@@ -35,7 +34,7 @@ function Credits({ credits }: { credits: Credit[] }) {
       </h2>
       <CarouselRow>
         {credits.map((credit) => (
-          <CreditCard key={`${credit.name}-${credit.role}`} {...credit} />
+          <CreditCard key={credit.artistId} {...credit} />
         ))}
       </CarouselRow>
     </section>

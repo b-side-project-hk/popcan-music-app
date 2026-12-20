@@ -1,425 +1,100 @@
 import type {
   Album,
   Artist,
-  CommunityMember,
+  ArtistRef,
+  Credit,
   FeedItem,
   LikedReview,
+  MediaItem,
   MediaRef,
-  MockArtist,
-  MockLibraryMedia,
-  MockSong,
   NotificationItem,
   Playlist,
   ProfileReview,
   Review,
   Song,
+  SongSummary,
   UserProfile,
+  UserRef,
 } from "./types.js"
 
-export const CURRENT_USER: CommunityMember = {
+// Pictures come from `pnpm db:seed`. Songs without a number have no picture.
+const IMAGE_FOLDER = "/mock-images/img-article-"
+const FIRST_IMAGE_NUMBER = 1591
+const DECADES = [2020, 2010, 2000, 1990, 1980]
+
+function imageOf(index: number): string {
+  return `${IMAGE_FOLDER}${FIRST_IMAGE_NUMBER + index}.jpg`
+}
+
+function dateOf(index: number, step: number): string {
+  const year = DECADES[index % DECADES.length]! + ((index * step) % 10)
+  const month = (index * 5) % 12
+  const day = 1 + ((index * 11) % 28)
+  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10)
+}
+
+export const CURRENT_USER: UserRef = {
   id: "robin-hale",
   name: "Robin Hale",
-  initials: "RH",
-  gradient: "linear-gradient(150deg, #fa233b, #7f1020)",
+  imageUrl: null,
 }
 
 export const CURRENT_USER_EMAIL = "robin.hale@example.com"
 
-export const POPULAR_ARTISTS: MockArtist[] = [
-  {
-    name: "Nova Ray",
-    initials: "NR",
-    gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
-  },
-  {
-    name: "Kai Sutton",
-    initials: "KS",
-    gradient: "linear-gradient(150deg, #fb923c, #7c2d12)",
-  },
-  {
-    name: "Wren Ashby",
-    initials: "WA",
-    gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-  },
-  {
-    name: "Marlowe",
-    initials: "M",
-    gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-  },
-  {
-    name: "Sable Cole",
-    initials: "SC",
-    gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-  },
-  {
-    name: "Theo Marsh",
-    initials: "TM",
-    gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-  },
-  {
-    name: "Ivy Solene",
-    initials: "IS",
-    gradient: "linear-gradient(150deg, #f472b6, #500724)",
-  },
-  {
-    name: "Dax Rowen",
-    initials: "DR",
-    gradient: "linear-gradient(150deg, #34d399, #064e3b)",
-  },
-  {
-    name: "Faye Winters",
-    initials: "FW",
-    gradient: "linear-gradient(150deg, #a3e635, #1a2e05)",
-  },
-  {
-    name: "Rocco James",
-    initials: "RJ",
-    gradient: "linear-gradient(150deg, #fb7185, #4c0519)",
-  },
-  {
-    name: "Juno Vale",
-    initials: "JV",
-    gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-  },
+export const POPULAR_ARTISTS: ArtistRef[] = [
+  { id: 1, name: "Nova Ray", imageUrl: imageOf(200) },
+  { id: 2, name: "Kai Sutton", imageUrl: imageOf(201) },
+  { id: 3, name: "Wren Ashby", imageUrl: null },
+  { id: 4, name: "Marlowe", imageUrl: imageOf(203) },
+  { id: 5, name: "Sable Cole", imageUrl: null },
+  { id: 6, name: "Theo Marsh", imageUrl: null },
+  { id: 7, name: "Ivy Solene", imageUrl: imageOf(206) },
+  { id: 8, name: "Dax Rowen", imageUrl: null },
+  { id: 9, name: "Faye Winters", imageUrl: null },
+  { id: 10, name: "Rocco James", imageUrl: null },
+  { id: 11, name: "Juno Vale", imageUrl: null },
 ]
 
-export const NEW_HITS: MockSong[] = [
-  {
-    title: "Midnight Glow",
-    artist: "Nova Ray",
-    gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)",
-  },
-  {
-    title: "Electric Bloom",
-    artist: "Kai Sutton",
-    gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)",
-  },
-  {
-    title: "Neon Tide",
-    artist: "Wren Ashby",
-    gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)",
-  },
-  {
-    title: "Golden Hour",
-    artist: "Marlowe",
-    gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)",
-  },
-  {
-    title: "Static Heart",
-    artist: "Juno Vale",
-    gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)",
-  },
-  {
-    title: "Afterglow",
-    artist: "Reeve Landry",
-    gradient: "linear-gradient(155deg, #22c55e 0%, #052e16 100%)",
-  },
-  {
-    title: "Paper Moon",
-    artist: "Ivy Solene",
-    gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)",
-  },
-  {
-    title: "Halfway Home",
-    artist: "Dax Rowen",
-    gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
-  },
-  {
-    title: "Undertow",
-    artist: "Faye Winters",
-    gradient: "linear-gradient(155deg, #f43f5e 0%, #4c0519 100%)",
-  },
+function artistRefOf(name: string): ArtistRef {
+  return POPULAR_ARTISTS.find((artist) => artist.name === name)!
+}
+
+// [title, artist] for the home page rows. The song id is 101 + the position.
+const HIT_ROWS: [string, string][] = [
+  ["Midnight Glow", "Nova Ray"],
+  ["Electric Bloom", "Kai Sutton"],
+  ["Neon Tide", "Wren Ashby"],
+  ["Golden Hour", "Marlowe"],
+  ["Static Heart", "Juno Vale"],
+  ["Afterglow", "Reeve Landry"],
+  ["Paper Moon", "Ivy Solene"],
+  ["Halfway Home", "Dax Rowen"],
+  ["Undertow", "Faye Winters"],
+  ["City Lights", "Sable Cole"],
+  ["Runaway", "Theo Marsh"],
+  ["Velvet Sky", "Ivy Solene"],
+  ["Paper Planes (Remix)", "Dax Rowen"],
+  ["Slow Burn", "Faye Winters"],
+  ["Wildfire", "Rocco James"],
+  ["Glass Heart", "Nova Ray"],
+  ["Lost & Found", "Wren Ashby"],
+  ["Better Days", "Marlowe"],
 ]
 
-export const POPULAR_HITS: MockSong[] = [
-  {
-    title: "City Lights",
-    artist: "Sable Cole",
-    gradient: "linear-gradient(155deg, #ef4444 0%, #450a0a 100%)",
-  },
-  {
-    title: "Runaway",
-    artist: "Theo Marsh",
-    gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
-  },
-  {
-    title: "Velvet Sky",
-    artist: "Ivy Solene",
-    gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)",
-  },
-  {
-    title: "Paper Planes (Remix)",
-    artist: "Dax Rowen",
-    gradient: "linear-gradient(155deg, #14b8a6 0%, #042f2e 100%)",
-  },
-  {
-    title: "Slow Burn",
-    artist: "Faye Winters",
-    gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)",
-  },
-  {
-    title: "Wildfire",
-    artist: "Rocco James",
-    gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)",
-  },
-  {
-    title: "Glass Heart",
-    artist: "Nova Ray",
-    gradient: "linear-gradient(155deg, #06b6d4 0%, #083344 100%)",
-  },
-  {
-    title: "Lost & Found",
-    artist: "Wren Ashby",
-    gradient: "linear-gradient(155deg, #84cc16 0%, #1a2e05 100%)",
-  },
-  {
-    title: "Better Days",
-    artist: "Marlowe",
-    gradient: "linear-gradient(155deg, #eab308 0%, #713f12 100%)",
-  },
-]
+const NEW_HIT_COUNT = 9
+const NO_PICTURE_HIT_INDEXES = [8, 13]
 
-export const SONGS: Song[] = [
-  {
-    id: "stupid-song",
-    title: "stupid song",
-    artist: "Olivia Rodrigo",
-    releaseDate: "12 June 2026",
-    gradient: "linear-gradient(155deg, #9db8d8 0%, #384a68 100%)",
-    rating: 3.2,
-    ratingCount: 70,
-    credits: [
-      {
-        name: "Olivia Rodrigo",
-        role: "Composer",
-        initials: "OR",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-      {
-        name: "Olivia Rodrigo",
-        role: "Lyricist",
-        initials: "OR",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-      },
-      {
-        name: "Dan Nigro",
-        role: "Producer",
-        initials: "DN",
-        gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-      },
-      {
-        name: "Serban Ghenea",
-        role: "Mixing Engineer",
-        initials: "SG",
-        gradient: "linear-gradient(150deg, #34d399, #064e3b)",
-      },
-      {
-        name: "Randy Merrill",
-        role: "Mastering Engineer",
-        initials: "RM",
-        gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-      },
-    ],
-    reviews: [
-      {
-        reviewer: "yingyangman",
-        initials: "YM",
-        gradient: "linear-gradient(150deg, #64748b, #1e293b)",
-        rating: 2.5,
-        text: "I kind of liked parts of this song, but other parts felt really a mess. The bridge took up like half the runtime before the song decided what it actually wants to be about and when it did it felt off. And the production obviously doesn't need to be explained in like actual detail but what was going on in the mix felt disjointed I guess? Where the verses were really stripped back but then would drop into a wall of synths just randomly? Like did it ever build up to that earlier? And I guess the song's not about that, but I didn't really understand…",
-        moreLink: true,
-        likes: 0,
-      },
-      {
-        reviewer: "Ansherina Torres",
-        initials: "AT",
-        gradient: "linear-gradient(150deg, #10b981, #064e3b)",
-        rating: 3,
-        text: '"There are some things, though, I know for certain. Always throw spilled salt over your left shoulder, keep rosemary by your garden gate, plant lavender for luck, and fall in love [with life] whenever you can."',
-        likes: 0,
-      },
-    ],
-  },
-  {
-    id: "midnight-glow",
-    title: "Midnight Glow",
-    artist: "Nova Ray",
-    releaseDate: "3 March 2026",
-    gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)",
-    rating: 4.6,
-    ratingCount: 1240,
-    credits: [
-      {
-        name: "Nova Ray",
-        role: "Composer",
-        initials: "NR",
-        gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
-      },
-      {
-        name: "Rhea Solberg",
-        role: "Lyricist",
-        initials: "RS",
-        gradient: "linear-gradient(150deg, #fb923c, #7c2d12)",
-      },
-      {
-        name: "Idris Kane",
-        role: "Producer",
-        initials: "IK",
-        gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-      },
-      {
-        name: "Priya Basu",
-        role: "Mixing Engineer",
-        initials: "PB",
-        gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-      },
-      {
-        name: "Owen Vance",
-        role: "Mastering Engineer",
-        initials: "OV",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-    ],
-    reviews: [
-      {
-        reviewer: "waveridr",
-        initials: "WR",
-        gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
-        rating: 4.5,
-        text: "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
-        likes: 12,
-      },
-      {
-        reviewer: "kai.codes",
-        initials: "KC",
-        gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-        rating: 4,
-        text: "Solid production, love the vocal layering in the bridge.",
-        likes: 3,
-      },
-    ],
-  },
-  {
-    id: "electric-bloom",
-    title: "Electric Bloom",
-    artist: "Kai Sutton",
-    releaseDate: "18 January 2026",
-    gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)",
-    rating: 4.1,
-    ratingCount: 358,
-    credits: [
-      {
-        name: "Kai Sutton",
-        role: "Composer",
-        initials: "KS",
-        gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-      },
-      {
-        name: "Faye Winters",
-        role: "Lyricist",
-        initials: "FW",
-        gradient: "linear-gradient(150deg, #a3e635, #1a2e05)",
-      },
-      {
-        name: "Rocco James",
-        role: "Producer",
-        initials: "RJ",
-        gradient: "linear-gradient(150deg, #fb7185, #4c0519)",
-      },
-      {
-        name: "Juno Vale",
-        role: "Mixing Engineer",
-        initials: "JV",
-        gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-      },
-      {
-        name: "Dax Rowen",
-        role: "Mastering Engineer",
-        initials: "DR",
-        gradient: "linear-gradient(150deg, #34d399, #064e3b)",
-      },
-    ],
-    reviews: [
-      {
-        reviewer: "sundeckstereo",
-        initials: "SS",
-        gradient: "linear-gradient(150deg, #ff8a3d, #c94f1b)",
-        rating: 5,
-        text: "This is the song of the summer, no debate.",
-        likes: 27,
-      },
-      {
-        reviewer: "reeve.b",
-        initials: "RB",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-        rating: 3.5,
-        text: "Catchy hook but the outro drags a bit longer than it needs to.",
-        likes: 0,
-      },
-    ],
-  },
-  {
-    id: "neon-tide",
-    title: "Neon Tide",
-    artist: "Wren Ashby",
-    releaseDate: "27 April 2026",
-    gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)",
-    rating: 3.8,
-    ratingCount: 92,
-    credits: [
-      {
-        name: "Wren Ashby",
-        role: "Composer",
-        initials: "WA",
-        gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-      },
-      {
-        name: "Marlowe",
-        role: "Lyricist",
-        initials: "M",
-        gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-      },
-      {
-        name: "Sable Cole",
-        role: "Producer",
-        initials: "SC",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-      {
-        name: "Theo Marsh",
-        role: "Mixing Engineer",
-        initials: "TM",
-        gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-      },
-      {
-        name: "Ivy Solene",
-        role: "Mastering Engineer",
-        initials: "IS",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-      },
-    ],
-    reviews: [
-      {
-        reviewer: "nightowlfm",
-        initials: "NF",
-        gradient: "linear-gradient(150deg, #0ea5e9, #082f49)",
-        rating: 4,
-        text: "Underrated. The bassline alone deserves more attention.",
-        likes: 5,
-      },
-      {
-        reviewer: "static.hearts",
-        initials: "SH",
-        gradient: "linear-gradient(150deg, #a3e635, #1a2e05)",
-        rating: 2.5,
-        text: "Not bad but feels like a b-side compared to their earlier work.",
-        likes: 1,
-      },
-    ],
-  },
-]
+const HITS: SongSummary[] = HIT_ROWS.map(([title, artist], index) => ({
+  id: 101 + index,
+  title,
+  artist,
+  imageUrl: NO_PICTURE_HIT_INDEXES.includes(index) ? null : imageOf(index),
+}))
 
-const ALL_SONGS_TITLES = [
+export const NEW_HITS: SongSummary[] = HITS.slice(0, NEW_HIT_COUNT)
+export const POPULAR_HITS: SongSummary[] = HITS.slice(NEW_HIT_COUNT)
+
+const ALL_SONG_TITLES = [
   "Paper Crown",
   "Wildflower Radio",
   "Neon Static",
@@ -464,693 +139,62 @@ const ALL_SONGS_TITLES = [
   "Stargazer",
 ]
 
-const ALL_SONGS_GRADIENTS = [...NEW_HITS, ...POPULAR_HITS].map(
-  (song) => song.gradient
-)
+export const ALL_SONGS: SongSummary[] = ALL_SONG_TITLES.map((title, index) => ({
+  id: 201 + index,
+  title,
+  artist: POPULAR_ARTISTS[index % POPULAR_ARTISTS.length]!.name,
+  imageUrl: index % 9 === 4 ? null : imageOf(20 + index),
+  releaseDate: dateOf(index, 7),
+}))
 
-const ALL_SONGS_DECADES = [2020, 2010, 2000, 1990, 1980]
+const ALBUM_ROWS: [string, string][] = [
+  ["Paper Moons", "Nova Ray"],
+  ["Static & Gold", "Kai Sutton"],
+  ["Midnight Ferry", "Wren Ashby"],
+  ["Sundowner", "Marlowe"],
+]
 
-export const ALL_SONGS: MockSong[] = ALL_SONGS_TITLES.map((title, index) => {
-  const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
-  const year = decadeStart + ((index * 7) % 10)
-  const month = (index * 5) % 12
-  const day = 1 + ((index * 11) % 28)
-  const releaseDate = new Date(year, month, day)
+const ALBUM_ITEMS: MediaItem[] = ALBUM_ROWS.map(([title, artist], index) => ({
+  type: "album",
+  id: 21 + index,
+  title,
+  artist,
+  imageUrl: imageOf(80 + index),
+  releaseDate: dateOf(index, 9),
+}))
 
-  return {
-    title,
-    artist: POPULAR_ARTISTS[index % POPULAR_ARTISTS.length]!.name,
-    gradient: ALL_SONGS_GRADIENTS[index % ALL_SONGS_GRADIENTS.length]!,
-    plays: 20000 + ((index * 37) % ALL_SONGS_TITLES.length) * 15000,
-    releaseDate: releaseDate.toISOString(),
-  }
-})
-
-export function getSongById(id: string) {
-  return SONGS.find((song) => song.id === id)
+function songItemsOf(songs: SongSummary[]): MediaItem[] {
+  return songs.map((song) => ({ ...song, type: "song" }))
 }
 
-export const ARTISTS: Artist[] = [
-  {
-    id: "nova-ray",
-    name: "Nova Ray",
-    initials: "NR",
-    gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
-    description:
-      "Synth-pop artist known for lush, late-night production and soaring vocal hooks. Based in Los Angeles.",
-    roles: [
-      {
-        role: "Vocal",
-        count: 24,
-        songs: [
-          {
-            title: "Midnight Glow",
-            artist: "Nova Ray",
-            gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)",
-          },
-          {
-            title: "Glass Heart",
-            artist: "Nova Ray",
-            gradient: "linear-gradient(155deg, #06b6d4 0%, #083344 100%)",
-          },
-          {
-            title: "Violet Hour",
-            artist: "Nova Ray",
-            gradient: "linear-gradient(155deg, #8b5cf6 0%, #1e1033 100%)",
-          },
-        ],
-      },
-      {
-        role: "Composer",
-        count: 18,
-        songs: [
-          {
-            title: "Midnight Glow",
-            artist: "Nova Ray",
-            gradient: "linear-gradient(155deg, #3a1f7a 0%, #0a0f2e 100%)",
-          },
-          {
-            title: "Glass Heart",
-            artist: "Nova Ray",
-            gradient: "linear-gradient(155deg, #06b6d4 0%, #083344 100%)",
-          },
-        ],
-      },
-      {
-        role: "Producer",
-        count: 6,
-        songs: [
-          {
-            title: "Static Heart",
-            artist: "Juno Vale",
-            gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)",
-          },
-          {
-            title: "Wildfire",
-            artist: "Rocco James",
-            gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)",
-          },
-        ],
-      },
-      {
-        role: "Featuring",
-        count: 3,
-        songs: [
-          {
-            title: "Static Heart",
-            artist: "Juno Vale",
-            gradient: "linear-gradient(155deg, #d946ef 0%, #4a044e 100%)",
-          },
-          {
-            title: "Slow Burn",
-            artist: "Faye Winters",
-            gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)",
-          },
-        ],
-      },
-    ],
-    crossoverArtists: [
-      {
-        name: "Sable Cole",
-        initials: "SC",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-      {
-        name: "Theo Marsh",
-        initials: "TM",
-        gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-      },
-      {
-        name: "Juno Vale",
-        initials: "JV",
-        gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-      },
-      {
-        name: "Ivy Solene",
-        initials: "IS",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-      },
-    ],
-  },
-  {
-    id: "kai-sutton",
-    name: "Kai Sutton",
-    initials: "KS",
-    gradient: "linear-gradient(150deg, #fb923c, #7c2d12)",
-    description:
-      "Breakout pop act with a knack for summer anthems and stadium-ready choruses. Two EPs deep and climbing.",
-    roles: [
-      {
-        role: "Vocal",
-        count: 19,
-        songs: [
-          {
-            title: "Electric Bloom",
-            artist: "Kai Sutton",
-            gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)",
-          },
-          {
-            title: "Solar Flare",
-            artist: "Kai Sutton",
-            gradient: "linear-gradient(155deg, #fdba74 0%, #9a3412 100%)",
-          },
-        ],
-      },
-      {
-        role: "Lyricist",
-        count: 11,
-        songs: [
-          {
-            title: "Electric Bloom",
-            artist: "Kai Sutton",
-            gradient: "linear-gradient(155deg, #ff8a3d 0%, #e04a1b 100%)",
-          },
-          {
-            title: "Neon Tide",
-            artist: "Wren Ashby",
-            gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)",
-          },
-        ],
-      },
-      {
-        role: "Featuring",
-        count: 4,
-        songs: [
-          {
-            title: "City Lights",
-            artist: "Sable Cole",
-            gradient: "linear-gradient(155deg, #ef4444 0%, #450a0a 100%)",
-          },
-          {
-            title: "Runaway",
-            artist: "Theo Marsh",
-            gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
-          },
-        ],
-      },
-    ],
-    crossoverArtists: [
-      {
-        name: "Rocco James",
-        initials: "RJ",
-        gradient: "linear-gradient(150deg, #fb7185, #4c0519)",
-      },
-      {
-        name: "Faye Winters",
-        initials: "FW",
-        gradient: "linear-gradient(150deg, #a3e635, #1a2e05)",
-      },
-      {
-        name: "Juno Vale",
-        initials: "JV",
-        gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-      },
-      {
-        name: "Dax Rowen",
-        initials: "DR",
-        gradient: "linear-gradient(150deg, #34d399, #064e3b)",
-      },
-    ],
-  },
-  {
-    id: "wren-ashby",
-    name: "Wren Ashby",
-    initials: "WA",
-    gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-    description:
-      "Dream-pop singer-songwriter blending airy vocals with understated, bass-driven production.",
-    roles: [
-      {
-        role: "Vocal",
-        count: 15,
-        songs: [
-          {
-            title: "Neon Tide",
-            artist: "Wren Ashby",
-            gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)",
-          },
-          {
-            title: "Lost & Found",
-            artist: "Wren Ashby",
-            gradient: "linear-gradient(155deg, #84cc16 0%, #1a2e05 100%)",
-          },
-        ],
-      },
-      {
-        role: "Composer",
-        count: 9,
-        songs: [
-          {
-            title: "Neon Tide",
-            artist: "Wren Ashby",
-            gradient: "linear-gradient(155deg, #0ea5e9 0%, #082f49 100%)",
-          },
-        ],
-      },
-      {
-        role: "Producer",
-        count: 3,
-        songs: [
-          {
-            title: "Undertow",
-            artist: "Faye Winters",
-            gradient: "linear-gradient(155deg, #f43f5e 0%, #4c0519 100%)",
-          },
-        ],
-      },
-    ],
-    crossoverArtists: [
-      {
-        name: "Marlowe",
-        initials: "M",
-        gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-      },
-      {
-        name: "Sable Cole",
-        initials: "SC",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-      {
-        name: "Theo Marsh",
-        initials: "TM",
-        gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-      },
-      {
-        name: "Ivy Solene",
-        initials: "IS",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-      },
-    ],
-  },
-  {
-    id: "marlowe",
-    name: "Marlowe",
-    initials: "M",
-    gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-    description:
-      "Singer-songwriter and in-demand collaborator, celebrated for instantly hummable melodies across genres.",
-    roles: [
-      {
-        role: "Vocal",
-        count: 21,
-        songs: [
-          {
-            title: "Golden Hour",
-            artist: "Marlowe",
-            gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)",
-          },
-          {
-            title: "Better Days",
-            artist: "Marlowe",
-            gradient: "linear-gradient(155deg, #eab308 0%, #713f12 100%)",
-          },
-        ],
-      },
-      {
-        role: "Lyricist",
-        count: 14,
-        songs: [
-          {
-            title: "Golden Hour",
-            artist: "Marlowe",
-            gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)",
-          },
-          {
-            title: "Slow Burn",
-            artist: "Faye Winters",
-            gradient: "linear-gradient(155deg, #a855f7 0%, #2e1065 100%)",
-          },
-        ],
-      },
-      {
-        role: "Composer",
-        count: 7,
-        songs: [
-          {
-            title: "Golden Hour",
-            artist: "Marlowe",
-            gradient: "linear-gradient(155deg, #f59e0b 0%, #7c2d12 100%)",
-          },
-        ],
-      },
-      {
-        role: "Featuring",
-        count: 2,
-        songs: [
-          {
-            title: "Halfway Home",
-            artist: "Dax Rowen",
-            gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
-          },
-        ],
-      },
-    ],
-    crossoverArtists: [
-      {
-        name: "Wren Ashby",
-        initials: "WA",
-        gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-      },
-      {
-        name: "Ivy Solene",
-        initials: "IS",
-        gradient: "linear-gradient(150deg, #f472b6, #500724)",
-      },
-      {
-        name: "Dax Rowen",
-        initials: "DR",
-        gradient: "linear-gradient(150deg, #34d399, #064e3b)",
-      },
-      {
-        name: "Sable Cole",
-        initials: "SC",
-        gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-      },
-    ],
-  },
+export const LISTENED_MEDIA: MediaItem[] = [
+  ...songItemsOf(ALL_SONGS.slice(0, 20)),
+  ...ALBUM_ITEMS,
 ]
 
-export function getArtistById(id: string) {
-  return ARTISTS.find((artist) => artist.id === id)
-}
-
-export const ALBUMS: Album[] = [
-  {
-    id: "dandelion",
-    title: "dandelion",
-    artist: "Olivia Rodrigo",
-    releaseDate: "12 June 2026",
-    gradient: "linear-gradient(155deg, #9db8d8 0%, #384a68 100%)",
-    rating: 3.9,
-    ratingCount: 940,
-    tracks: [
-      { number: 1, title: "overexposed" },
-      { number: 2, title: "runner up" },
-      { number: 3, title: "false start" },
-      { number: 4, title: "half a heart" },
-      { number: 5, title: "stupid song" },
-      { number: 6, title: "confetti" },
-      { number: 7, title: "afterthought" },
-      { number: 8, title: "brand new low" },
-      { number: 9, title: "spiral" },
-      { number: 10, title: "comedown" },
-      { number: 11, title: "over it" },
-      { number: 12, title: "hindsight" },
-    ],
-    reviews: [
-      {
-        reviewer: "porchlightradio",
-        initials: "PR",
-        gradient: "linear-gradient(150deg, #64748b, #1e293b)",
-        rating: 4,
-        text: 'Front to back this is the most cohesive thing she\'s put out. "comedown" alone is worth the price of admission.',
-        likes: 34,
-      },
-      {
-        reviewer: "meadow.tapes",
-        initials: "MT",
-        gradient: "linear-gradient(150deg, #10b981, #064e3b)",
-        rating: 3.5,
-        text: "Some real highs here but the back half sags a little. Still, a solid step forward production-wise.",
-        likes: 6,
-      },
-    ],
-  },
+export const LIKED_MEDIA: MediaItem[] = [
+  ...songItemsOf(ALL_SONGS.slice(20, 34)),
+  ...ALBUM_ITEMS,
 ]
 
-export function getAlbumById(id: string) {
-  return ALBUMS.find((album) => album.id === id)
-}
-
-function mediaRefOf(
-  media: { id: string; title: string; artist: string; gradient: string },
-  mediaType: "Song" | "Album"
-): MediaRef {
-  return {
-    mediaId: media.id,
-    mediaType,
-    mediaTitle: media.title,
-    mediaArtist: media.artist,
-    gradient: media.gradient,
-  }
-}
-
-function reviewOf(
-  media: { id: string; title: string; artist: string; gradient: string },
-  mediaType: "Song" | "Album",
-  overrides: { rating: number; text: string; likes: number }
-): ProfileReview {
-  return { ...mediaRefOf(media, mediaType), ...overrides }
-}
-
-function likedReviewOf(
-  media: { id: string; title: string; artist: string; gradient: string },
-  mediaType: "Song" | "Album",
-  review: Review
-): LikedReview {
-  return {
-    ...reviewOf(media, mediaType, review),
-    reviewer: review.reviewer,
-  }
-}
-
-const midnightGlowSong = getSongById("midnight-glow")!
-const electricBloomSong = getSongById("electric-bloom")!
-const neonTideSong = getSongById("neon-tide")!
-const stupidSong = getSongById("stupid-song")!
-const dandelionAlbum = getAlbumById("dandelion")!
-
-export const WRITTEN_REVIEWS: ProfileReview[] = [
-  reviewOf(dandelionAlbum, "Album", {
-    rating: 4,
-    text: 'A really consistent listen front to back — "stupid song" and "comedown" are the standouts for me.',
-    likes: 15,
-  }),
-  reviewOf(midnightGlowSong, "Song", {
-    rating: 5,
-    text: "This has been on repeat since it dropped, the synth work in the last chorus completely sells it.",
-    likes: 9,
-  }),
-  reviewOf(electricBloomSong, "Song", {
-    rating: 4,
-    text: "Perfect summer single, the hook is impossible to get out of your head.",
-    likes: 5,
-  }),
+export const FOLLOWING: UserRef[] = [
+  { id: "yingyangman", name: "yingyangman", imageUrl: null },
+  { id: "waveridr", name: "waveridr", imageUrl: imageOf(120) },
+  { id: "kai-codes", name: "kai.codes", imageUrl: null },
+  { id: "sundeckstereo", name: "sundeckstereo", imageUrl: null },
+  { id: "nightowlfm", name: "nightowlfm", imageUrl: null },
 ]
 
-export const LIKED_REVIEWS: LikedReview[] = [
-  likedReviewOf(dandelionAlbum, "Album", dandelionAlbum.reviews[0]!),
-  likedReviewOf(neonTideSong, "Song", neonTideSong.reviews[0]!),
-  likedReviewOf(electricBloomSong, "Song", electricBloomSong.reviews[0]!),
-  likedReviewOf(stupidSong, "Song", stupidSong.reviews[1]!),
+export const FOLLOWERS: UserRef[] = [
+  { id: "ansherina-torres", name: "Ansherina Torres", imageUrl: null },
+  { id: "reeve-b", name: "reeve.b", imageUrl: null },
+  { id: "static-hearts", name: "static.hearts", imageUrl: null },
+  { id: "porchlightradio", name: "porchlightradio", imageUrl: null },
+  { id: "meadow-tapes", name: "meadow.tapes", imageUrl: null },
 ]
 
-export const PLAYLISTS: Playlist[] = [
-  {
-    id: "late-night-drive",
-    title: "Late Night Drive",
-    description:
-      "Slow-burning synths and low-key basslines for empty highways after midnight.",
-    gradient: "linear-gradient(155deg, #6366f1 0%, #1e1b4b 100%)",
-    creator: CURRENT_USER.name,
-    songCount: 24,
-    songs: ALL_SONGS.slice(0, 6),
-  },
-  {
-    id: "workout-mix",
-    title: "Workout Mix",
-    description: "High-tempo tracks to keep the energy up through every set.",
-    gradient: "linear-gradient(155deg, #f97316 0%, #431407 100%)",
-    creator: "Alex Rivera",
-    songCount: 32,
-    songs: ALL_SONGS.slice(6, 12),
-  },
-  {
-    id: "chill-study-session",
-    title: "Chill Study Session",
-    description:
-      "Mellow, unobtrusive tracks built for long stretches of focus.",
-    gradient: "linear-gradient(155deg, #38bdf8 0%, #0c4a6e 100%)",
-    creator: "Maya Chen",
-    songCount: 18,
-    songs: ALL_SONGS.slice(12, 18),
-  },
-  {
-    id: "throwback-bops",
-    title: "Throwback Bops",
-    description: "The songs you knew every word to the first time around.",
-    gradient: "linear-gradient(155deg, #ec4899 0%, #500724 100%)",
-    creator: "Jordan Lee",
-    songCount: 45,
-    songs: ALL_SONGS.slice(18, 24),
-  },
-  {
-    id: "sunday-morning",
-    title: "Sunday Morning",
-    description: "Easygoing tracks for slow starts and second cups of coffee.",
-    gradient: "linear-gradient(155deg, #fbbf24 0%, #78350f 100%)",
-    creator: CURRENT_USER.name,
-    songCount: 12,
-    songs: ALL_SONGS.slice(24, 26),
-  },
-]
-
-export function getPlaylistById(id: string) {
-  return PLAYLISTS.find((playlist) => playlist.id === id)
-}
-
-const LISTENED_ALBUM_TITLES = [
-  "Paper Moons",
-  "Static & Gold",
-  "Midnight Ferry",
-  "Sundowner",
-  "Glass Orchard",
-  "Roadside Attraction",
-  "Low Tide",
-  "Marigold",
-]
-
-const LISTENED_ALBUM_GRADIENTS = [ALBUMS[0]!.gradient, ...ALL_SONGS_GRADIENTS]
-
-export const LISTENED_MEDIA: MockLibraryMedia[] = [
-  ...ALL_SONGS.slice(0, 20).map((song) => ({
-    title: song.title,
-    artist: song.artist,
-    gradient: song.gradient,
-    releaseDate: song.releaseDate!,
-    plays: song.plays!,
-    mediaType: "Song" as const,
-  })),
-  ...LISTENED_ALBUM_TITLES.map((title, index) => {
-    const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
-    const year = decadeStart + ((index * 9) % 10)
-    const month = (index * 4) % 12
-    const day = 1 + ((index * 13) % 28)
-    const releaseDate = new Date(year, month, day)
-
-    return {
-      title,
-      artist: POPULAR_ARTISTS[(index + 3) % POPULAR_ARTISTS.length]!.name,
-      gradient:
-        LISTENED_ALBUM_GRADIENTS[index % LISTENED_ALBUM_GRADIENTS.length]!,
-      plays: 8000 + ((index * 53) % LISTENED_ALBUM_TITLES.length) * 12000,
-      releaseDate: releaseDate.toISOString(),
-      mediaType: "Album" as const,
-    }
-  }),
-]
-
-const LIKED_ALBUM_TITLES = [
-  "Velvet Horizon",
-  "Northbound",
-  "Cathedral Static",
-  "Afterlight",
-  "Coastline Runner",
-  "Blue Hour Radio",
-]
-
-const LIKED_ALBUM_GRADIENTS = [ALBUMS[0]!.gradient, ...ALL_SONGS_GRADIENTS]
-
-export const LIKED_MEDIA: MockLibraryMedia[] = [
-  ...ALL_SONGS.slice(20, 34).map((song) => ({
-    title: song.title,
-    artist: song.artist,
-    gradient: song.gradient,
-    releaseDate: song.releaseDate!,
-    plays: song.plays!,
-    mediaType: "Song" as const,
-  })),
-  ...LIKED_ALBUM_TITLES.map((title, index) => {
-    const decadeStart = ALL_SONGS_DECADES[index % ALL_SONGS_DECADES.length]!
-    const year = decadeStart + ((index * 6) % 10)
-    const month = (index * 3) % 12
-    const day = 1 + ((index * 17) % 28)
-    const releaseDate = new Date(year, month, day)
-
-    return {
-      title,
-      artist: POPULAR_ARTISTS[(index + 5) % POPULAR_ARTISTS.length]!.name,
-      gradient: LIKED_ALBUM_GRADIENTS[index % LIKED_ALBUM_GRADIENTS.length]!,
-      plays: 5000 + ((index * 41) % LIKED_ALBUM_TITLES.length) * 9000,
-      releaseDate: releaseDate.toISOString(),
-      mediaType: "Album" as const,
-    }
-  }),
-]
-
-export const FOLLOWING: CommunityMember[] = [
-  {
-    id: "yingyangman",
-    name: "yingyangman",
-    initials: "YM",
-    gradient: "linear-gradient(150deg, #64748b, #1e293b)",
-  },
-  {
-    id: "waveridr",
-    name: "waveridr",
-    initials: "WR",
-    gradient: "linear-gradient(150deg, #7c3aed, #2e1065)",
-  },
-  {
-    id: "kai-codes",
-    name: "kai.codes",
-    initials: "KC",
-    gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
-  },
-  {
-    id: "sundeckstereo",
-    name: "sundeckstereo",
-    initials: "SS",
-    gradient: "linear-gradient(150deg, #ff8a3d, #c94f1b)",
-  },
-  {
-    id: "nightowlfm",
-    name: "nightowlfm",
-    initials: "NF",
-    gradient: "linear-gradient(150deg, #0ea5e9, #082f49)",
-  },
-]
-
-export const FOLLOWERS: CommunityMember[] = [
-  {
-    id: "ansherina-torres",
-    name: "Ansherina Torres",
-    initials: "AT",
-    gradient: "linear-gradient(150deg, #f472b6, #500724)",
-  },
-  {
-    id: "reeve-b",
-    name: "reeve.b",
-    initials: "RB",
-    gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-  },
-  {
-    id: "static-hearts",
-    name: "static.hearts",
-    initials: "SH",
-    gradient: "linear-gradient(150deg, #f87171, #450a0a)",
-  },
-  {
-    id: "porchlightradio",
-    name: "porchlightradio",
-    initials: "PR",
-    gradient: "linear-gradient(150deg, #a3e635, #1a2e05)",
-  },
-  {
-    id: "meadow-tapes",
-    name: "meadow.tapes",
-    initials: "MT",
-    gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-  },
-]
-
-export const BLOCKED: CommunityMember[] = [
-  {
-    id: "staticnoisebot",
-    name: "staticnoisebot",
-    initials: "SN",
-    gradient: "linear-gradient(150deg, #fb7185, #4c0519)",
-  },
+export const BLOCKED: UserRef[] = [
+  { id: "staticnoisebot", name: "staticnoisebot", imageUrl: null },
 ]
 
 export const SUGGESTED_GENRES: string[] = [
@@ -1166,65 +210,523 @@ export const SUGGESTED_GENRES: string[] = [
   "K-Pop",
 ]
 
-export const SUGGESTED_MEMBERS: CommunityMember[] = [
+export const SUGGESTED_MEMBERS: UserRef[] = [
+  { id: "duskframes", name: "duskframes", imageUrl: null },
+  { id: "lunarcassette", name: "lunarcassette", imageUrl: null },
+  { id: "reeve-landry", name: "Reeve Landry", imageUrl: null },
+  { id: "afterglow-fm", name: "afterglow.fm", imageUrl: null },
+  { id: "quietstaticco", name: "quietstaticco", imageUrl: null },
+  { id: "halden-cruz", name: "Halden Cruz", imageUrl: null },
+  { id: "velvetrewind", name: "velvetrewind", imageUrl: null },
+  { id: "marisol-bray", name: "Marisol Bray", imageUrl: null },
+]
+
+const MEMBERS = [...FOLLOWING, ...FOLLOWERS, ...BLOCKED, ...SUGGESTED_MEMBERS]
+
+function memberOf(name: string): UserRef {
+  return MEMBERS.find((member) => member.name === name)!
+}
+
+function creditOf(name: string, roles: string[]): Credit {
+  const artist = artistRefOf(name)
+  return {
+    artistId: artist.id,
+    name: artist.name,
+    imageUrl: artist.imageUrl,
+    roles,
+  }
+}
+
+const SONG_DEFAULTS = {
+  spotifyUrl: null,
+  appleMusicUrl: null,
+  isLiked: false,
+  isListened: false,
+  myReview: null,
+  myDraft: null,
+}
+
+export const SONGS: Song[] = [
   {
-    id: "duskframes",
-    name: "duskframes",
-    initials: "DF",
-    gradient: "linear-gradient(150deg, #fb923c, #7c2d12)",
+    ...SONG_DEFAULTS,
+    id: 100,
+    title: "stupid song",
+    artists: [{ id: 12, name: "Olivia Rodrigo" }],
+    imageUrl: imageOf(60),
+    releaseDate: "2026-06-12",
+    rating: 3.2,
+    ratingCount: 70,
+    credits: [
+      {
+        artistId: 12,
+        name: "Olivia Rodrigo",
+        imageUrl: null,
+        roles: ["Composer", "Lyricist"],
+      },
+      { artistId: 13, name: "Dan Nigro", imageUrl: null, roles: ["Producer"] },
+      {
+        artistId: 14,
+        name: "Serban Ghenea",
+        imageUrl: null,
+        roles: ["Mixing Engineer"],
+      },
+      {
+        artistId: 15,
+        name: "Randy Merrill",
+        imageUrl: null,
+        roles: ["Mastering Engineer"],
+      },
+    ],
   },
   {
-    id: "lunarcassette",
-    name: "lunarcassette",
-    initials: "LC",
-    gradient: "linear-gradient(150deg, #38bdf8, #0c4a6e)",
+    ...SONG_DEFAULTS,
+    id: 101,
+    title: "Midnight Glow",
+    artists: [{ id: 1, name: "Nova Ray" }],
+    imageUrl: HITS[0]!.imageUrl,
+    releaseDate: "2026-03-03",
+    rating: 4.6,
+    ratingCount: 1240,
+    credits: [
+      creditOf("Nova Ray", ["Composer"]),
+      {
+        artistId: 16,
+        name: "Rhea Solberg",
+        imageUrl: null,
+        roles: ["Lyricist"],
+      },
+      { artistId: 17, name: "Idris Kane", imageUrl: null, roles: ["Producer"] },
+      {
+        artistId: 18,
+        name: "Priya Basu",
+        imageUrl: null,
+        roles: ["Mixing Engineer"],
+      },
+    ],
   },
   {
-    id: "reeve-landry",
-    name: "Reeve Landry",
-    initials: "RL",
-    gradient: "linear-gradient(150deg, #34d399, #064e3b)",
+    ...SONG_DEFAULTS,
+    id: 102,
+    title: "Electric Bloom",
+    artists: [{ id: 2, name: "Kai Sutton" }],
+    imageUrl: HITS[1]!.imageUrl,
+    releaseDate: "2026-01-18",
+    rating: 4.1,
+    ratingCount: 358,
+    credits: [
+      creditOf("Kai Sutton", ["Composer"]),
+      creditOf("Faye Winters", ["Lyricist"]),
+      creditOf("Rocco James", ["Producer"]),
+    ],
   },
   {
-    id: "afterglow-fm",
-    name: "afterglow.fm",
-    initials: "AF",
-    gradient: "linear-gradient(150deg, #f472b6, #500724)",
-  },
-  {
-    id: "quietstaticco",
-    name: "quietstaticco",
-    initials: "QS",
-    gradient: "linear-gradient(150deg, #818cf8, #1e1b4b)",
-  },
-  {
-    id: "halden-cruz",
-    name: "Halden Cruz",
-    initials: "HC",
-    gradient: "linear-gradient(150deg, #fbbf24, #78350f)",
-  },
-  {
-    id: "velvetrewind",
-    name: "velvetrewind",
-    initials: "VR",
-    gradient: "linear-gradient(150deg, #c084fc, #3b0764)",
-  },
-  {
-    id: "marisol-bray",
-    name: "Marisol Bray",
-    initials: "MB",
-    gradient: "linear-gradient(150deg, #f87171, #450a0a)",
+    ...SONG_DEFAULTS,
+    id: 103,
+    title: "Neon Tide",
+    artists: [{ id: 3, name: "Wren Ashby" }],
+    imageUrl: HITS[2]!.imageUrl,
+    releaseDate: "2026-04-27",
+    rating: null,
+    ratingCount: 0,
+    credits: [
+      creditOf("Wren Ashby", ["Composer"]),
+      creditOf("Marlowe", ["Lyricist"]),
+      creditOf("Sable Cole", ["Producer"]),
+    ],
   },
 ]
 
+export function getSongById(id: number): Song | undefined {
+  return SONGS.find((song) => song.id === id)
+}
+
+export const ALBUMS: Album[] = [
+  {
+    ...SONG_DEFAULTS,
+    id: 20,
+    title: "dandelion",
+    artists: [{ id: 12, name: "Olivia Rodrigo" }],
+    imageUrl: imageOf(60),
+    releaseDate: "2026-06-12",
+    rating: 3.9,
+    ratingCount: 940,
+    tracks: [
+      "overexposed",
+      "runner up",
+      "false start",
+      "half a heart",
+      "stupid song",
+      "confetti",
+      "afterthought",
+      "brand new low",
+      "spiral",
+      "comedown",
+      "over it",
+      "hindsight",
+    ].map((title, index) => ({
+      id: 300 + index,
+      number: index + 1,
+      title,
+      isLiked: false,
+    })),
+  },
+]
+
+export function getAlbumById(id: number): Album | undefined {
+  return ALBUMS.find((album) => album.id === id)
+}
+
+function reviewOf(
+  id: string,
+  userName: string,
+  rating: number,
+  text: string,
+  likeCount: number
+): Review {
+  return {
+    id,
+    user: memberOf(userName),
+    rating,
+    text,
+    likeCount,
+    isLiked: false,
+    createdAt: "2026-12-19T08:00:00Z",
+  }
+}
+
+const REVIEWS: Record<string, Review[]> = {
+  "song-100": [
+    reviewOf(
+      "r1",
+      "yingyangman",
+      2.5,
+      "I kind of liked parts of this song, but other parts felt really a mess. The bridge took up like half the runtime before the song decided what it actually wants to be about and when it did it felt off. And the production obviously doesn't need to be explained in like actual detail but what was going on in the mix felt disjointed I guess? Where the verses were really stripped back but then would drop into a wall of synths just randomly?",
+      0
+    ),
+    reviewOf(
+      "r2",
+      "Ansherina Torres",
+      3,
+      '"There are some things, though, I know for certain. Always throw spilled salt over your left shoulder, keep rosemary by your garden gate, plant lavender for luck, and fall in love [with life] whenever you can."',
+      0
+    ),
+  ],
+  "song-101": [
+    reviewOf(
+      "r3",
+      "waveridr",
+      4.5,
+      "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
+      12
+    ),
+    reviewOf(
+      "r4",
+      "kai.codes",
+      4,
+      "Solid production, love the vocal layering in the bridge.",
+      3
+    ),
+  ],
+  "song-102": [
+    reviewOf(
+      "r5",
+      "sundeckstereo",
+      5,
+      "This is the song of the summer, no debate.",
+      27
+    ),
+    reviewOf(
+      "r6",
+      "reeve.b",
+      3.5,
+      "Catchy hook but the outro drags a bit longer than it needs to.",
+      0
+    ),
+  ],
+  "song-103": [
+    reviewOf(
+      "r7",
+      "nightowlfm",
+      4,
+      "Underrated. The bassline alone deserves more attention.",
+      5
+    ),
+    reviewOf(
+      "r8",
+      "static.hearts",
+      2.5,
+      "Not bad but feels like a b-side compared to their earlier work.",
+      1
+    ),
+  ],
+  "album-20": [
+    reviewOf(
+      "r9",
+      "porchlightradio",
+      4,
+      'Front to back this is the most cohesive thing she\'s put out. "comedown" alone is worth the price of admission.',
+      34
+    ),
+    reviewOf(
+      "r10",
+      "meadow.tapes",
+      3.5,
+      "Some real highs here but the back half sags a little. Still, a solid step forward production-wise.",
+      6
+    ),
+  ],
+}
+
+export function getReviews(type: "song" | "album", id: number): Review[] {
+  return REVIEWS[`${type}-${id}`] ?? []
+}
+
+function songRefsOf(...titles: string[]): SongSummary[] {
+  return titles.map((title) => HITS.find((song) => song.title === title)!)
+}
+
+export const ARTISTS: Artist[] = [
+  {
+    id: 1,
+    name: "Nova Ray",
+    imageUrl: POPULAR_ARTISTS[0]!.imageUrl,
+    description:
+      "Synth-pop artist known for lush, late-night production and soaring vocal hooks. Based in Los Angeles.",
+    spotifyUrl: null,
+    appleMusicUrl: null,
+    roles: [
+      {
+        role: "Vocal",
+        count: 24,
+        songs: songRefsOf("Midnight Glow", "Glass Heart"),
+      },
+      {
+        role: "Composer",
+        count: 18,
+        songs: songRefsOf("Midnight Glow", "Glass Heart"),
+      },
+      {
+        role: "Producer",
+        count: 6,
+        songs: songRefsOf("Static Heart", "Wildfire"),
+      },
+    ],
+    crossoverArtists: [
+      artistRefOf("Sable Cole"),
+      artistRefOf("Theo Marsh"),
+      artistRefOf("Juno Vale"),
+      artistRefOf("Ivy Solene"),
+    ],
+  },
+  {
+    id: 2,
+    name: "Kai Sutton",
+    imageUrl: POPULAR_ARTISTS[1]!.imageUrl,
+    description:
+      "Breakout pop act with a knack for summer anthems and stadium-ready choruses. Two EPs deep and climbing.",
+    spotifyUrl: null,
+    appleMusicUrl: null,
+    roles: [
+      { role: "Vocal", count: 19, songs: songRefsOf("Electric Bloom") },
+      { role: "Lyricist", count: 11, songs: songRefsOf("Electric Bloom") },
+      {
+        role: "Featuring",
+        count: 4,
+        songs: songRefsOf("City Lights", "Runaway"),
+      },
+    ],
+    crossoverArtists: [
+      artistRefOf("Rocco James"),
+      artistRefOf("Faye Winters"),
+      artistRefOf("Juno Vale"),
+      artistRefOf("Dax Rowen"),
+    ],
+  },
+  {
+    id: 3,
+    name: "Wren Ashby",
+    imageUrl: POPULAR_ARTISTS[2]!.imageUrl,
+    description:
+      "Dream-pop singer-songwriter blending airy vocals with understated, bass-driven production.",
+    spotifyUrl: null,
+    appleMusicUrl: null,
+    roles: [
+      {
+        role: "Vocal",
+        count: 15,
+        songs: songRefsOf("Neon Tide", "Lost & Found"),
+      },
+      { role: "Composer", count: 9, songs: songRefsOf("Neon Tide") },
+      { role: "Producer", count: 3, songs: songRefsOf("Undertow") },
+    ],
+    crossoverArtists: [
+      artistRefOf("Marlowe"),
+      artistRefOf("Sable Cole"),
+      artistRefOf("Theo Marsh"),
+      artistRefOf("Ivy Solene"),
+    ],
+  },
+  {
+    id: 4,
+    name: "Marlowe",
+    imageUrl: POPULAR_ARTISTS[3]!.imageUrl,
+    description:
+      "Singer-songwriter and in-demand collaborator, celebrated for instantly hummable melodies across genres.",
+    spotifyUrl: null,
+    appleMusicUrl: null,
+    roles: [
+      {
+        role: "Vocal",
+        count: 21,
+        songs: songRefsOf("Golden Hour", "Better Days"),
+      },
+      {
+        role: "Lyricist",
+        count: 14,
+        songs: songRefsOf("Golden Hour", "Slow Burn"),
+      },
+      { role: "Composer", count: 7, songs: songRefsOf("Golden Hour") },
+    ],
+    crossoverArtists: [
+      artistRefOf("Nova Ray"),
+      artistRefOf("Kai Sutton"),
+      artistRefOf("Wren Ashby"),
+    ],
+  },
+]
+
+export function getArtistById(id: number): Artist | undefined {
+  return ARTISTS.find((artist) => artist.id === id)
+}
+
+function mediaRefOf(
+  media: Song | Album,
+  mediaType: "Song" | "Album"
+): MediaRef {
+  return {
+    mediaId: media.id,
+    mediaType,
+    mediaTitle: media.title,
+    mediaArtist: media.artists[0]!.name,
+    imageUrl: media.imageUrl,
+  }
+}
+
+function profileReviewOf(
+  media: Song | Album,
+  mediaType: "Song" | "Album",
+  rating: number,
+  text: string,
+  likes: number
+): ProfileReview {
+  return { ...mediaRefOf(media, mediaType), rating, text, likes }
+}
+
+function likedReviewOf(
+  media: Song | Album,
+  mediaType: "Song" | "Album",
+  review: Review
+): LikedReview {
+  return {
+    ...profileReviewOf(
+      media,
+      mediaType,
+      review.rating,
+      review.text,
+      review.likeCount
+    ),
+    reviewer: review.user.name,
+  }
+}
+
+const midnightGlowSong = getSongById(101)!
+const electricBloomSong = getSongById(102)!
+const neonTideSong = getSongById(103)!
+const stupidSong = getSongById(100)!
+const dandelionAlbum = getAlbumById(20)!
+
+export const WRITTEN_REVIEWS: ProfileReview[] = [
+  profileReviewOf(
+    dandelionAlbum,
+    "Album",
+    4,
+    'A really consistent listen front to back — "stupid song" and "comedown" are the standouts for me.',
+    15
+  ),
+  profileReviewOf(
+    midnightGlowSong,
+    "Song",
+    5,
+    "This has been on repeat since it dropped, the synth work in the last chorus completely sells it.",
+    9
+  ),
+  profileReviewOf(
+    electricBloomSong,
+    "Song",
+    4,
+    "Perfect summer single, the hook is impossible to get out of your head.",
+    5
+  ),
+]
+
+export const LIKED_REVIEWS: LikedReview[] = [
+  likedReviewOf(dandelionAlbum, "Album", getReviews("album", 20)[0]!),
+  likedReviewOf(neonTideSong, "Song", getReviews("song", 103)[0]!),
+  likedReviewOf(electricBloomSong, "Song", getReviews("song", 102)[0]!),
+  likedReviewOf(stupidSong, "Song", getReviews("song", 100)[1]!),
+]
+
+export const PLAYLISTS: Playlist[] = [
+  {
+    id: "late-night-drive",
+    name: "Late Night Drive",
+    description:
+      "Slow-burning synths and low-key basslines for empty highways after midnight.",
+    visibility: "public",
+    user: { id: CURRENT_USER.id, name: CURRENT_USER.name },
+    songCount: 24,
+    isSaved: false,
+    songs: ALL_SONGS.slice(0, 6),
+  },
+  {
+    id: "workout-mix",
+    name: "Workout Mix",
+    description: "High-tempo tracks to keep the energy up through every set.",
+    visibility: "public",
+    user: { id: "alex-rivera", name: "Alex Rivera" },
+    songCount: 32,
+    isSaved: false,
+    songs: ALL_SONGS.slice(6, 12),
+  },
+  {
+    id: "chill-study-session",
+    name: "Chill Study Session",
+    description:
+      "Mellow, unobtrusive tracks built for long stretches of focus.",
+    visibility: "public",
+    user: { id: "maya-chen", name: "Maya Chen" },
+    songCount: 18,
+    isSaved: false,
+    songs: ALL_SONGS.slice(12, 18),
+  },
+  {
+    id: "sunday-morning",
+    name: "Sunday Morning",
+    description: "Easygoing tracks for slow starts and second cups of coffee.",
+    visibility: "private",
+    user: { id: CURRENT_USER.id, name: CURRENT_USER.name },
+    songCount: 12,
+    isSaved: false,
+    songs: ALL_SONGS.slice(24, 26),
+  },
+]
+
+export function getPlaylistById(id: string): Playlist | undefined {
+  return PLAYLISTS.find((playlist) => playlist.id === id)
+}
+
 const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] =
-  FOLLOWING as [
-    CommunityMember,
-    CommunityMember,
-    CommunityMember,
-    CommunityMember,
-    CommunityMember,
-  ]
+  FOLLOWING as [UserRef, UserRef, UserRef, UserRef, UserRef]
 
 export const FEED_ITEMS: FeedItem[] = [
   {
@@ -1232,22 +734,26 @@ export const FEED_ITEMS: FeedItem[] = [
     member: waveridr,
     time: "2h",
     kind: "review",
-    review: reviewOf(midnightGlowSong, "Song", {
-      rating: 4.5,
-      text: "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
-      likes: 12,
-    }),
+    review: profileReviewOf(
+      midnightGlowSong,
+      "Song",
+      4.5,
+      "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
+      12
+    ),
   },
   {
     id: "2",
     member: kaiCodes,
     time: "3h",
     kind: "review",
-    review: reviewOf(midnightGlowSong, "Song", {
-      rating: 4,
-      text: "Solid production, love the vocal layering in the bridge.",
-      likes: 3,
-    }),
+    review: profileReviewOf(
+      midnightGlowSong,
+      "Song",
+      4,
+      "Solid production, love the vocal layering in the bridge.",
+      3
+    ),
   },
   {
     id: "3",
@@ -1258,45 +764,6 @@ export const FEED_ITEMS: FeedItem[] = [
   },
   {
     id: "4",
-    member: nightowlfm,
-    time: "8h",
-    kind: "listen",
-    media: mediaRefOf(dandelionAlbum, "Album"),
-  },
-  {
-    id: "5",
-    member: yingyangman,
-    time: "1d",
-    kind: "follow",
-    followed: SUGGESTED_MEMBERS[2]!,
-  },
-  {
-    id: "6",
-    member: sundeckstereo,
-    time: "1d",
-    kind: "review",
-    review: reviewOf(electricBloomSong, "Song", {
-      rating: 5,
-      text: "This is the song of the summer, no debate.",
-      likes: 27,
-    }),
-  },
-  {
-    id: "7",
-    member: waveridr,
-    time: "2d",
-    kind: "listen",
-    media: mediaRefOf(stupidSong, "Song"),
-  },
-  {
-    id: "8",
-    member: kaiCodes,
-    time: "2d",
-    kind: "follow",
-    followed: FOLLOWERS[4]!,
-  },
-  {
-    id: "9",
     member: waveridr,
     time: "3d",
     kind: "like",
@@ -1355,7 +822,7 @@ export const NOTIFICATIONS: NotificationItem[] = [
   },
 ]
 
-const USER_BIOS: Record<string, string> = {
+const USER_DESCRIPTIONS: Record<string, string> = {
   yingyangman:
     "Long-form opinions about short songs. Always listening to the bridge.",
   waveridr:
@@ -1382,64 +849,50 @@ const USER_INTERESTS: Record<string, string[]> = {
 }
 
 export function getUserById(id: string): UserProfile | undefined {
-  if (id === CURRENT_USER.id) {
-    return {
-      ...CURRENT_USER,
-      bio: "Collecting songs worth a second listen.",
-      interests: [],
-      listened: LISTENED_MEDIA,
-      liked: LIKED_MEDIA,
-      reviewed: WRITTEN_REVIEWS.map(
-        ({ mediaTitle, mediaArtist, gradient, rating }) => ({
-          title: mediaTitle,
-          artist: mediaArtist,
-          gradient,
-          rating,
-        })
-      ),
-    }
-  }
+  const index = MEMBERS.findIndex((member) => member.id === id)
+  const isOwnProfile = id === CURRENT_USER.id
+  const user = isOwnProfile ? CURRENT_USER : MEMBERS[index]
+  if (!user) return undefined
 
-  const members = [...FOLLOWING, ...FOLLOWERS, ...BLOCKED, ...SUGGESTED_MEMBERS]
-  const index = members.findIndex((member) => member.id === id)
-  const member = members[index]
-  if (!member) return undefined
-
-  const activity = FEED_ITEMS.filter((item) => item.member.id === id)
-  const activityMedia = (kind: "like" | "listen") =>
-    activity.flatMap((item) =>
-      item.kind === kind
-        ? [
-            {
-              title: item.media.mediaTitle,
-              artist: item.media.mediaArtist,
-              gradient: item.media.gradient,
-            },
-          ]
-        : []
-    )
+  const reviewed = [...SONGS, ...ALBUMS].flatMap((media) => {
+    const type = "tracks" in media ? "album" : "song"
+    return getReviews(type, media.id)
+      .filter((review) => review.user.id === id)
+      .map((review) => ({
+        type: type as "song" | "album",
+        id: media.id,
+        title: media.title,
+        artist: media.artists[0]!.name,
+        imageUrl: media.imageUrl,
+        rating: review.rating,
+      }))
+  })
 
   return {
-    ...member,
-    bio: USER_BIOS[id] ?? "",
+    ...user,
+    description: isOwnProfile
+      ? "Collecting songs worth a second listen."
+      : (USER_DESCRIPTIONS[id] ?? ""),
+    isFollowing: FOLLOWING.some((member) => member.id === id),
+    isPrivate: false,
+    followerCount: FOLLOWERS.length,
+    followingCount: FOLLOWING.length,
     interests: USER_INTERESTS[id] ?? [],
-    listened: [
-      ...activityMedia("listen"),
-      ...ALL_SONGS.slice(index, index + 8),
-    ],
-    liked: [
-      ...activityMedia("like"),
-      ...ALL_SONGS.slice(index + 20, index + 26),
-    ],
-    reviewed: [...SONGS, ...ALBUMS].flatMap((media) =>
-      media.reviews
-        .filter((review) => review.reviewer === member.name)
-        .map(({ rating }) => ({
-          title: media.title,
-          artist: media.artist,
-          gradient: media.gradient,
-          rating,
+    listened: isOwnProfile
+      ? LISTENED_MEDIA
+      : songItemsOf(ALL_SONGS.slice(index, index + 8)),
+    liked: isOwnProfile
+      ? LIKED_MEDIA
+      : songItemsOf(ALL_SONGS.slice(index + 20, index + 26)),
+    reviewed: isOwnProfile
+      ? WRITTEN_REVIEWS.map((review) => ({
+          type: review.mediaType === "Album" ? "album" : "song",
+          id: review.mediaId,
+          title: review.mediaTitle,
+          artist: review.mediaArtist,
+          imageUrl: review.imageUrl,
+          rating: review.rating,
         }))
-    ),
+      : reviewed,
   }
 }

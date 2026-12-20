@@ -303,3 +303,68 @@ None
 None
 
 ---
+
+
+## [2026-12-20T21:51:04+01:00] TASK-00005 / Attempt 1
+
+### Execution
+- Task: TASK-00005
+- Attempt: 1
+- Session ID: 2dd7b59c-fedb-44de-8c98-ae764496099b
+- Started: 2026-12-20T21:42:40+01:00
+- Finished: 2026-12-20T21:51:04+01:00
+- Estimated cost: 1.89 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- `types.ts` now has the shapes from `docs/005-api-routes.md` (song, album, artist, review, playlist, user profile, credits). `gradient`, `initials` and `plays` are gone from every type.
+- `mock-data.ts` is smaller and uses the new shapes, with numeric ids like the API. All 17 pages I opened return 200. I took screenshots of home, song and playlists. Real pictures load through `next/image`, and the default picture and avatar show.
+- New `components/artwork.tsx` replaces the hand-drawn gradient boxes in song-card, media-hero, playlist-artwork, search-results, song-picker, write-review drawer, playlist pages, feed-row, review-row and the playlist drawers.
+- `MemberAvatar` now takes `name` and `imageUrl`. Credits, artist cards, profile hero, reviews, community lists, feed, notifications and search use it. The default avatar is the first letter of the name on `bg-am-red`. The header account icon is unchanged.
+- Song, album and artist cards link to `/song/<id>`, `/album/<id>` and `/artist/<id>`. Credit cards link to the artist page too.
+- `next.config.ts` allows the `R2_PUBLIC_URL` host for `next/image` when it is set. I added `R2_PUBLIC_URL` to `globalEnv` in `turbo.json`, because lint warned about it.
+- I deleted `media-artwork.tsx`, since it was only a thin wrapper. The mock-data and member-avatar tests are updated, and I added an artwork test. Format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- Playlists have no `imageUrl` in the API. Their picture is the first song's `imageUrl`, or the default picture if the playlist has no songs.
+- The `Playlist` type uses `name`, `user` and `visibility` as in the API, instead of `title` and `creator`. The type is shared by list and detail pages, so it has the detail fields.
+- The `Song` and `Album` types have no `reviews`. Reviews come from `getReviews(type, id)` in the mock data, like the separate `GET /api/reviews`. I guessed the `myReview` and `myDraft` shape from the `myDraft` example in the docs. Mock values are `null`.
+- The `moreLink` field and its 'more' text are removed, because the API has no such field. The long mock review now shows in full.
+- The 'Popularity' sort keeps the order of the list, because `plays` is gone and the server will sort by popularity later. 'Newest' and 'Oldest' sort by the ISO `releaseDate` string.
+- The feed, notification and profile-review types keep their flat shape (`mediaId`, `mediaTitle`, `member`). Only `gradient` became `imageUrl`. These endpoints are not in the task's list.
+- `releaseDate` is an ISO date as in the API. `media-hero` formats it for display (for example '27 April 2026'). An album or song with `rating: null` shows a dash.
+- Mock songs use `/mock-images/img-article-<n>.jpg`, so those pictures only appear after `pnpm db:seed` has created the `public/mock-images` link. A few entries have `null` on purpose, to show the default picture. Without the link the pictures are broken.
+- Mock artists and credits that have no artist page still link to `/artist/<id>` and open the not-found page. Only artists 1 to 4 have pages.
+
+### To try by hand with real services
+- Run `pnpm db:seed` once. This makes the `apps/web/public/mock-images` link, then run `pnpm dev`. Open `/`, `/songs`, `/song/101`, `/song/103`, `/album/20`, `/artist/1`, `/playlists` and `/user/waveridr`. Check that pictures show, and that the default picture and the letter avatar show where `imageUrl` is `null`.
+- Click a song card, an album card (in `/profile/liked-songs`) and an artist card on the home page. Check they open the right pages.
+- To test remote pictures, set `R2_PUBLIC_URL` in `.env` to a real R2 public URL, restart dev, and use a picture from that host as an `imageUrl`. I did not test this.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00005-shared-data-shapes
+- Commit(s) on the branch: 59a2218
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

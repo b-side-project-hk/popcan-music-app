@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Disc3 } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
 import { SongCard } from "@/components/song-card"
 import { SortByButton } from "@/components/sort-by-button"
@@ -29,7 +29,7 @@ function getDecade(releaseDate?: string) {
   return `${Math.floor(new Date(releaseDate).getFullYear() / 10) * 10}s`
 }
 
-function SongsGrid({ songs }: { songs: MockSong[] }) {
+function SongsGrid({ songs }: { songs: SongSummary[] }) {
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [yearFilter, setYearFilter] = useState<YearFilter>("All Year")
   const [visibleCount, setVisibleCount] = useState(
@@ -67,20 +67,14 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
         ? songs
         : songs.filter((song) => getDecade(song.releaseDate) === yearFilter)
 
-    if (sortBy === "Popularity") {
-      return [...filtered].sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
-    }
+    if (sortBy === "Popularity") return filtered
     if (sortBy === "Oldest") {
-      return [...filtered].sort(
-        (a, b) =>
-          new Date(a.releaseDate ?? 0).getTime() -
-          new Date(b.releaseDate ?? 0).getTime()
+      return [...filtered].sort((a, b) =>
+        (a.releaseDate ?? "").localeCompare(b.releaseDate ?? "")
       )
     }
-    return [...filtered].sort(
-      (a, b) =>
-        new Date(b.releaseDate ?? 0).getTime() -
-        new Date(a.releaseDate ?? 0).getTime()
+    return [...filtered].sort((a, b) =>
+      (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
     )
   }, [songs, sortBy, yearFilter])
 
@@ -133,7 +127,7 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
 
       <div ref={gridRef} className="flex flex-wrap gap-x-5 gap-y-6">
         {sortedSongs.slice(0, visibleCount).map((song) => (
-          <SongCard key={song.title} {...song} />
+          <SongCard key={song.id} {...song} />
         ))}
       </div>
 

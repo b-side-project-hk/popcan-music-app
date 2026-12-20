@@ -3,13 +3,13 @@
 import { useState } from "react"
 import { SquarePen } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { SongPickerDrawerContent } from "@/components/song-picker-drawer-content"
 import { WriteReviewDrawerContent } from "@/components/write-review-drawer-content"
 
 function SelectSongDrawerContent() {
-  const [selectedSong, setSelectedSong] = useState<MockSong | null>(null)
+  const [selectedSong, setSelectedSong] = useState<SongSummary | null>(null)
 
   if (selectedSong) {
     return <WriteReviewDrawerContent song={selectedSong} />

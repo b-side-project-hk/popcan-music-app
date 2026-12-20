@@ -1,7 +1,8 @@
 import Link from "next/link"
 
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { ALBUMS, ARTISTS, PLAYLISTS, SONGS } from "@workspace/shared/mock-data"
+import { Artwork } from "@/components/artwork"
+import { MemberAvatar } from "@/components/member-avatar"
 
 import type { SearchFilter } from "./search-bar"
 
@@ -13,7 +14,7 @@ const SUBTITLE_CLASS =
   "truncate text-[13px] leading-[17px] text-am-secondary-label"
 
 function getYear(releaseDate: string) {
-  return releaseDate.split(" ").pop()
+  return releaseDate.slice(0, 4)
 }
 
 function ResultSection({
@@ -66,7 +67,7 @@ function SearchResults({
   const playlists =
     filter === "All" || filter === "Playlists"
       ? PLAYLISTS.filter((playlist) =>
-          playlist.title.toLowerCase().includes(term)
+          playlist.name.toLowerCase().includes(term)
         ).slice(0, 4)
       : []
 
@@ -95,15 +96,14 @@ function SearchResults({
               onClick={onSelect}
               className={ROW_CLASS}
             >
-              <div
-                className="size-11 shrink-0 rounded-lg"
-                style={{ backgroundImage: song.gradient }}
-                aria-hidden="true"
+              <Artwork
+                imageUrl={song.imageUrl}
+                className="size-11 rounded-lg"
               />
               <div className="min-w-0">
                 <p className={TITLE_CLASS}>{song.title}</p>
                 <p className={SUBTITLE_CLASS}>{getYear(song.releaseDate)}</p>
-                <p className={SUBTITLE_CLASS}>{song.artist}</p>
+                <p className={SUBTITLE_CLASS}>{song.artists[0]?.name}</p>
               </div>
             </Link>
           ))}
@@ -119,15 +119,14 @@ function SearchResults({
               onClick={onSelect}
               className={ROW_CLASS}
             >
-              <div
-                className="size-11 shrink-0 rounded-lg"
-                style={{ backgroundImage: album.gradient }}
-                aria-hidden="true"
+              <Artwork
+                imageUrl={album.imageUrl}
+                className="size-11 rounded-lg"
               />
               <div className="min-w-0">
                 <p className={TITLE_CLASS}>{album.title}</p>
                 <p className={SUBTITLE_CLASS}>{getYear(album.releaseDate)}</p>
-                <p className={SUBTITLE_CLASS}>{album.artist}</p>
+                <p className={SUBTITLE_CLASS}>{album.artists[0]?.name}</p>
               </div>
             </Link>
           ))}
@@ -143,14 +142,11 @@ function SearchResults({
               onClick={onSelect}
               className={ROW_CLASS}
             >
-              <Avatar className="size-11 shrink-0">
-                <AvatarFallback
-                  className="text-[13px] font-semibold text-white/90"
-                  style={{ backgroundImage: artist.gradient }}
-                >
-                  {artist.initials}
-                </AvatarFallback>
-              </Avatar>
+              <MemberAvatar
+                name={artist.name}
+                imageUrl={artist.imageUrl}
+                className="size-11 text-[13px]"
+              />
               <div className="min-w-0">
                 <p className={TITLE_CLASS}>{artist.name}</p>
                 <p className={SUBTITLE_CLASS}>
@@ -166,13 +162,12 @@ function SearchResults({
         <ResultSection label="Playlists">
           {playlists.map((playlist) => (
             <div key={playlist.id} className={ROW_CLASS}>
-              <div
-                className="size-11 shrink-0 rounded-lg"
-                style={{ backgroundImage: playlist.gradient }}
-                aria-hidden="true"
+              <Artwork
+                imageUrl={playlist.songs[0]?.imageUrl ?? null}
+                className="size-11 rounded-lg"
               />
               <div className="min-w-0">
-                <p className={TITLE_CLASS}>{playlist.title}</p>
+                <p className={TITLE_CLASS}>{playlist.name}</p>
                 <p className={SUBTITLE_CLASS}>Playlist</p>
               </div>
             </div>

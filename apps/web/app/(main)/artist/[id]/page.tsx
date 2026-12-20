@@ -15,7 +15,7 @@ export default async function ArtistPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const artist = getArtistById(id)
+  const artist = getArtistById(Number(id))
 
   if (!artist) {
     notFound()
@@ -25,8 +25,7 @@ export default async function ArtistPage({
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <ProfileHero
         name={artist.name}
-        initials={artist.initials}
-        gradient={artist.gradient}
+        imageUrl={artist.imageUrl}
         description={artist.description}
       >
         <PlayButton />

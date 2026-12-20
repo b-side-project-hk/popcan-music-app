@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { getAlbumById } from "@workspace/shared/mock-data"
+import { getAlbumById, getReviews } from "@workspace/shared/mock-data"
 import { MediaHero } from "@/components/media-hero"
 import { Reviews } from "@/components/reviews"
 import { TrackActions } from "@/components/track-actions"
@@ -11,7 +11,7 @@ export default async function AlbumPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const album = getAlbumById(id)
+  const album = getAlbumById(Number(id))
 
   if (!album) {
     notFound()
@@ -21,9 +21,9 @@ export default async function AlbumPage({
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <MediaHero
         title={album.title}
-        artist={album.artist}
+        artist={album.artists.map((artist) => artist.name).join(", ")}
         releaseDate={album.releaseDate}
-        gradient={album.gradient}
+        imageUrl={album.imageUrl}
         rating={album.rating}
         ratingCount={album.ratingCount}
       />
@@ -47,7 +47,7 @@ export default async function AlbumPage({
         ))}
       </ul>
 
-      <Reviews reviews={album.reviews} media={album} />
+      <Reviews reviews={getReviews("album", album.id)} media={album} />
     </main>
   )
 }

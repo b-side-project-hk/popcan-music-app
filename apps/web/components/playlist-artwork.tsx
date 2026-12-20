@@ -1,10 +1,11 @@
+import { Artwork } from "@/components/artwork"
 import { cn } from "@workspace/ui/lib/utils"
 
 function PlaylistArtwork({
-  gradient,
+  imageUrl,
   className,
 }: {
-  gradient: string
+  imageUrl: string | null
   className?: string
 }) {
   return (
@@ -17,11 +18,7 @@ function PlaylistArtwork({
         className="absolute inset-x-1.5 -top-[5px] h-[3px] rounded-t-full bg-black/[0.22]"
         aria-hidden="true"
       />
-      <div
-        className="absolute inset-0 rounded-[8px]"
-        style={{ backgroundImage: gradient }}
-        aria-hidden="true"
-      />
+      <Artwork imageUrl={imageUrl} className="absolute inset-0 rounded-[8px]" />
     </div>
   )
 }

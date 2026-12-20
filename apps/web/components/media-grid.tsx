@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 
-import type { MockLibraryMedia } from "@workspace/shared/types"
+import type { MediaItem } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
 import { SongCard } from "@/components/song-card"
 import { SortByButton } from "@/components/sort-by-button"
@@ -12,42 +12,29 @@ type SortOption = (typeof SORT_OPTIONS)[number]
 const TYPE_FILTERS = ["All", "Songs", "Albums"] as const
 type TypeFilter = (typeof TYPE_FILTERS)[number]
 
-function matchesTypeFilter(
-  mediaType: MockLibraryMedia["mediaType"],
-  filter: TypeFilter
-) {
-  if (filter === "Songs") return mediaType === "Song"
-  if (filter === "Albums") return mediaType === "Album"
+function matchesTypeFilter(type: MediaItem["type"], filter: TypeFilter) {
+  if (filter === "Songs") return type === "song"
+  if (filter === "Albums") return type === "album"
   return true
 }
 
-function MediaGrid({
-  title,
-  media,
-}: {
-  title: string
-  media: MockLibraryMedia[]
-}) {
+function MediaGrid({ title, media }: { title: string; media: MediaItem[] }) {
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("All")
 
   const sortedMedia = useMemo(() => {
     const filtered = media.filter((item) =>
-      matchesTypeFilter(item.mediaType, typeFilter)
+      matchesTypeFilter(item.type, typeFilter)
     )
 
-    if (sortBy === "Popularity") {
-      return [...filtered].sort((a, b) => b.plays - a.plays)
-    }
+    if (sortBy === "Popularity") return filtered
     if (sortBy === "Oldest") {
-      return [...filtered].sort(
-        (a, b) =>
-          new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime()
+      return [...filtered].sort((a, b) =>
+        (a.releaseDate ?? "").localeCompare(b.releaseDate ?? "")
       )
     }
-    return [...filtered].sort(
-      (a, b) =>
-        new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
+    return [...filtered].sort((a, b) =>
+      (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
     )
   }, [media, sortBy, typeFilter])
 
@@ -72,7 +59,7 @@ function MediaGrid({
 
       <div className="flex flex-wrap gap-x-5 gap-y-6">
         {sortedMedia.map((item) => (
-          <SongCard key={item.title} {...item} />
+          <SongCard key={`${item.type}-${item.id}`} {...item} />
         ))}
       </div>
     </>

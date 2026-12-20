@@ -30,7 +30,11 @@ function NotificationRow({
       render={<Link href={href} />}
       className="items-start gap-3 px-2 py-2.5"
     >
-      <MemberAvatar member={item.member} className="size-9 shrink-0" />
+      <MemberAvatar
+        name={item.member.name}
+        imageUrl={item.member.imageUrl}
+        className="size-9 shrink-0 text-[12px]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-[1.4] text-am-secondary-label">
           <span className="font-semibold text-am-label">

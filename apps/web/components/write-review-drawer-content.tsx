@@ -3,9 +3,9 @@
 import { useState } from "react"
 import { ChevronDown, Expand, Minus, Plus } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { Artwork } from "@/components/artwork"
 import { DrawerShell } from "@/components/drawer-shell"
 import { SelectMenu } from "@/components/select-menu"
 import { StarRatingInput } from "@/components/star-rating-input"
@@ -26,7 +26,7 @@ function WriteReviewDrawerContent({
   song,
   initialRating = 0,
 }: {
-  song: MockSong
+  song: { title: string; imageUrl: string | null }
   initialRating?: number
 }) {
   const [rating, setRating] = useState(initialRating)
@@ -49,11 +49,7 @@ function WriteReviewDrawerContent({
     <DrawerShell
       title={song.title}
       leading={
-        <div
-          className="size-11 shrink-0 rounded-[8px]"
-          style={{ backgroundImage: song.gradient }}
-          aria-hidden="true"
-        />
+        <Artwork imageUrl={song.imageUrl} className="size-11 rounded-[8px]" />
       }
       footer={
         <div className="flex w-full items-center justify-end gap-2">

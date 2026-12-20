@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Plus } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
+import type { SongSummary } from "@workspace/shared/types"
 import {
   Accordion,
   AccordionItem,
@@ -18,6 +18,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
+import { Artwork } from "@/components/artwork"
 import { DrawerShell } from "@/components/drawer-shell"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { PickerList } from "@/components/picker-list"
@@ -30,15 +31,15 @@ const FIELD_CLASS =
 
 function PlaylistDetailsDrawerContent({
   title,
-  gradient,
+  imageUrl,
   description,
   songs,
   canEdit = true,
 }: {
   title: string
-  gradient: string
+  imageUrl: string | null
   description: string
-  songs: MockSong[]
+  songs: SongSummary[]
   canEdit?: boolean
 }) {
   const [descriptionValue, setDescriptionValue] = useState(description)
@@ -46,7 +47,7 @@ function PlaylistDetailsDrawerContent({
   return (
     <DrawerShell
       title={title}
-      leading={<PlaylistArtwork gradient={gradient} />}
+      leading={<PlaylistArtwork imageUrl={imageUrl} />}
       footer={
         canEdit ? (
           <div className="flex w-full justify-center">
@@ -64,7 +65,7 @@ function PlaylistDetailsDrawerContent({
               </DialogTrigger>
               <AddSongsToPlaylistDrawerContent
                 title={title}
-                gradient={gradient}
+                imageUrl={imageUrl}
               />
             </Dialog>
           </div>
@@ -105,7 +106,7 @@ function PlaylistDetailsDrawerContent({
             <AccordionPanel>
               <PickerList
                 items={songs}
-                getKey={(song) => `${song.title}-${song.artist}`}
+                getKey={(song) => String(song.id)}
                 matchesQuery={(song, q) =>
                   song.title.toLowerCase().includes(q) ||
                   song.artist.toLowerCase().includes(q)
@@ -115,10 +116,9 @@ function PlaylistDetailsDrawerContent({
                 listClassName="flex flex-col"
                 renderItem={(song) => (
                   <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
-                    <div
-                      className="size-12 shrink-0 rounded-[8px]"
-                      style={{ backgroundImage: song.gradient }}
-                      aria-hidden="true"
+                    <Artwork
+                      imageUrl={song.imageUrl}
+                      className="size-12 rounded-[8px]"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">

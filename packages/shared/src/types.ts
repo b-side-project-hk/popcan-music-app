@@ -1,96 +1,126 @@
-export type MockArtist = {
+// These shapes follow the responses in docs/005-api-routes.md.
+// `imageUrl` is null when there is no picture.
+
+export type UserRef = {
+  id: string
   name: string
-  initials: string
-  gradient: string
+  imageUrl: string | null
 }
 
-export type MockSong = {
+export type ArtistRef = {
+  id: number
+  name: string
+  imageUrl: string | null
+}
+
+export type SongSummary = {
+  id: number
   title: string
   artist: string
-  gradient: string
-  plays?: number
+  imageUrl: string | null
   releaseDate?: string
-  rating?: number
+}
+
+export type MediaItem = SongSummary & {
+  type: "song" | "album"
 }
 
 export type Credit = {
+  artistId: number
   name: string
-  role: string
-  initials: string
-  gradient: string
+  imageUrl: string | null
+  roles: string[]
 }
 
 export type Review = {
-  reviewer: string
-  initials: string
-  gradient: string
+  id: string
+  user: UserRef
   rating: number
   text: string
-  moreLink?: boolean
-  likes: number
+  likeCount: number
+  isLiked: boolean
+  createdAt: string
+}
+
+export type MyReview = {
+  id: string
+  rating: number
+  text: string
+  visibility: "public" | "private"
 }
 
 export type Song = {
-  id: string
+  id: number
   title: string
-  artist: string
+  artists: { id: number; name: string }[]
+  imageUrl: string | null
   releaseDate: string
-  gradient: string
-  rating: number
+  spotifyUrl: string | null
+  appleMusicUrl: string | null
+  rating: number | null
   ratingCount: number
+  isLiked: boolean
+  isListened: boolean
   credits: Credit[]
-  reviews: Review[]
+  myReview: MyReview | null
+  myDraft: MyReview | null
 }
 
 export type AlbumTrack = {
+  id: number
   number: number
   title: string
+  isLiked: boolean
 }
 
 export type Album = {
-  id: string
+  id: number
   title: string
-  artist: string
+  artists: { id: number; name: string }[]
+  imageUrl: string | null
   releaseDate: string
-  gradient: string
-  rating: number
+  spotifyUrl: string | null
+  appleMusicUrl: string | null
+  rating: number | null
   ratingCount: number
+  isLiked: boolean
+  isListened: boolean
   tracks: AlbumTrack[]
-  reviews: Review[]
+  myReview: MyReview | null
+  myDraft: MyReview | null
 }
 
 export type ArtistRole = {
   role: string
   count: number
-  songs: MockSong[]
+  songs: SongSummary[]
 }
 
-export type Artist = {
-  id: string
-  name: string
-  initials: string
-  gradient: string
+export type Artist = ArtistRef & {
   description: string
+  spotifyUrl: string | null
+  appleMusicUrl: string | null
   roles: ArtistRole[]
-  crossoverArtists: MockArtist[]
+  crossoverArtists: ArtistRef[]
 }
 
 export type Playlist = {
   id: string
-  title: string
+  name: string
   description: string
-  gradient: string
-  creator: string
+  visibility: "public" | "private"
+  user: { id: string; name: string }
   songCount: number
-  songs: MockSong[]
+  isSaved: boolean
+  songs: SongSummary[]
 }
 
 export type MediaRef = {
-  mediaId: string
+  mediaId: number
   mediaType: "Song" | "Album"
   mediaTitle: string
   mediaArtist: string
-  gradient: string
+  imageUrl: string | null
 }
 
 export type ProfileReview = MediaRef & {
@@ -103,43 +133,31 @@ export type LikedReview = ProfileReview & {
   reviewer: string
 }
 
-export type MockLibraryMedia = {
-  title: string
-  artist: string
-  gradient: string
-  releaseDate: string
-  plays: number
-  mediaType: "Song" | "Album"
-}
-
-export type CommunityMember = {
-  id: string
-  name: string
-  initials: string
-  gradient: string
-}
-
-export type UserProfile = CommunityMember & {
-  bio: string
+export type UserProfile = UserRef & {
+  description: string
+  isFollowing: boolean
+  isPrivate: boolean
+  followerCount: number
+  followingCount: number
   interests: string[]
-  listened: MockSong[]
-  liked: MockSong[]
-  reviewed: MockSong[]
+  listened: MediaItem[]
+  liked: MediaItem[]
+  reviewed: (MediaItem & { rating: number })[]
 }
 
 export type FeedItem = {
   id: string
-  member: CommunityMember
+  member: UserRef
   time: string
 } & (
   | { kind: "review"; review: ProfileReview }
   | { kind: "like" | "listen"; media: MediaRef }
-  | { kind: "follow"; followed: CommunityMember }
+  | { kind: "follow"; followed: UserRef }
 )
 
 export type NotificationItem = {
   id: string
-  member: CommunityMember
+  member: UserRef
   time: string
   isNew?: boolean
 } & ({ kind: "follow" } | { kind: "like"; review: MediaRef })
