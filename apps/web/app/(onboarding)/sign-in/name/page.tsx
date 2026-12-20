@@ -10,7 +10,7 @@ export default function NamePage() {
         Enter your name
       </h1>
       <p className="mt-3 max-w-sm text-center text-balance text-muted-foreground">
-        Nice to meet you! Tell us your name so friends know it&apos;s you when you share songs, playlists and
+        Nice to meet you! Tell us your name so others know it&apos;s you when you share songs, playlists and
         reviews.
       </p>
 

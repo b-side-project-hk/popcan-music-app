@@ -12,7 +12,7 @@ import { SettingsSecurityTab } from "@/components/settings-security-tab"
 
 const TABS = ["Profile", "Security and Sign-in", "Preference", "Privacy"] as const
 
-const PROFILE_VISIBILITY_OPTIONS = ["Public", "Friends", "Only me"] as const
+const PROFILE_VISIBILITY_OPTIONS = ["Public", "My followers", "Only me"] as const
 type ProfileVisibility = (typeof PROFILE_VISIBILITY_OPTIONS)[number]
 
 const LANGUAGE_OPTIONS = ["English", "繁體中文"] as const
