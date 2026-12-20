@@ -7,7 +7,9 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -22,7 +24,8 @@
   },
   "exports": {
     "./types": "./src/types.ts",
-    "./mock-data": "./src/mock-data.ts"
+    "./mock-data": "./src/mock-data.ts",
+    "./db/*": "./src/db/*.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.31",
