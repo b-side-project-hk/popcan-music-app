@@ -1,5 +1,5 @@
 import { ProfileSidebar } from "@/components/profile-sidebar"
-import { redirectToMissingStep } from "@/lib/sign-in-step"
+import { redirectToSignIn } from "@/lib/sign-in-step"
 
 import { AddButton } from "./add-button"
 
@@ -8,7 +8,7 @@ export default async function ProfileLayout({
 }: {
   children: React.ReactNode
 }) {
-  await redirectToMissingStep()
+  await redirectToSignIn()
 
   return (
     <>

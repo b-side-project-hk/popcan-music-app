@@ -1178,3 +1178,66 @@ None
 None
 
 ---
+
+
+## [2026-12-20T23:29:42+01:00] TASK-00019 / Attempt 1
+
+### Execution
+- Task: TASK-00019
+- Attempt: 1
+- Session ID: 69030bbe-74bc-4a6c-bb61-73228610bf51
+- Started: 2026-12-20T23:25:24+01:00
+- Finished: 2026-12-20T23:29:42+01:00
+- Estimated cost: 0.42 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The root layout reads the session once per page load. It uses a React-cached `getSessionUser` in `apps/web/lib/session.ts`. `language.ts` and `sign-in-step.ts` use it too.
+- The header shows the bell and the account menu when signed in. The account icon shows the user's photo, or a default icon. It shows a 'Sign in' button linking to /sign-in when signed out. The account menu is now its own file, `account-menu.tsx`.
+- 'Sign out' calls Better Auth `signOut`, then goes to / and refreshes the page.
+- `/profile` pages send signed-out users to /sign-in. They use the new `redirectToSignIn`.
+- `FeedbackProvider` holds one sign-in popup and one bottom toast with role=status. The share button now uses the toast. The heart opens the popup when signed out, through a new `onBeforeToggle` prop on `BurstToggleButton`.
+- Added i18n text in English and 繁體中文. Added `signed-in-shell.test.tsx` with 3 tests.
+- Format, lint, typecheck, test and build all pass. Lint still shows 3 warnings about `GOOGLE_CLIENT_SECRET` and other env vars missing from turbo.json. They are not from this task.
+
+### Decisions made (different from the plan)
+- `redirectToSignIn` is new, because `redirectToMissingStep` skips signed-out users. (main) pages still use `redirectToMissingStep`, so browsing without an account still works.
+- The toast and the sign-in popup share one provider (`feedback-provider.tsx`), because they are small and always used together.
+- I did not check the pages in a browser, because a real session needs the database and email. The tests cover the render only.
+- The toast does not tell errors from successes. Both use one style, as the task asked for one short message.
+
+### To try by hand with real services
+- Start the app with the dev database and a valid `.env`. The keys are `DATABASE_URL`, `BETTER_AUTH_SECRET` and the email keys.
+- While signed out, the header should show 'Sign in'. Opening /profile/playlists should go to /sign-in.
+- While signed out, click the heart on a song page. The popup should open, and its button should go to /sign-in.
+- Sign in, then check that the bell and the account icon show. Click 'Sign out' and check that you land on home with the signed-out header.
+- Click Share on a song page. 'URL copied to clipboard' should show at the bottom of the screen.
+- Switch to 繁體中文 and check the popup and the 'Sign in' text.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00019-signed-in-shell
+- Commit(s) on the branch: 970ba94
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
