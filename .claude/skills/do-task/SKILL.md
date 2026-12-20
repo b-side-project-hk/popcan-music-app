@@ -1,17 +1,19 @@
 ---
 name: do-task
 description: Does one task file from docs/tasks from start to finish - read, plan, code, test, review and commit. Started by scripts/run-tasks.sh, or by hand with /do-task <file>.
-argument-hint: <task file>
+argument-hint: <task file> [review=off]
 disable-model-invocation: true
 ---
 
 # Do one task
 
-Task file: `$ARGUMENTS`
+Arguments: `$ARGUMENTS`
+
+The first argument is the task file. `review=off` after it means: skip step 5.
 
 Nobody is watching this run, so do not ask questions. Do this one task only, then stop.
 
-`scripts/run-tasks.sh` creates the branch, repeats the checks, pushes, merges, sets the task status and writes the worklog. Do not do those yourself. Its branch is the right one, even though `CONTRIBUTING.md` says to branch from `main`.
+`scripts/run-tasks.sh` creates the branch, repeats the checks, pushes, squashes your commits into one commit on `agent/build`, sets the task status and writes the worklog. Do not do those yourself. Its branch is the right one, even though `CONTRIBUTING.md` says to branch from `main`.
 
 ## 1. Read
 
@@ -68,6 +70,8 @@ Fix the cause of a failure. Never delete a test, skip a test or loosen a rule to
 
 ## 5. Review
 
+Skip this step when the arguments say `review=off`.
+
 Commit first, then start one `task-reviewer` subagent. Give it only the task file path and the command that shows the diff, not your reasoning.
 
 Fix the real problems, then run the checks again. Do one round only.
@@ -88,5 +92,6 @@ Finish with these fields, in short and simple sentences:
 - `decisions`: anything that differs from the docs or the task, with the reason.
 - `manual_checks`: what the user should try with real services, with the steps and the `.env` keys needed.
 - `blocker`: what stopped you and what the user needs to do, in one to three short sentences. Empty if done.
+- `commit_message`: the message for the one commit that this task becomes on `agent/build`. It covers the whole task, follows the rules in `CONTRIBUTING.md`, and has the task ID in the body.
 
 Report what really happened. If something was not tested, say so.

@@ -6,9 +6,9 @@ One script works through `docs/tasks`. Each task gets its own new Claude session
 flowchart TD
     Script["run-tasks.sh<br>picks the next ready task"]
     Session["New Claude session<br>read, plan, code, test, commit"]
-    Reviewer["task-reviewer<br>subagent"]
+    Reviewer["task-reviewer<br>subagent, if on"]
     Checks{"Run the checks<br>one last time"}
-    Merge["Merge into<br>agent/build"]
+    Merge["Squash into one<br>commit on agent/build"]
     Blocked["Mark as<br>blocked"]
     Log["Write the worklog<br>and push"]
 
@@ -29,9 +29,9 @@ Blue is the script. Orange is Claude.
 
 ## Remember
 
-- **The script is the boss.** It is plain shell, not AI. It picks tasks, checks, merges and writes the worklog.
+- **The script is the boss.** It is plain shell, not AI. It picks tasks, checks, squashes each finished task into one commit on `agent/build` and writes the worklog. The task's branch keeps the separate commits.
 - **The coding session is not a subagent.** It is a full Claude session that the script starts.
-- **The reviewer is the only subagent.** It does not see how the code was written.
+- **The reviewer is the only subagent.** It does not see how the code was written. It is on by default, and `REVIEW="off"` skips it to save tokens.
 
 ## Where to change things
 
@@ -39,6 +39,7 @@ Blue is the script. Orange is Claude.
 |---|---|
 | Steps Claude follows | `.claude/skills/do-task/SKILL.md` |
 | Coding model, effort and spending cap | Top of `scripts/run-tasks.sh` |
+| Reviewer on or off | `REVIEW` at the top of `scripts/run-tasks.sh` |
 | Reviewer model, effort and instructions | `.claude/agents/task-reviewer.md` |
 | Task status and order | Top of each file in `docs/tasks` |
 | Sections of a new task | [task-template.md](task-template.md) |
@@ -67,6 +68,6 @@ The terminal shows each step live. Results are in [worklog.md](worklog.md).
 
 ## Task status
 
-`draft` → `ready` → `in_progress` → `finished` or `blocked`
+`draft` → `ready` → `finished` or `blocked`
 
 You set `draft` and `ready`. The script sets the rest. To retry a blocked task, fix the cause and set it back to `ready`.

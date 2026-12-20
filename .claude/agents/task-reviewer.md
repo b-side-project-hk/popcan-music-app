@@ -1,7 +1,7 @@
 ---
 name: task-reviewer
 description: Reviews the work of one finished task against its task file and the docs. Used by the do-task skill.
-model: opus
+model: sonnet
 effort: high
 tools: Read, Bash
 ---

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Does the ready tasks in docs/tasks, with one new Claude session per task.
-# Finished tasks are merged into agent/build and pushed.
+# Each finished task becomes one commit on agent/build, which is pushed.
+# Its branch keeps the separate commits.
 #
 #   scripts/run-tasks.sh        do every task that can be done
 #   scripts/run-tasks.sh 1      do one task, then stop
@@ -10,7 +11,7 @@
 # Each task file starts with these lines:
 #   ---
 #   id: TASK-00003
-#   status: ready            (draft, ready, in_progress, blocked or finished)
+#   status: ready            (draft, ready, blocked or finished)
 #   depends_on: [TASK-00001]
 #   ---
 
@@ -21,11 +22,13 @@ BUILD_BRANCH="agent/build"
 TASKS_DIR="docs/tasks"
 WORKLOG="docs/agent/worklog.md"
 RUNS_DIR=".agent/runs"
-# The reviewer has its own settings in .claude/agents/task-reviewer.md
 MODEL="opus"
 EFFORT="high"
 MAX_BUDGET_USD=20
 MAX_BLOCKED_IN_A_ROW=2
+# on or off. Off skips the task-reviewer subagent, to save tokens.
+# Its model and effort are in .claude/agents/task-reviewer.md
+REVIEW="on"
 
 # Claude must not change these. A task that does is blocked.
 PROTECTED_PATHS=(docs scripts/run-tasks.sh .claude AGENTS.md CLAUDE.md)
@@ -41,9 +44,10 @@ REPORT_SCHEMA='{
     "summary": {"type": "array", "items": {"type": "string"}},
     "decisions": {"type": "array", "items": {"type": "string"}},
     "manual_checks": {"type": "array", "items": {"type": "string"}},
-    "blocker": {"type": "string"}
+    "blocker": {"type": "string"},
+    "commit_message": {"type": "string"}
   },
-  "required": ["status", "summary", "decisions", "manual_checks", "blocker"]
+  "required": ["status", "summary", "decisions", "manual_checks", "blocker", "commit_message"]
 }'
 
 STOP=0
@@ -198,7 +202,7 @@ show_progress() {
 # Background tasks are off, because Claude waits for them before it closes.
 # A forgotten dev server would keep the session open.
 run_claude() {
-  AGENT_RUN_ID="$SESSION" CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 claude -p "/do-task $1" \
+  AGENT_RUN_ID="$SESSION" CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 claude -p "/do-task $1 review=$REVIEW" \
     --session-id "$SESSION" \
     --model "$MODEL" \
     --effort "$EFFORT" \
@@ -260,6 +264,7 @@ write_worklog() { # commits, merged
 - Started: $STARTED
 - Finished: $(date -Iseconds)
 - Estimated cost: $(read_result '.total_cost_usd // 0 | . * 100 | round / 100') USD
+- Review: $REVIEW
 
 ### Result
 - Status: $OUTCOME
@@ -280,7 +285,7 @@ $(list_report manual_checks)
 $CHECKS
 ### Git
 - Branch: $BRANCH
-- Commit(s): ${1:-None}
+- Commit(s) on the branch: ${1:-None}
 - Pull request: None
 - Merge: $2
 
@@ -291,8 +296,19 @@ $([ "$OUTCOME" = "FINISHED" ] && echo "None" || echo "$REASON")
 EOF
 }
 
+# Claude writes the message of the task's one commit in its report.
+commit_message() { # task file
+  local message
+  message=$(read_result '.structured_output.commit_message // ""')
+  if [ -z "$message" ]; then
+    message="task: $ID is finished"$'\n\n'$(sed -n 's/^# TASK-[0-9]*: //p' "$1" | head -n 1)
+  fi
+  grep -qF "$ID" <<<"$message" || message="$message"$'\n\n'"$ID"
+  echo "$message"
+}
+
 run_task() { # task file
-  local file="$1" name commits merged="No" status
+  local file="$1" name commits merged="No" status message
   name=$(basename "$file" .md)
   ID=$(read_field "$file" id)
   [ -n "$ID" ] || die "$file has no id."
@@ -310,7 +326,6 @@ run_task() { # task file
   RUN_DIR="$RUNS_DIR/$ID-attempt-$ATTEMPT"
   mkdir -p "$RUN_DIR"
 
-  save_status "$file" in_progress "docs: $ID is in progress"
   BASE=$(git rev-parse HEAD)
   git switch -q -c "$BRANCH" || die "could not create $BRANCH."
 
@@ -328,17 +343,26 @@ run_task() { # task file
   commits=$(git log --reverse --format=%h "$BASE..HEAD" | paste -sd ' ' -)
 
   git switch -q "$BUILD_BRANCH" || die "could not go back to $BUILD_BRANCH."
+  # Ctrl-C must not stop these steps halfway, e.g. after the squash but before its commit.
+  trap '' INT TERM
   case "$OUTCOME" in
     FINISHED)
-      git merge -q --ff-only "$BRANCH" || die "could not merge $BRANCH."
-      merged="Yes, into $BUILD_BRANCH"
+      git merge -q --squash "$BRANCH" >/dev/null || die "could not squash $BRANCH."
+      merged="Yes, as one commit on $BUILD_BRANCH"
       status="finished"
+      message=$(commit_message "$file")
       ;;
-    BLOCKED) status="blocked" ;;
-    INTERRUPTED) status="ready" ;;
+    BLOCKED)
+      status="blocked"
+      message="docs: $ID is blocked after attempt $ATTEMPT"
+      ;;
+    INTERRUPTED)
+      status="ready"
+      message="docs: $ID stopped during attempt $ATTEMPT"
+      ;;
   esac
   write_worklog "$commits" "$merged"
-  save_status "$file" "$status" "docs: $ID is $status after attempt $ATTEMPT"
+  save_status "$file" "$status" "$message"
 
   echo "$ID: $OUTCOME. $REASON"
   if [ "$OUTCOME" = "FINISHED" ]; then
@@ -346,15 +370,17 @@ run_task() { # task file
   else
     git push -q origin "$BUILD_BRANCH" || die "could not push $BUILD_BRANCH."
   fi
+  trap 'STOP=1' INT TERM
 }
 
 # --- All tasks ---
 
 prepare() {
-  local tool file
+  local tool
   for tool in claude git jq pnpm uuidgen; do
     command -v "$tool" >/dev/null || die "$tool is not installed."
   done
+  [ "$REVIEW" = "on" ] || [ "$REVIEW" = "off" ] || die "REVIEW must be on or off."
   [ -z "$(git status --porcelain)" ] || die "there are uncommitted changes. Commit or stash them first."
   git switch -q "$BUILD_BRANCH" || die "there is no $BUILD_BRANCH branch."
   git fetch -q origin || die "could not reach GitHub."
@@ -362,13 +388,6 @@ prepare() {
     git merge -q --ff-only "origin/$BUILD_BRANCH" || die "$BUILD_BRANCH differs from GitHub."
   fi
   ls "$TASKS_DIR"/*.md >/dev/null 2>&1 || die "there are no task files in $TASKS_DIR."
-
-  for file in "$TASKS_DIR"/*.md; do
-    if [ "$(read_field "$file" status)" = "in_progress" ]; then
-      echo "The last run stopped during $(read_field "$file" id). It is ready again."
-      save_status "$file" ready "docs: $(read_field "$file" id) is ready again after a crash"
-    fi
-  done
 }
 
 show_open_tasks() {
