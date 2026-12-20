@@ -39,6 +39,10 @@ Here is a sample:
 - Added request validation.
 - Added integration tests.
 
+### Decisions made (different from the plan)
+- Used one `PATCH /api/me` for name, profile and settings, not one endpoint each. Reason: matches `docs/005-api-routes.md`.
+- Rejected unknown fields with a 400 instead of ignoring them. Reason: the docs do not cover this, and a typo should not look like a successful save.
+
 ### Verification
 | Check | Result |
 |---|---|
