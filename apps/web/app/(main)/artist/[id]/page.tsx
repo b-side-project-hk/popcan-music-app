@@ -28,7 +28,12 @@ export default async function ArtistPage({
         imageUrl={artist.imageUrl}
         description={artist.description}
       >
-        <PlayButton />
+        <PlayButton
+          title=""
+          artist={artist.name}
+          spotifyUrl={artist.spotifyUrl}
+          appleMusicUrl={artist.appleMusicUrl}
+        />
         <ShareButton />
       </ProfileHero>
 

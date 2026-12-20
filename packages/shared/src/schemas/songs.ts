@@ -22,3 +22,10 @@ export const songsQuerySchema = z.object({
 })
 
 export type SongsQuery = z.infer<typeof songsQuerySchema>
+
+const MAX_ID = 2147483647
+
+export function parseSongId(id: string): number | null {
+  const number = Number(id)
+  return /^\d+$/.test(id) && number <= MAX_ID ? number : null
+}

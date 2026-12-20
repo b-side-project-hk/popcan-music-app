@@ -59,4 +59,23 @@ export const zhHant: Text = {
     scrollLeft: "向左捲動",
     scrollRight: "向右捲動",
   },
+  song: {
+    dateLocale: "zh-TW",
+    noRatings: "尚無評分",
+    ratings: "{count} 個評分",
+    credits: "製作名單",
+    roles: {
+      Composer: "作曲",
+      Arranger: "編曲",
+      Lyricist: "作詞",
+      Producer: "監製",
+    },
+    play: "播放",
+    playWithSpotify: "用 Spotify 播放",
+    playWithAppleMusic: "用 Apple Music 播放",
+    share: "分享",
+    urlCopied: "已複製連結到剪貼簿",
+    reviews: "評論",
+    noReviews: "還沒有評論。",
+  },
 }

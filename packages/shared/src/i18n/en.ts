@@ -57,4 +57,23 @@ export const en = {
     scrollLeft: "Scroll left",
     scrollRight: "Scroll right",
   },
+  song: {
+    dateLocale: "en-GB",
+    noRatings: "No ratings yet",
+    ratings: "{count} Ratings",
+    credits: "Credits",
+    roles: {
+      Composer: "Composer",
+      Arranger: "Arranger",
+      Lyricist: "Lyricist",
+      Producer: "Producer",
+    },
+    play: "Play",
+    playWithSpotify: "Play with Spotify",
+    playWithAppleMusic: "Play with Apple Music",
+    share: "Share",
+    urlCopied: "URL copied to clipboard",
+    reviews: "Reviews",
+    noReviews: "No reviews yet.",
+  },
 }
