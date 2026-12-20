@@ -5,6 +5,7 @@ Setup and local commands are in the [README](README.md) — start there.
 ## Branching and review
 
 - Branch from `main`. Short, descriptive branch names.
+- Every change to `main` goes through a pull request. Nobody pushes to `main` directly, including admins.
 - Rebase onto `main` rather than merging it in — keeps history linear.
 
 ## Secrets and access
