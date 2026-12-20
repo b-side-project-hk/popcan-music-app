@@ -1,9 +1,9 @@
-import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
 
 import { getArtist } from "@workspace/shared/db/artist"
 import { getDb } from "@workspace/shared/db/client"
-import { getLanguage, getText, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
+import { getText } from "@workspace/shared/i18n"
+import { getRequestLanguage } from "@/lib/language"
 import { parseArtistId } from "@workspace/shared/schemas/artists"
 import { PlayButton } from "@/components/play-button"
 import { ProfileHero } from "@/components/profile-hero"
@@ -26,10 +26,7 @@ export default async function ArtistPage({
     notFound()
   }
 
-  const cookieStore = await cookies()
-  const text = getText(
-    getLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value)
-  ).artist
+  const text = getText(await getRequestLanguage()).artist
 
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">

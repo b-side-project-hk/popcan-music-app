@@ -1,19 +1,15 @@
-import { cookies } from "next/headers"
-
 import { getPopularArtists } from "@workspace/shared/db/artists"
 import { getDb } from "@workspace/shared/db/client"
 import { getSongs } from "@workspace/shared/db/songs"
-import { getLanguage, getText, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
+import { getText } from "@workspace/shared/i18n"
+import { getRequestLanguage } from "@/lib/language"
 import { songsQuerySchema } from "@workspace/shared/schemas/songs"
 
 import { ArtistRow } from "./artist-row"
 import { SongRow } from "./song-row"
 
 export default async function Page() {
-  const cookieStore = await cookies()
-  const text = getText(
-    getLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value)
-  ).home
+  const text = getText(await getRequestLanguage()).home
   const db = getDb()
   const [newHits, popularArtists, popularHits] = await Promise.all([
     getSongs(db, songsQuerySchema.parse({ new: "true", sort: "newest" })),
