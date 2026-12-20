@@ -3,7 +3,11 @@
 import { useRef, useState } from "react"
 import { User } from "lucide-react"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
 
 function SettingsProfilePictureField() {
@@ -29,7 +33,9 @@ function SettingsProfilePictureField() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[14px] font-medium text-am-label">Profile picture</span>
+      <span className="text-[14px] font-medium text-am-label">
+        Profile picture
+      </span>
       <div className="flex items-center justify-between gap-4">
         <Avatar className="size-16">
           {avatarUrl ? (

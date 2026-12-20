@@ -20,10 +20,17 @@ const EMPTY_MESSAGE: Record<Tab, string> = {
   Draft: "You don't have any draft reviews yet.",
 }
 
-function ReviewTabs({ written, liked }: { written: ProfileReview[]; liked: LikedReview[] }) {
+function ReviewTabs({
+  written,
+  liked,
+}: {
+  written: ProfileReview[]
+  liked: LikedReview[]
+}) {
   const [activeTab, setActiveTab] = useState<Tab>("Written")
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
-  const reviews = activeTab === "Written" ? written : activeTab === "Liked" ? liked : []
+  const reviews =
+    activeTab === "Written" ? written : activeTab === "Liked" ? liked : []
 
   const sortedReviews = useMemo(() => {
     if (sortBy === "Popularity") {
@@ -34,20 +41,31 @@ function ReviewTabs({ written, liked }: { written: ProfileReview[]; liked: Liked
 
   return (
     <>
-      <h1 className="pb-4 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">Reviews</h1>
+      <h1 className="pb-4 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
+        Reviews
+      </h1>
 
       <TabBar tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
       <div className="sticky top-[62px] z-30 flex items-center justify-end pt-3 pb-[18px]">
-        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
+        <SortByButton
+          options={SORT_OPTIONS}
+          onSelect={(option) => setSortBy(option as SortOption)}
+        />
       </div>
 
       {sortedReviews.length === 0 ? (
-        <p className="text-[14px] text-am-secondary-label">{EMPTY_MESSAGE[activeTab]}</p>
+        <p className="text-[14px] text-am-secondary-label">
+          {EMPTY_MESSAGE[activeTab]}
+        </p>
       ) : (
         <ol className="flex flex-col">
           {sortedReviews.map((review, index) => (
-            <ReviewRow key={`${review.mediaId}-${index}`} index={index + 1} review={review} />
+            <ReviewRow
+              key={`${review.mediaId}-${index}`}
+              index={index + 1}
+              review={review}
+            />
           ))}
         </ol>
       )}

@@ -5,11 +5,16 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
 
-function Accordion(props: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+function Accordion(
+  props: React.ComponentProps<typeof AccordionPrimitive.Root>
+) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />
 }
 
-function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+function AccordionItem({
+  className,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Item>) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
@@ -30,7 +35,7 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           "group flex w-full items-center gap-2.5 py-4 text-left text-[15px] font-semibold text-am-label outline-none",
-          className,
+          className
         )}
         {...props}
       >
@@ -44,13 +49,17 @@ function AccordionTrigger({
   )
 }
 
-function AccordionPanel({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Panel>) {
+function AccordionPanel({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Panel>) {
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-panel"
       className={cn(
         "h-(--collapsible-panel-height) overflow-hidden text-[14px] text-am-secondary-label transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0",
-        className,
+        className
       )}
       {...props}
     >

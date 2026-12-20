@@ -12,7 +12,14 @@ const PAGE_SIZE = 12
 const LOAD_DELAY_MS = 600
 const SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
 type SortOption = (typeof SORT_OPTIONS)[number]
-const YEAR_FILTERS = ["All Year", "2020s", "2010s", "2000s", "1990s", "1980s"] as const
+const YEAR_FILTERS = [
+  "All Year",
+  "2020s",
+  "2010s",
+  "2000s",
+  "1990s",
+  "1980s",
+] as const
 type YearFilter = (typeof YEAR_FILTERS)[number]
 const CARD_WIDTH = 160
 const CARD_GAP = 20
@@ -25,7 +32,9 @@ function getDecade(releaseDate?: string) {
 function SongsGrid({ songs }: { songs: MockSong[] }) {
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [yearFilter, setYearFilter] = useState<YearFilter>("All Year")
-  const [visibleCount, setVisibleCount] = useState(Math.min(PAGE_SIZE, songs.length))
+  const [visibleCount, setVisibleCount] = useState(
+    Math.min(PAGE_SIZE, songs.length)
+  )
   const [loading, setLoading] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
@@ -45,24 +54,33 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
 
   const rowWidth = useMemo(() => {
     if (gridWidth <= 0) return 0
-    const columns = Math.max(1, Math.floor((gridWidth + CARD_GAP) / (CARD_WIDTH + CARD_GAP)))
+    const columns = Math.max(
+      1,
+      Math.floor((gridWidth + CARD_GAP) / (CARD_WIDTH + CARD_GAP))
+    )
     return columns * CARD_WIDTH + (columns - 1) * CARD_GAP
   }, [gridWidth])
 
   const sortedSongs = useMemo(() => {
     const filtered =
-      yearFilter === "All Year" ? songs : songs.filter((song) => getDecade(song.releaseDate) === yearFilter)
+      yearFilter === "All Year"
+        ? songs
+        : songs.filter((song) => getDecade(song.releaseDate) === yearFilter)
 
     if (sortBy === "Popularity") {
       return [...filtered].sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
     }
     if (sortBy === "Oldest") {
       return [...filtered].sort(
-        (a, b) => new Date(a.releaseDate ?? 0).getTime() - new Date(b.releaseDate ?? 0).getTime(),
+        (a, b) =>
+          new Date(a.releaseDate ?? 0).getTime() -
+          new Date(b.releaseDate ?? 0).getTime()
       )
     }
     return [...filtered].sort(
-      (a, b) => new Date(b.releaseDate ?? 0).getTime() - new Date(a.releaseDate ?? 0).getTime(),
+      (a, b) =>
+        new Date(b.releaseDate ?? 0).getTime() -
+        new Date(a.releaseDate ?? 0).getTime()
     )
   }, [songs, sortBy, yearFilter])
 
@@ -76,7 +94,7 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
       ([entry]) => {
         if (entry?.isIntersecting) setLoading(true)
       },
-      { rootMargin: "200px" },
+      { rootMargin: "200px" }
     )
     observer.observe(sentinel)
 
@@ -96,7 +114,9 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
 
   return (
     <>
-      <h1 className="pb-3 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">All Songs</h1>
+      <h1 className="pb-3 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
+        All Songs
+      </h1>
 
       <div className="sticky top-[62px] z-30 flex items-center justify-between pt-3 pb-[18px]">
         <FilterDropdown
@@ -105,7 +125,10 @@ function SongsGrid({ songs }: { songs: MockSong[] }) {
           onChange={(option) => setYearFilter(option as YearFilter)}
           ariaLabel="Filter songs by year"
         />
-        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
+        <SortByButton
+          options={SORT_OPTIONS}
+          onSelect={(option) => setSortBy(option as SortOption)}
+        />
       </div>
 
       <div ref={gridRef} className="flex flex-wrap gap-x-5 gap-y-6">

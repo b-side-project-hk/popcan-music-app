@@ -14,12 +14,22 @@ function ArtistCard({ name, initials, gradient }: MockArtist) {
           {initials}
         </AvatarFallback>
       </Avatar>
-      <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">{name}</p>
+      <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
+        {name}
+      </p>
     </div>
   )
 }
 
-function ArtistRow({ id, title, artists }: { id: string; title: string; artists: MockArtist[] }) {
+function ArtistRow({
+  id,
+  title,
+  artists,
+}: {
+  id: string
+  title: string
+  artists: MockArtist[]
+}) {
   return (
     <section aria-labelledby={`${id}-heading`}>
       <h2

@@ -23,7 +23,9 @@ function FollowMemberDrawerContent() {
               {member.initials}
             </AvatarFallback>
           </Avatar>
-          <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-am-label">{member.name}</p>
+          <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-am-label">
+            {member.name}
+          </p>
           <BurstToggleButton
             icon={<UserPlus />}
             activeLabel={`Unfollow ${member.name}`}

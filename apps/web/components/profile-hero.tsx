@@ -8,11 +8,18 @@ function ProfileHero({
   description,
   tags,
   children,
-}: MockArtist & { description: string; tags?: React.ReactNode; children: React.ReactNode }) {
+}: MockArtist & {
+  description: string
+  tags?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
       <Avatar className="size-[230px] shrink-0 shadow-[0_8px_24px_rgba(0,0,0,0.16)]">
-        <AvatarFallback className="text-[64px] font-semibold text-white/90" style={{ backgroundImage: gradient }}>
+        <AvatarFallback
+          className="text-[64px] font-semibold text-white/90"
+          style={{ backgroundImage: gradient }}
+        >
           {initials}
         </AvatarFallback>
       </Avatar>
@@ -23,7 +30,9 @@ function ProfileHero({
         </h1>
 
         {description ? (
-          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">{description}</p>
+          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">
+            {description}
+          </p>
         ) : null}
 
         {tags}

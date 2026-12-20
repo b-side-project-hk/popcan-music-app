@@ -18,8 +18,12 @@ function SongCard({ title, artist, gradient, rating }: MockSong) {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.14)_1px,transparent_0)] bg-[length:7px_7px] opacity-30" />
       </div>
       <div className="pt-2.5">
-        <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">{title}</p>
-        <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">{artist}</p>
+        <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">
+          {title}
+        </p>
+        <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">
+          {artist}
+        </p>
         {rating !== undefined ? (
           <div className="pt-1.5">
             <ReviewStars rating={rating} />

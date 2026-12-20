@@ -1,7 +1,13 @@
 import type { CommunityMember } from "@workspace/shared/types"
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 
-function MemberAvatar({ member, className }: { member: CommunityMember; className: string }) {
+function MemberAvatar({
+  member,
+  className,
+}: {
+  member: CommunityMember
+  className: string
+}) {
   return (
     <Avatar className={className}>
       <AvatarFallback

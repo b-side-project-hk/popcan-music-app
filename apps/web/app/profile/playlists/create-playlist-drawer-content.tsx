@@ -36,7 +36,9 @@ function CreatePlaylistDrawerContent() {
     >
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-8 pb-4">
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-medium text-am-label/70">Name</span>
+          <span className="text-[13.5px] font-medium text-am-label/70">
+            Name
+          </span>
           <Input
             value={name}
             onValueChange={setName}
@@ -47,7 +49,9 @@ function CreatePlaylistDrawerContent() {
         </label>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-medium text-am-label/70">Description (Optional)</span>
+          <span className="text-[13.5px] font-medium text-am-label/70">
+            Description (Optional)
+          </span>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -63,7 +67,9 @@ function CreatePlaylistDrawerContent() {
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-medium text-am-label/70">Choose Visibility</span>
+          <span className="text-[13.5px] font-medium text-am-label/70">
+            Choose Visibility
+          </span>
           <SelectMenu
             value={visibility}
             options={VISIBILITY_OPTIONS}
@@ -76,7 +82,10 @@ function CreatePlaylistDrawerContent() {
                 className={`${FIELD_CLASS} flex w-full items-center justify-between`}
               >
                 {visibility}
-                <ChevronDown className="size-4 shrink-0 text-am-secondary-label" strokeWidth={2.2} />
+                <ChevronDown
+                  className="size-4 shrink-0 text-am-secondary-label"
+                  strokeWidth={2.2}
+                />
               </button>
             }
           />

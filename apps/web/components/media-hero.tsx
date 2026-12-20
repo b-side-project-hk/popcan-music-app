@@ -39,13 +39,19 @@ function MediaHero({
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2.5">
-            <Star className="size-7 shrink-0 text-am-red" fill="currentColor" strokeWidth={0} />
+            <Star
+              className="size-7 shrink-0 text-am-red"
+              fill="currentColor"
+              strokeWidth={0}
+            />
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1">
                 <span className="text-[26px] leading-none font-bold text-am-label">
                   {rating.toFixed(1)}
                 </span>
-                <span className="text-[14px] font-medium text-am-secondary-label">/5</span>
+                <span className="text-[14px] font-medium text-am-secondary-label">
+                  /5
+                </span>
               </div>
               <a
                 href="#reviews"

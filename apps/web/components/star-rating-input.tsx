@@ -5,7 +5,13 @@ import { Star } from "lucide-react"
 
 const STAR_POSITIONS = [1, 2, 3, 4, 5] as const
 
-function StarRatingInput({ rating, onChange }: { rating: number; onChange: (value: number) => void }) {
+function StarRatingInput({
+  rating,
+  onChange,
+}: {
+  rating: number
+  onChange: (value: number) => void
+}) {
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const displayValue = hoverValue ?? rating
 
@@ -17,15 +23,30 @@ function StarRatingInput({ rating, onChange }: { rating: number; onChange: (valu
       onMouseLeave={() => setHoverValue(null)}
     >
       {STAR_POSITIONS.map((position) => {
-        const fill = Math.max(0, Math.min(1, displayValue - (position - 1))) * 100
+        const fill =
+          Math.max(0, Math.min(1, displayValue - (position - 1))) * 100
         const halfValue = position - 0.5
         const fullValue = position
 
         return (
-          <span key={position} className="relative inline-block size-7 shrink-0">
-            <Star className="absolute inset-0 size-7 text-black/15" fill="currentColor" strokeWidth={0} />
-            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
-              <Star className="size-7 text-am-red" fill="currentColor" strokeWidth={0} />
+          <span
+            key={position}
+            className="relative inline-block size-7 shrink-0"
+          >
+            <Star
+              className="absolute inset-0 size-7 text-black/15"
+              fill="currentColor"
+              strokeWidth={0}
+            />
+            <span
+              className="absolute inset-0 overflow-hidden"
+              style={{ width: `${fill}%` }}
+            >
+              <Star
+                className="size-7 text-am-red"
+                fill="currentColor"
+                strokeWidth={0}
+              />
             </span>
             <span className="absolute inset-0 flex">
               {position > 1 ? (

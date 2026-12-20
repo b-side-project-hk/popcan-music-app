@@ -23,7 +23,7 @@ function TabBar<T extends string>({
           className={cn(
             "relative pb-3 text-[15px] font-medium text-am-secondary-label transition-colors",
             activeTab === tab &&
-              "font-semibold text-am-red after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full after:bg-am-red",
+              "font-semibold text-am-red after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full after:bg-am-red"
           )}
         >
           {tab}

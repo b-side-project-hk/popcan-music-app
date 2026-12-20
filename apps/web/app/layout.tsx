@@ -4,9 +4,9 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "@workspace/ui/globals.css"
 import { AppShell } from "@/components/app-shell"
 import { InterestsProvider } from "@/components/interests-provider"
-import { cn } from "@workspace/ui/lib/utils";
+import { cn } from "@workspace/ui/lib/utils"
 
-const geist = Geist({subsets:['latin'],variable:'--font-geist-sans'})
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -25,7 +25,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("scroll-smooth antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(
+        "scroll-smooth antialiased",
+        fontMono.variable,
+        "font-sans",
+        geist.variable
+      )}
     >
       <body className="flex min-h-svh flex-col">
         <InterestsProvider>

@@ -2,7 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Compass, Heart, History, ListMusic, MessageSquare, Settings, Users } from "lucide-react"
+import {
+  Compass,
+  Heart,
+  History,
+  ListMusic,
+  MessageSquare,
+  Settings,
+  Users,
+} from "lucide-react"
 
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
@@ -28,7 +36,7 @@ function ProfileSidebar() {
     <aside
       className={cn(
         "sticky top-[62px] hidden h-[calc(100svh-62px)] shrink-0 flex-col overflow-y-auto border-r border-transparent bg-white px-3 py-4 transition-[width] duration-200 ease-linear lg:flex",
-        collapsed ? "w-[4.5rem]" : "w-48",
+        collapsed ? "w-[4.5rem]" : "w-48"
       )}
     >
       <Link
@@ -36,7 +44,10 @@ function ProfileSidebar() {
         title={collapsed ? "Explore" : undefined}
         className={cn(itemClassName, "shrink-0 text-am-label")}
       >
-        <Compass className="size-[18px] shrink-0 text-[#4a4a4f]" strokeWidth={1.9} />
+        <Compass
+          className="size-[18px] shrink-0 text-[#4a4a4f]"
+          strokeWidth={1.9}
+        />
         {!collapsed && "Explore"}
       </Link>
 
@@ -59,11 +70,14 @@ function ProfileSidebar() {
                 title={collapsed ? label : undefined}
                 className={cn(
                   itemClassName,
-                  isActive ? "bg-black/[0.055] text-am-red" : "text-am-label",
+                  isActive ? "bg-black/[0.055] text-am-red" : "text-am-label"
                 )}
               >
                 <Icon
-                  className={cn("size-[18px] shrink-0", !isActive && "text-[#4a4a4f]")}
+                  className={cn(
+                    "size-[18px] shrink-0",
+                    !isActive && "text-[#4a4a4f]"
+                  )}
                   strokeWidth={1.9}
                 />
                 {!collapsed && label}
@@ -85,7 +99,10 @@ function ProfileSidebar() {
                   title={collapsed ? "Settings" : undefined}
                   className={cn(itemClassName, "w-full text-am-label")}
                 >
-                  <Settings className="size-[18px] shrink-0 text-[#4a4a4f]" strokeWidth={1.9} />
+                  <Settings
+                    className="size-[18px] shrink-0 text-[#4a4a4f]"
+                    strokeWidth={1.9}
+                  />
                   {!collapsed && "Settings"}
                 </button>
               }

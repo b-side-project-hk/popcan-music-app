@@ -8,11 +8,15 @@ function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
+function DialogTrigger(
+  props: React.ComponentProps<typeof DialogPrimitive.Trigger>
+) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) {
+function DialogClose(
+  props: React.ComponentProps<typeof DialogPrimitive.Close>
+) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
@@ -21,7 +25,9 @@ function DialogContent({
   children,
   side = "center",
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Popup> & { side?: "center" | "right" }) {
+}: React.ComponentProps<typeof DialogPrimitive.Popup> & {
+  side?: "center" | "right"
+}) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop
@@ -36,7 +42,7 @@ function DialogContent({
             "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-2xl",
           side === "right" &&
             "inset-y-0 right-0 left-auto h-full w-2/5 translate-x-0 rounded-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full",
-          className,
+          className
         )}
         {...props}
       >
@@ -46,7 +52,10 @@ function DialogContent({
   )
 }
 
-function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
+function DialogTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"

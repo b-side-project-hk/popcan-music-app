@@ -29,13 +29,19 @@ function SettingsInterestsField() {
 
   const typed = query.trim()
   const typedGenre =
-    [...SUGGESTED_GENRES, ...selectedGenres].find((genre) => genre.toLowerCase() === typed.toLowerCase()) ?? typed
+    [...SUGGESTED_GENRES, ...selectedGenres].find(
+      (genre) => genre.toLowerCase() === typed.toLowerCase()
+    ) ?? typed
   const genres =
-    typedGenre && !SUGGESTED_GENRES.includes(typedGenre) ? [...SUGGESTED_GENRES, typedGenre] : SUGGESTED_GENRES
+    typedGenre && !SUGGESTED_GENRES.includes(typedGenre)
+      ? [...SUGGESTED_GENRES, typedGenre]
+      : SUGGESTED_GENRES
 
   function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key !== "Enter" || highlightedGenre.current || !typedGenre) return
-    setSelectedGenres((prev) => (prev.includes(typedGenre) ? prev : [...prev, typedGenre]))
+    setSelectedGenres((prev) =>
+      prev.includes(typedGenre) ? prev : [...prev, typedGenre]
+    )
     setQuery("")
     setOpen(false)
   }
@@ -71,7 +77,9 @@ function SettingsInterestsField() {
 
         <ComboboxChips
           className="flex min-h-14 flex-wrap content-start items-center gap-1.5"
-          aria-label={selectedGenres.length > 0 ? "Selected interests" : undefined}
+          aria-label={
+            selectedGenres.length > 0 ? "Selected interests" : undefined
+          }
         >
           {selectedGenres.map((genre) => (
             <ComboboxChip
@@ -81,7 +89,10 @@ function SettingsInterestsField() {
               className="gap-1 rounded-full bg-black/[0.055] px-3 py-1 text-[13px] font-medium text-am-red"
             >
               {genre}
-              <ComboboxChipRemove aria-label={`Remove ${genre}`} className="text-am-red">
+              <ComboboxChipRemove
+                aria-label={`Remove ${genre}`}
+                className="text-am-red"
+              >
                 <X className="size-3.5" strokeWidth={2.4} />
               </ComboboxChipRemove>
             </ComboboxChip>

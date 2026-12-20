@@ -19,7 +19,9 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarCollapsedContext.Provider value={sidebarCollapsed}>
-      <Header onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)} />
+      <Header
+        onToggleSidebar={() => setSidebarCollapsed((collapsed) => !collapsed)}
+      />
       <div className="flex flex-1">{children}</div>
     </SidebarCollapsedContext.Provider>
   )

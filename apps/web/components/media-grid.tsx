@@ -12,29 +12,42 @@ type SortOption = (typeof SORT_OPTIONS)[number]
 const TYPE_FILTERS = ["All", "Songs", "Albums"] as const
 type TypeFilter = (typeof TYPE_FILTERS)[number]
 
-function matchesTypeFilter(mediaType: MockLibraryMedia["mediaType"], filter: TypeFilter) {
+function matchesTypeFilter(
+  mediaType: MockLibraryMedia["mediaType"],
+  filter: TypeFilter
+) {
   if (filter === "Songs") return mediaType === "Song"
   if (filter === "Albums") return mediaType === "Album"
   return true
 }
 
-function MediaGrid({ title, media }: { title: string; media: MockLibraryMedia[] }) {
+function MediaGrid({
+  title,
+  media,
+}: {
+  title: string
+  media: MockLibraryMedia[]
+}) {
   const [sortBy, setSortBy] = useState<SortOption>("Popularity")
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("All")
 
   const sortedMedia = useMemo(() => {
-    const filtered = media.filter((item) => matchesTypeFilter(item.mediaType, typeFilter))
+    const filtered = media.filter((item) =>
+      matchesTypeFilter(item.mediaType, typeFilter)
+    )
 
     if (sortBy === "Popularity") {
       return [...filtered].sort((a, b) => b.plays - a.plays)
     }
     if (sortBy === "Oldest") {
       return [...filtered].sort(
-        (a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime(),
+        (a, b) =>
+          new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime()
       )
     }
     return [...filtered].sort(
-      (a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime(),
+      (a, b) =>
+        new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
     )
   }, [media, sortBy, typeFilter])
 
@@ -51,7 +64,10 @@ function MediaGrid({ title, media }: { title: string; media: MockLibraryMedia[] 
           onChange={(option) => setTypeFilter(option as TypeFilter)}
           ariaLabel={`Filter ${title.toLowerCase()} by type`}
         />
-        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
+        <SortByButton
+          options={SORT_OPTIONS}
+          onSelect={(option) => setSortBy(option as SortOption)}
+        />
       </div>
 
       <div className="flex flex-wrap gap-x-5 gap-y-6">

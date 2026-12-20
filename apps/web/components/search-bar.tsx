@@ -9,7 +9,13 @@ import { FilterDropdown } from "@/components/filter-dropdown"
 
 import { SearchResults } from "./search-results"
 
-const SEARCH_FILTERS = ["All", "Songs", "Albums", "Artists", "Playlists"] as const
+const SEARCH_FILTERS = [
+  "All",
+  "Songs",
+  "Albums",
+  "Artists",
+  "Playlists",
+] as const
 
 type SearchFilter = (typeof SEARCH_FILTERS)[number]
 
@@ -83,7 +89,11 @@ function SearchBar() {
 
       {isOpen && query.trim() ? (
         <div className="absolute inset-x-0 top-full z-50 mt-2">
-          <SearchResults query={query} filter={searchFilter} onSelect={handleClear} />
+          <SearchResults
+            query={query}
+            filter={searchFilter}
+            onSelect={handleClear}
+          />
         </div>
       ) : null}
     </div>

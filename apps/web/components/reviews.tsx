@@ -44,7 +44,7 @@ function ReviewLikeButton({ likes: initialLikes }: { likes: number }) {
       onClick={handleClick}
       className={cn(
         "flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-red",
-        liked && "text-am-red",
+        liked && "text-am-red"
       )}
     >
       <span className="relative flex size-4 shrink-0 items-center justify-center">
@@ -63,8 +63,13 @@ function ReviewLikeButton({ likes: initialLikes }: { likes: number }) {
                 <Heart
                   key={`${burstId}-${angle}`}
                   aria-hidden="true"
-                  className="animate-heart-particle pointer-events-none absolute top-1/2 left-1/2 size-2.5 text-am-red"
-                  style={{ "--tx": `${tx}px`, "--ty": `${ty}px` } as React.CSSProperties}
+                  className="pointer-events-none absolute top-1/2 left-1/2 size-2.5 animate-heart-particle text-am-red"
+                  style={
+                    {
+                      "--tx": `${tx}px`,
+                      "--ty": `${ty}px`,
+                    } as React.CSSProperties
+                  }
                   fill="currentColor"
                   strokeWidth={0}
                 />
@@ -79,15 +84,32 @@ function ReviewLikeButton({ likes: initialLikes }: { likes: number }) {
 
 function ReviewStars({ rating }: { rating: number }) {
   return (
-    <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={`${rating} out of 5 stars`}
+    >
       {[1, 2, 3, 4, 5].map((position) => {
         const fill = Math.max(0, Math.min(1, rating - (position - 1))) * 100
 
         return (
-          <span key={position} className="relative inline-block size-[15px] shrink-0">
-            <Star className="absolute inset-0 size-[15px] text-black/15" fill="currentColor" strokeWidth={0} />
-            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill}%` }}>
-              <Star className="size-[15px] text-am-red" fill="currentColor" strokeWidth={0} />
+          <span
+            key={position}
+            className="relative inline-block size-[15px] shrink-0"
+          >
+            <Star
+              className="absolute inset-0 size-[15px] text-black/15"
+              fill="currentColor"
+              strokeWidth={0}
+            />
+            <span
+              className="absolute inset-0 overflow-hidden"
+              style={{ width: `${fill}%` }}
+            >
+              <Star
+                className="size-[15px] text-am-red"
+                fill="currentColor"
+                strokeWidth={0}
+              />
             </span>
           </span>
         )
@@ -96,7 +118,15 @@ function ReviewStars({ rating }: { rating: number }) {
   )
 }
 
-function ReviewCard({ reviewer, initials, gradient, rating, text, moreLink, likes }: Review) {
+function ReviewCard({
+  reviewer,
+  initials,
+  gradient,
+  rating,
+  text,
+  moreLink,
+  likes,
+}: Review) {
   return (
     <div className="flex gap-3.5 border-b border-black/[0.06] py-5 last:border-0">
       <Avatar className="size-9 shrink-0">
@@ -111,14 +141,17 @@ function ReviewCard({ reviewer, initials, gradient, rating, text, moreLink, like
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13.5px] text-am-secondary-label">
-            Review by <span className="font-semibold text-am-label">{reviewer}</span>
+            Review by{" "}
+            <span className="font-semibold text-am-label">{reviewer}</span>
           </span>
           <ReviewStars rating={rating} />
         </div>
 
         <p className="pt-2.5 text-[13.5px] leading-[1.6] text-am-label/80">
           {text}
-          {moreLink ? <span className="font-semibold text-am-label"> more</span> : null}
+          {moreLink ? (
+            <span className="font-semibold text-am-label"> more</span>
+          ) : null}
         </p>
 
         <div className="pt-3">
@@ -149,7 +182,11 @@ function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
   }
 
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-20 pt-10">
+    <section
+      id="reviews"
+      aria-labelledby="reviews-heading"
+      className="scroll-mt-20 pt-10"
+    >
       <div className="flex items-center justify-between pb-[18px]">
         <h2
           id="reviews-heading"
@@ -158,21 +195,33 @@ function Reviews({ reviews, media }: { reviews: Review[]; media: MockSong }) {
           Reviews
         </h2>
 
-        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
+        <SortByButton
+          options={SORT_OPTIONS}
+          onSelect={(option) => setSortBy(option as SortOption)}
+        />
       </div>
 
       <div className="mb-3 flex items-center justify-between rounded-[12px] bg-am-fill px-5 py-3.5">
-        <span className="text-[15px] font-semibold text-am-label">Your rating</span>
+        <span className="text-[15px] font-semibold text-am-label">
+          Your rating
+        </span>
         <StarRatingInput rating={yourRating} onChange={handleRate} />
       </div>
 
       <Dialog open={isRatingDrawerOpen} onOpenChange={setIsRatingDrawerOpen}>
-        <WriteReviewDrawerContent key={ratingDrawerKey} song={media} initialRating={yourRating} />
+        <WriteReviewDrawerContent
+          key={ratingDrawerKey}
+          song={media}
+          initialRating={yourRating}
+        />
       </Dialog>
 
       <div className="rounded-[12px] bg-am-fill px-5">
         {sortedReviews.map((review) => (
-          <ReviewCard key={`${review.reviewer}-${review.text.slice(0, 12)}`} {...review} />
+          <ReviewCard
+            key={`${review.reviewer}-${review.text.slice(0, 12)}`}
+            {...review}
+          />
         ))}
       </div>
     </section>

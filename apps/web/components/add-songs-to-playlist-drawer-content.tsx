@@ -3,7 +3,13 @@ import { Plus } from "lucide-react"
 import { PlaylistArtwork } from "@/components/playlist-artwork"
 import { SongPickerDrawerContent } from "@/components/song-picker-drawer-content"
 
-function AddSongsToPlaylistDrawerContent({ title, gradient }: { title: string; gradient: string }) {
+function AddSongsToPlaylistDrawerContent({
+  title,
+  gradient,
+}: {
+  title: string
+  gradient: string
+}) {
   return (
     <SongPickerDrawerContent
       title={title}

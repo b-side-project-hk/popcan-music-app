@@ -1,4 +1,10 @@
-function MediaArtwork({ gradient, className }: { gradient: string; className?: string }) {
+function MediaArtwork({
+  gradient,
+  className,
+}: {
+  gradient: string
+  className?: string
+}) {
   return (
     <div
       className={`relative aspect-square w-full max-w-[230px] shrink-0 overflow-hidden rounded-[14px] shadow-[0_8px_24px_rgba(0,0,0,0.16)] ${className ?? ""}`}

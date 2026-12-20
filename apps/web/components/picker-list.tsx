@@ -42,7 +42,7 @@ function PickerList<T>({
             onValueChange={setQuery}
             placeholder="Search"
             aria-label="Search"
-            className="h-11 rounded-full border-none bg-am-fill pl-10 pr-4 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
+            className="h-11 rounded-full border-none bg-am-fill pr-4 pl-10 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
           />
         </div>
       </div>
@@ -51,9 +51,13 @@ function PickerList<T>({
 
       <ul className={listClassName}>
         {filteredItems.length === 0 ? (
-          <li className="px-3 py-6 text-[14px] text-am-secondary-label">{emptyMessage}</li>
+          <li className="px-3 py-6 text-[14px] text-am-secondary-label">
+            {emptyMessage}
+          </li>
         ) : (
-          filteredItems.map((item) => <li key={getKey(item)}>{renderItem(item)}</li>)
+          filteredItems.map((item) => (
+            <li key={getKey(item)}>{renderItem(item)}</li>
+          ))
         )}
       </ul>
     </>

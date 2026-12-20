@@ -19,7 +19,10 @@ export default function VerifyPage() {
         <CodeForm />
         <Link
           href="/sign-in"
-          className={cn(buttonVariants({ variant: "ghost" }), "self-start text-muted-foreground")}
+          className={cn(
+            buttonVariants({ variant: "ghost" }),
+            "self-start text-muted-foreground"
+          )}
         >
           <ArrowLeft />
           Back

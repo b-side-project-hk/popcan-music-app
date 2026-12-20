@@ -22,7 +22,13 @@ const RATING_STEP = 0.5
 const FIELD_CLASS =
   "h-11 rounded-lg border-none bg-am-fill px-3.5 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
 
-function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong; initialRating?: number }) {
+function WriteReviewDrawerContent({
+  song,
+  initialRating = 0,
+}: {
+  song: MockSong
+  initialRating?: number
+}) {
   const [rating, setRating] = useState(initialRating)
   const [reviewText, setReviewText] = useState("")
   const [visibility, setVisibility] = useState<Visibility>("Public")
@@ -72,7 +78,9 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
     >
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-8 pb-4">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-medium text-am-label/70">Rate</span>
+          <span className="text-[13.5px] font-medium text-am-label/70">
+            Rate
+          </span>
           <div className="flex items-center justify-between">
             <StarRatingInput rating={rating} onChange={setRating} />
             <div className="flex items-center gap-2">
@@ -82,7 +90,9 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
                 size="icon"
                 aria-label="Decrease rating"
                 disabled={rating <= MIN_RATING}
-                onClick={() => setRating((prev) => Math.max(MIN_RATING, prev - RATING_STEP))}
+                onClick={() =>
+                  setRating((prev) => Math.max(MIN_RATING, prev - RATING_STEP))
+                }
                 className="size-8 shrink-0 rounded-full bg-white text-am-label"
               >
                 <Minus className="size-4" strokeWidth={2.4} />
@@ -94,7 +104,11 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
                 aria-label="Increase rating"
                 disabled={rating >= MAX_RATING}
                 onClick={() =>
-                  setRating((prev) => (prev === 0 ? MIN_RATING : Math.min(MAX_RATING, prev + RATING_STEP)))
+                  setRating((prev) =>
+                    prev === 0
+                      ? MIN_RATING
+                      : Math.min(MAX_RATING, prev + RATING_STEP)
+                  )
                 }
                 className="size-8 shrink-0 rounded-full bg-white text-am-label"
               >
@@ -106,7 +120,9 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
 
         <label className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[13.5px] font-medium text-am-label/70">Review</span>
+            <span className="text-[13.5px] font-medium text-am-label/70">
+              Review
+            </span>
             <Button
               type="button"
               variant="ghost"
@@ -132,7 +148,9 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13.5px] font-medium text-am-label/70">Choose Visibility</span>
+          <span className="text-[13.5px] font-medium text-am-label/70">
+            Choose Visibility
+          </span>
           <SelectMenu
             value={visibility}
             options={VISIBILITY_OPTIONS}
@@ -145,7 +163,10 @@ function WriteReviewDrawerContent({ song, initialRating = 0 }: { song: MockSong;
                 className={`${FIELD_CLASS} flex w-full items-center justify-between`}
               >
                 {visibility}
-                <ChevronDown className="size-4 shrink-0 text-am-secondary-label" strokeWidth={2.2} />
+                <ChevronDown
+                  className="size-4 shrink-0 text-am-secondary-label"
+                  strokeWidth={2.2}
+                />
               </button>
             }
           />

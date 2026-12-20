@@ -4,8 +4,14 @@ import { useState } from "react"
 
 import type { Playlist } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
-import { PLAYLIST_SORT_OPTIONS, PlaylistCollection } from "@/components/playlist-collection"
-import { PlaylistViewToggle, type ViewMode } from "@/components/playlist-view-toggle"
+import {
+  PLAYLIST_SORT_OPTIONS,
+  PlaylistCollection,
+} from "@/components/playlist-collection"
+import {
+  PlaylistViewToggle,
+  type ViewMode,
+} from "@/components/playlist-view-toggle"
 import { SortByButton } from "@/components/sort-by-button"
 
 const MEMBER_FILTERS = ["All members", "Following"] as const
@@ -18,7 +24,9 @@ function PlaylistsGrid({ playlists }: { playlists: Playlist[] }) {
   return (
     <>
       <div className="flex items-center justify-between pb-3">
-        <h1 className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">All Playlists</h1>
+        <h1 className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
+          All Playlists
+        </h1>
         <PlaylistViewToggle value={viewMode} onChange={setViewMode} />
       </div>
 

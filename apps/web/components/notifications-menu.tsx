@@ -15,27 +15,48 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { MemberAvatar } from "@/components/member-avatar"
 
-function NotificationRow({ item, isUnread }: { item: NotificationItem; isUnread: boolean }) {
-  const href = item.kind === "follow" ? `/user/${item.member.id}` : "/profile/reviews"
+function NotificationRow({
+  item,
+  isUnread,
+}: {
+  item: NotificationItem
+  isUnread: boolean
+}) {
+  const href =
+    item.kind === "follow" ? `/user/${item.member.id}` : "/profile/reviews"
 
   return (
-    <DropdownMenuItem render={<Link href={href} />} className="items-start gap-3 px-2 py-2.5">
+    <DropdownMenuItem
+      render={<Link href={href} />}
+      className="items-start gap-3 px-2 py-2.5"
+    >
       <MemberAvatar member={item.member} className="size-9 shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] leading-[1.4] text-am-secondary-label">
-          <span className="font-semibold text-am-label">{item.member.name}</span>{" "}
+          <span className="font-semibold text-am-label">
+            {item.member.name}
+          </span>{" "}
           {item.kind === "follow" ? (
             "started following you"
           ) : (
             <>
               liked your review of{" "}
-              <span className="font-semibold text-am-label">{item.review.mediaTitle}</span>
+              <span className="font-semibold text-am-label">
+                {item.review.mediaTitle}
+              </span>
             </>
           )}
         </span>
-        <span className="block pt-0.5 text-[12px] text-am-secondary-label">{item.time}</span>
+        <span className="block pt-0.5 text-[12px] text-am-secondary-label">
+          {item.time}
+        </span>
       </span>
-      {isUnread ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-am-red" aria-label="New" /> : null}
+      {isUnread ? (
+        <span
+          className="mt-1.5 size-2 shrink-0 rounded-full bg-am-red"
+          aria-label="New"
+        />
+      ) : null}
     </DropdownMenuItem>
   )
 }
@@ -74,7 +95,11 @@ function NotificationsMenu() {
         </p>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
           {NOTIFICATIONS.map((item) => (
-            <NotificationRow key={item.id} item={item} isUnread={!read && Boolean(item.isNew)} />
+            <NotificationRow
+              key={item.id}
+              item={item}
+              isUnread={!read && Boolean(item.isNew)}
+            />
           ))}
         </div>
       </DropdownMenuContent>

@@ -14,8 +14,12 @@ function CreditCard({ name, role, initials, gradient }: Credit) {
           {initials}
         </AvatarFallback>
       </Avatar>
-      <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">{name}</p>
-      <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">{role}</p>
+      <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
+        {name}
+      </p>
+      <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">
+        {role}
+      </p>
     </div>
   )
 }

@@ -3,7 +3,17 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Heart, History, ListMusic, LogOut, Menu, MessageSquare, Settings, User, Users } from "lucide-react"
+import {
+  Heart,
+  History,
+  ListMusic,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Settings,
+  User,
+  Users,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
@@ -30,7 +40,8 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       setBumpId((id) => id + 1)
     }
     window.addEventListener(PLAYLIST_ADDED_EVENT, handlePlaylistAdded)
-    return () => window.removeEventListener(PLAYLIST_ADDED_EVENT, handlePlaylistAdded)
+    return () =>
+      window.removeEventListener(PLAYLIST_ADDED_EVENT, handlePlaylistAdded)
   }, [])
 
   useEffect(() => {
@@ -41,7 +52,12 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 
   return (
     <header className="sticky top-0 z-40 flex h-[62px] w-full shrink-0 items-center gap-4 border-b border-border bg-background px-5">
-      <Button variant="outline" size="icon" aria-label="Toggle sidebar" onClick={onToggleSidebar}>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label="Toggle sidebar"
+        onClick={onToggleSidebar}
+      >
         <Menu />
       </Button>
 
@@ -49,7 +65,13 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         href="/"
         className="flex shrink-0 items-center gap-[3px] text-[22px] leading-none font-semibold tracking-[-0.02em] text-am-label"
       >
-        <Image src="/logo.svg" alt="" width={36} height={36} className="-mr-2" />
+        <Image
+          src="/logo.svg"
+          alt=""
+          width={36}
+          height={36}
+          className="-mr-2"
+        />
         PopCan
       </Link>
 
@@ -63,12 +85,17 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" size="icon" aria-label="Account" className="relative rounded-full">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Account"
+                className="relative rounded-full"
+              >
                 {bumpId > 0 && (
                   <span
                     key={`ring-${bumpId}`}
                     aria-hidden
-                    className="animate-avatar-ring pointer-events-none absolute inset-0 rounded-full bg-am-red"
+                    className="pointer-events-none absolute inset-0 animate-avatar-ring rounded-full bg-am-red"
                   />
                 )}
                 <Avatar
@@ -76,35 +103,57 @@ function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
                   className={cn("size-8", bumpId > 0 && "animate-avatar-bump")}
                 >
                   <AvatarFallback className="bg-am-red text-white">
-                    <User className="size-4" strokeWidth={0} fill="currentColor" />
+                    <User
+                      className="size-4"
+                      strokeWidth={0}
+                      fill="currentColor"
+                    />
                   </AvatarFallback>
                 </Avatar>
               </Button>
             }
           />
           <DropdownMenuContent className="w-56">
-            <DropdownMenuItem render={<Link href="/profile/playlists" />} className="gap-2">
+            <DropdownMenuItem
+              render={<Link href="/profile/playlists" />}
+              className="gap-2"
+            >
               <ListMusic className="size-4" strokeWidth={2.2} />
               Playlists
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/profile/listened-songs" />} className="gap-2">
+            <DropdownMenuItem
+              render={<Link href="/profile/listened-songs" />}
+              className="gap-2"
+            >
               <History className="size-4" strokeWidth={2.2} />
               Listened Songs
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/profile/liked-songs" />} className="gap-2">
+            <DropdownMenuItem
+              render={<Link href="/profile/liked-songs" />}
+              className="gap-2"
+            >
               <Heart className="size-4" strokeWidth={2.2} />
               Liked Songs
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/profile/reviews" />} className="gap-2">
+            <DropdownMenuItem
+              render={<Link href="/profile/reviews" />}
+              className="gap-2"
+            >
               <MessageSquare className="size-4" strokeWidth={2.2} />
               Reviews
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/profile/community" />} className="gap-2">
+            <DropdownMenuItem
+              render={<Link href="/profile/community" />}
+              className="gap-2"
+            >
               <Users className="size-4" strokeWidth={2.2} />
               Community
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2" onClick={() => setSettingsOpen(true)}>
+            <DropdownMenuItem
+              className="gap-2"
+              onClick={() => setSettingsOpen(true)}
+            >
               <Settings className="size-4" strokeWidth={2.2} />
               Settings
             </DropdownMenuItem>

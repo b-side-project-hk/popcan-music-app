@@ -25,8 +25,12 @@ function PlayButton() {
         }
       />
       <DropdownMenuContent align="start" className="w-52">
-        <DropdownMenuItem className="py-1.5">Play with Spotify</DropdownMenuItem>
-        <DropdownMenuItem className="py-1.5">Play with Apple Music</DropdownMenuItem>
+        <DropdownMenuItem className="py-1.5">
+          Play with Spotify
+        </DropdownMenuItem>
+        <DropdownMenuItem className="py-1.5">
+          Play with Apple Music
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

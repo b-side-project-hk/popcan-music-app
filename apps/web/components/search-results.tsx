@@ -7,14 +7,22 @@ import type { SearchFilter } from "./search-bar"
 
 const ROW_CLASS =
   "flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-accent hover:text-accent-foreground"
-const TITLE_CLASS = "truncate text-[14px] leading-[18px] font-medium text-am-label"
-const SUBTITLE_CLASS = "truncate text-[13px] leading-[17px] text-am-secondary-label"
+const TITLE_CLASS =
+  "truncate text-[14px] leading-[18px] font-medium text-am-label"
+const SUBTITLE_CLASS =
+  "truncate text-[13px] leading-[17px] text-am-secondary-label"
 
 function getYear(releaseDate: string) {
   return releaseDate.split(" ").pop()
 }
 
-function ResultSection({ label, children }: { label: string; children: React.ReactNode }) {
+function ResultSection({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
   return (
     <div>
       <p className="px-2 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-am-secondary-label uppercase">
@@ -38,22 +46,35 @@ function SearchResults({
 
   const songs =
     filter === "All" || filter === "Songs"
-      ? SONGS.filter((song) => song.title.toLowerCase().includes(term)).slice(0, 4)
+      ? SONGS.filter((song) => song.title.toLowerCase().includes(term)).slice(
+          0,
+          4
+        )
       : []
   const albums =
     filter === "All" || filter === "Albums"
-      ? ALBUMS.filter((album) => album.title.toLowerCase().includes(term)).slice(0, 4)
+      ? ALBUMS.filter((album) =>
+          album.title.toLowerCase().includes(term)
+        ).slice(0, 4)
       : []
   const artists =
     filter === "All" || filter === "Artists"
-      ? ARTISTS.filter((artist) => artist.name.toLowerCase().includes(term)).slice(0, 4)
+      ? ARTISTS.filter((artist) =>
+          artist.name.toLowerCase().includes(term)
+        ).slice(0, 4)
       : []
   const playlists =
     filter === "All" || filter === "Playlists"
-      ? PLAYLISTS.filter((playlist) => playlist.title.toLowerCase().includes(term)).slice(0, 4)
+      ? PLAYLISTS.filter((playlist) =>
+          playlist.title.toLowerCase().includes(term)
+        ).slice(0, 4)
       : []
 
-  const hasResults = songs.length > 0 || albums.length > 0 || artists.length > 0 || playlists.length > 0
+  const hasResults =
+    songs.length > 0 ||
+    albums.length > 0 ||
+    artists.length > 0 ||
+    playlists.length > 0
 
   if (!hasResults) {
     return (
@@ -68,7 +89,12 @@ function SearchResults({
       {songs.length > 0 && (
         <ResultSection label="Songs">
           {songs.map((song) => (
-            <Link key={song.id} href={`/song/${song.id}`} onClick={onSelect} className={ROW_CLASS}>
+            <Link
+              key={song.id}
+              href={`/song/${song.id}`}
+              onClick={onSelect}
+              className={ROW_CLASS}
+            >
               <div
                 className="size-11 shrink-0 rounded-lg"
                 style={{ backgroundImage: song.gradient }}
@@ -87,7 +113,12 @@ function SearchResults({
       {albums.length > 0 && (
         <ResultSection label="Albums">
           {albums.map((album) => (
-            <Link key={album.id} href={`/album/${album.id}`} onClick={onSelect} className={ROW_CLASS}>
+            <Link
+              key={album.id}
+              href={`/album/${album.id}`}
+              onClick={onSelect}
+              className={ROW_CLASS}
+            >
               <div
                 className="size-11 shrink-0 rounded-lg"
                 style={{ backgroundImage: album.gradient }}
@@ -106,7 +137,12 @@ function SearchResults({
       {artists.length > 0 && (
         <ResultSection label="Artists">
           {artists.map((artist) => (
-            <Link key={artist.id} href={`/artist/${artist.id}`} onClick={onSelect} className={ROW_CLASS}>
+            <Link
+              key={artist.id}
+              href={`/artist/${artist.id}`}
+              onClick={onSelect}
+              className={ROW_CLASS}
+            >
               <Avatar className="size-11 shrink-0">
                 <AvatarFallback
                   className="text-[13px] font-semibold text-white/90"
@@ -117,7 +153,9 @@ function SearchResults({
               </Avatar>
               <div className="min-w-0">
                 <p className={TITLE_CLASS}>{artist.name}</p>
-                <p className={SUBTITLE_CLASS}>{artist.roles.map((role) => role.role).join(", ")}</p>
+                <p className={SUBTITLE_CLASS}>
+                  {artist.roles.map((role) => role.role).join(", ")}
+                </p>
               </div>
             </Link>
           ))}

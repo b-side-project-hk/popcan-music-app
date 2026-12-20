@@ -15,7 +15,13 @@ import { SelectSongDrawerContent } from "./reviews/select-song-drawer-content"
 
 function AddIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="shrink-0">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      className="shrink-0"
+    >
       <path
         d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
         fill="none"
@@ -24,9 +30,33 @@ function AddIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <rect width="14" height="14" x="8" y="8" rx="3" ry="3" fill="currentColor" />
-      <line x1="15" x2="15" y1="12" y2="18" className="stroke-am-red" strokeWidth="2.25" strokeLinecap="round" />
-      <line x1="12" x2="18" y1="15" y2="15" className="stroke-am-red" strokeWidth="2.25" strokeLinecap="round" />
+      <rect
+        width="14"
+        height="14"
+        x="8"
+        y="8"
+        rx="3"
+        ry="3"
+        fill="currentColor"
+      />
+      <line
+        x1="15"
+        x2="15"
+        y1="12"
+        y2="18"
+        className="stroke-am-red"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+      />
+      <line
+        x1="12"
+        x2="18"
+        y1="15"
+        y2="15"
+        className="stroke-am-red"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -41,7 +71,9 @@ function AddButton() {
   const isPlaylists = pathname.startsWith("/profile/playlists")
 
   return (
-    <Dialog onOpenChangeComplete={(open) => !open && setInstanceKey((key) => key + 1)}>
+    <Dialog
+      onOpenChangeComplete={(open) => !open && setInstanceKey((key) => key + 1)}
+    >
       <DialogTrigger
         render={
           <Button

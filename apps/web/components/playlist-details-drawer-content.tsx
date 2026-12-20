@@ -4,10 +4,18 @@ import { useState } from "react"
 import { Plus } from "lucide-react"
 
 import type { MockSong } from "@workspace/shared/types"
-import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@workspace/ui/components/accordion"
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
-import { DropdownMenuItem, DropdownMenuSeparator } from "@workspace/ui/components/dropdown-menu"
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@workspace/ui/components/dropdown-menu"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
 import { DrawerShell } from "@/components/drawer-shell"
@@ -54,7 +62,10 @@ function PlaylistDetailsDrawerContent({
                 <Plus className="size-3.5" strokeWidth={2.5} />
                 Add songs
               </DialogTrigger>
-              <AddSongsToPlaylistDrawerContent title={title} gradient={gradient} />
+              <AddSongsToPlaylistDrawerContent
+                title={title}
+                gradient={gradient}
+              />
             </Dialog>
           </div>
         ) : undefined
@@ -69,7 +80,11 @@ function PlaylistDetailsDrawerContent({
                 <span className="sr-only">Description</span>
                 <Textarea
                   value={descriptionValue}
-                  onChange={canEdit ? (e) => setDescriptionValue(e.target.value) : undefined}
+                  onChange={
+                    canEdit
+                      ? (e) => setDescriptionValue(e.target.value)
+                      : undefined
+                  }
                   readOnly={!canEdit}
                   maxLength={DESCRIPTION_MAX_LENGTH}
                   aria-label="Description"
@@ -91,7 +106,10 @@ function PlaylistDetailsDrawerContent({
               <PickerList
                 items={songs}
                 getKey={(song) => `${song.title}-${song.artist}`}
-                matchesQuery={(song, q) => song.title.toLowerCase().includes(q) || song.artist.toLowerCase().includes(q)}
+                matchesQuery={(song, q) =>
+                  song.title.toLowerCase().includes(q) ||
+                  song.artist.toLowerCase().includes(q)
+                }
                 emptyMessage="No songs found."
                 searchClassName=""
                 listClassName="flex flex-col"
@@ -103,15 +121,21 @@ function PlaylistDetailsDrawerContent({
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">{song.title}</p>
-                      <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">{song.artist}</p>
+                      <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
+                        {song.title}
+                      </p>
+                      <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
+                        {song.artist}
+                      </p>
                     </div>
                     <MoreOptionsButton label={`More options for ${song.title}`}>
                       <DropdownMenuItem>View this song</DropdownMenuItem>
                       {canEdit ? (
                         <>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive">Remove</DropdownMenuItem>
+                          <DropdownMenuItem className="text-destructive">
+                            Remove
+                          </DropdownMenuItem>
                         </>
                       ) : null}
                     </MoreOptionsButton>

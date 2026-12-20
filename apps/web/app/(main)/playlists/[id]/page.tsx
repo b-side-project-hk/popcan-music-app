@@ -7,7 +7,11 @@ import { SaveButton } from "@/components/save-button"
 import { ShareButton } from "@/components/share-button"
 import { TrackActions } from "@/components/track-actions"
 
-export default async function PlaylistPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PlaylistPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const playlist = getPlaylistById(id)
 
@@ -25,7 +29,9 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
             {playlist.title}
           </h1>
 
-          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">{playlist.description}</p>
+          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">
+            {playlist.description}
+          </p>
 
           <div className="flex items-center gap-3">
             <PlayButton />
@@ -39,17 +45,26 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
 
       <ul className="flex flex-col pt-10">
         {playlist.songs.map((song, index) => (
-          <li key={song.title} className="border-t border-black/[0.08] first:border-t-0">
+          <li
+            key={song.title}
+            className="border-t border-black/[0.08] first:border-t-0"
+          >
             <div className="group/row flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
-              <span className="w-6 shrink-0 text-[15px] text-am-secondary-label">{index + 1}</span>
+              <span className="w-6 shrink-0 text-[15px] text-am-secondary-label">
+                {index + 1}
+              </span>
               <div
                 className="size-10 shrink-0 rounded-[8px]"
                 style={{ backgroundImage: song.gradient }}
                 aria-hidden="true"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-medium text-am-label">{song.title}</p>
-                <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">{song.artist}</p>
+                <p className="truncate text-[16px] font-medium text-am-label">
+                  {song.title}
+                </p>
+                <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">
+                  {song.artist}
+                </p>
               </div>
               <TrackActions trackTitle={song.title} />
             </div>

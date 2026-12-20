@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation"
 
-import { CURRENT_USER, FOLLOWING, getUserById } from "@workspace/shared/mock-data"
+import {
+  CURRENT_USER,
+  FOLLOWING,
+  getUserById,
+} from "@workspace/shared/mock-data"
 import { ProfileHero } from "@/components/profile-hero"
 import { ShareButton } from "@/components/share-button"
 
@@ -9,7 +13,11 @@ import { SongRow } from "../../song-row"
 import { FollowButton } from "./follow-button"
 import { InterestTags } from "./interest-tags"
 
-export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function UserPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const user = getUserById(id)
 
@@ -26,10 +34,17 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         initials={user.initials}
         gradient={user.gradient}
         description={user.bio}
-        tags={<InterestTags interests={user.interests} isOwnProfile={isOwnProfile} />}
+        tags={
+          <InterestTags
+            interests={user.interests}
+            isOwnProfile={isOwnProfile}
+          />
+        }
       >
         {isOwnProfile ? null : (
-          <FollowButton initialFollowing={FOLLOWING.some((member) => member.id === user.id)} />
+          <FollowButton
+            initialFollowing={FOLLOWING.some((member) => member.id === user.id)}
+          />
         )}
         <ShareButton />
       </ProfileHero>

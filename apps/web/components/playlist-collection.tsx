@@ -23,8 +23,16 @@ function PlaylistCollection({
     return (
       <ul className="flex flex-col">
         {playlists.map((playlist) => (
-          <li key={playlist.id} className="border-b border-black/[0.06] last:border-0">
-            <PlaylistListRow {...playlist} showSaveButton={showSaveButton} showAddButton={showAddButton} canEdit={canEdit} />
+          <li
+            key={playlist.id}
+            className="border-b border-black/[0.06] last:border-0"
+          >
+            <PlaylistListRow
+              {...playlist}
+              showSaveButton={showSaveButton}
+              showAddButton={showAddButton}
+              canEdit={canEdit}
+            />
           </li>
         ))}
       </ul>

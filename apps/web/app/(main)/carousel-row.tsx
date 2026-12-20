@@ -38,16 +38,29 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
   return (
     // centerY 80 centers the buttons on the size-40 artwork/avatar, not the caption text below it.
     <div className="relative">
-      <div ref={scrollRef} className="no-scrollbar flex scroll-smooth gap-5 overflow-x-auto">
+      <div
+        ref={scrollRef}
+        className="no-scrollbar flex gap-5 overflow-x-auto scroll-smooth"
+      >
         {children}
       </div>
 
       {canScrollLeft ? (
-        <CarouselNavButton direction="left" ariaLabel="Scroll left" onClick={() => scroll(-1)} centerY={80} />
+        <CarouselNavButton
+          direction="left"
+          ariaLabel="Scroll left"
+          onClick={() => scroll(-1)}
+          centerY={80}
+        />
       ) : null}
 
       {canScrollRight ? (
-        <CarouselNavButton direction="right" ariaLabel="Scroll right" onClick={() => scroll(1)} centerY={80} />
+        <CarouselNavButton
+          direction="right"
+          ariaLabel="Scroll right"
+          onClick={() => scroll(1)}
+          centerY={80}
+        />
       ) : null}
     </div>
   )

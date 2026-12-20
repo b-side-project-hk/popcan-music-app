@@ -36,7 +36,7 @@ function CarouselNavButton({
       className={cn(
         "absolute z-10 rounded-full border-black/[0.07] bg-white shadow-[0_6px_20px_rgba(0,0,0,0.16)] ring-1 ring-black/[0.06] hover:bg-white",
         direction === "left" ? "left-[-16px]" : "right-[-16px]",
-        className,
+        className
       )}
     >
       <Icon />

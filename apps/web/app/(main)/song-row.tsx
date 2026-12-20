@@ -3,7 +3,15 @@ import { SongCard } from "@/components/song-card"
 
 import { CarouselRow } from "./carousel-row"
 
-function SongRow({ id, title, songs }: { id: string; title: string; songs: MockSong[] }) {
+function SongRow({
+  id,
+  title,
+  songs,
+}: {
+  id: string
+  title: string
+  songs: MockSong[]
+}) {
   return (
     <section aria-labelledby={`${id}-heading`}>
       <h2

@@ -13,13 +13,19 @@ function PlaylistListRow({
   showSaveButton,
   showAddButton,
   canEdit,
-}: Playlist & { showSaveButton?: boolean; showAddButton?: boolean; canEdit?: boolean }) {
+}: Playlist & {
+  showSaveButton?: boolean
+  showAddButton?: boolean
+  canEdit?: boolean
+}) {
   return (
     <div className="flex items-center gap-3.5 rounded-[8px] px-2 py-3 transition-colors hover:bg-black/[0.045]">
       <PlaylistArtwork gradient={gradient} />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">{title}</p>
+        <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">
+          {title}
+        </p>
         <PlaylistMeta creator={creator} songCount={songCount} />
       </div>
 

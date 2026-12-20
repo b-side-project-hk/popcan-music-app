@@ -27,7 +27,10 @@ function SelectMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent align="start" className={cn("w-36", contentClassName)}>
+      <DropdownMenuContent
+        align="start"
+        className={cn("w-36", contentClassName)}
+      >
         {options.map((option) => (
           <DropdownMenuItem
             key={option}
@@ -35,11 +38,13 @@ function SelectMenu({
             className={cn(
               "justify-between",
               value === option &&
-                "bg-am-red/10 text-am-red data-highlighted:bg-am-red/10 data-highlighted:text-am-red",
+                "bg-am-red/10 text-am-red data-highlighted:bg-am-red/10 data-highlighted:text-am-red"
             )}
           >
             {option}
-            {value === option && <Check className="size-3.5" strokeWidth={2.4} />}
+            {value === option && (
+              <Check className="size-3.5" strokeWidth={2.4} />
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

@@ -1,7 +1,11 @@
 import type { ReactNode } from "react"
 import { X } from "lucide-react"
 
-import { DialogClose, DialogContent, DialogTitle } from "@workspace/ui/components/dialog"
+import {
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
 
 function DrawerShell({
   title,
@@ -19,7 +23,9 @@ function DrawerShell({
       <div className="flex items-center justify-between gap-3 px-8 pt-6 pb-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {leading}
-          <DialogTitle className="min-w-0 text-[20px] text-am-label">{title}</DialogTitle>
+          <DialogTitle className="min-w-0 text-[20px] text-am-label">
+            {title}
+          </DialogTitle>
         </div>
         <DialogClose
           render={
@@ -36,7 +42,11 @@ function DrawerShell({
 
       {children}
 
-      {footer ? <div className="flex justify-end border-t border-black/[0.06] px-8 py-4">{footer}</div> : null}
+      {footer ? (
+        <div className="flex justify-end border-t border-black/[0.06] px-8 py-4">
+          {footer}
+        </div>
+      ) : null}
     </DialogContent>
   )
 }

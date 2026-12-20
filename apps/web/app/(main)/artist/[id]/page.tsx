@@ -9,7 +9,11 @@ import { ArtistRow } from "../../artist-row"
 
 import { RoleFilter } from "./role-filter"
 
-export default async function ArtistPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ArtistPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const artist = getArtistById(id)
 
@@ -34,7 +38,11 @@ export default async function ArtistPage({ params }: { params: Promise<{ id: str
       </div>
 
       <div className="pt-10">
-        <ArtistRow id="crossover-with" title="Crossover with" artists={artist.crossoverArtists} />
+        <ArtistRow
+          id="crossover-with"
+          title="Crossover with"
+          artists={artist.crossoverArtists}
+        />
       </div>
     </main>
   )

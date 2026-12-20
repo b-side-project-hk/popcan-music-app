@@ -14,7 +14,12 @@ import { SelectMenu } from "@/components/select-menu"
 import { SettingsInterestsField } from "@/components/settings-interests-field"
 import { SettingsProfilePictureField } from "@/components/settings-profile-picture-field"
 
-const GENDER_OPTIONS = ["Female", "Male", "Custom", "Prefer not to say"] as const
+const GENDER_OPTIONS = [
+  "Female",
+  "Male",
+  "Custom",
+  "Prefer not to say",
+] as const
 type Gender = (typeof GENDER_OPTIONS)[number]
 
 const DESCRIPTION_MAX_LENGTH = 250
@@ -31,13 +36,17 @@ function SettingsProfileTab() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h3 className="text-[15px] font-semibold text-am-label">Personal Information</h3>
+      <h3 className="text-[15px] font-semibold text-am-label">
+        Personal Information
+      </h3>
 
       <SettingsProfilePictureField />
 
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-am-label">First name</span>
+          <span className="text-[14px] font-medium text-am-label">
+            First name
+          </span>
           <Input
             value={firstName}
             onValueChange={setFirstName}
@@ -47,7 +56,9 @@ function SettingsProfileTab() {
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[14px] font-medium text-am-label">Last name</span>
+          <span className="text-[14px] font-medium text-am-label">
+            Last name
+          </span>
           <Input
             value={lastName}
             onValueChange={setLastName}
@@ -60,7 +71,9 @@ function SettingsProfileTab() {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium text-am-label">Email</span>
-        <span className="text-[14px] text-am-secondary-label">{CURRENT_USER_EMAIL}</span>
+        <span className="text-[14px] text-am-secondary-label">
+          {CURRENT_USER_EMAIL}
+        </span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -77,14 +90,19 @@ function SettingsProfileTab() {
               className={`${FIELD_CLASS} flex w-full items-center justify-between`}
             >
               {gender}
-              <ChevronDown className="size-4 shrink-0 text-am-secondary-label" strokeWidth={2.2} />
+              <ChevronDown
+                className="size-4 shrink-0 text-am-secondary-label"
+                strokeWidth={2.2}
+              />
             </button>
           }
         />
       </div>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium text-am-label">Date of birth</span>
+        <span className="text-[14px] font-medium text-am-label">
+          Date of birth
+        </span>
         <Input
           value={dateOfBirth}
           onValueChange={setDateOfBirth}
@@ -95,7 +113,9 @@ function SettingsProfileTab() {
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-[14px] font-medium text-am-label">Description</span>
+        <span className="text-[14px] font-medium text-am-label">
+          Description
+        </span>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -117,7 +137,7 @@ function SettingsProfileTab() {
         render={<Link href={`/user/${CURRENT_USER.id}`} />}
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
-          "h-9 self-start rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label",
+          "h-9 self-start rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label"
         )}
       >
         Preview my profile

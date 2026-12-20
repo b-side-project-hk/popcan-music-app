@@ -6,7 +6,11 @@ import { Reviews } from "@/components/reviews"
 
 import { Credits } from "./credits"
 
-export default async function SongPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SongPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const song = getSongById(id)
 

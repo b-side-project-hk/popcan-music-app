@@ -52,7 +52,7 @@ function AddToPlaylistMenu({
   }
 
   const filteredPlaylists = PLAYLISTS.filter((playlist) =>
-    playlist.title.toLowerCase().includes(query.toLowerCase()),
+    playlist.title.toLowerCase().includes(query.toLowerCase())
   )
 
   return (
@@ -88,7 +88,9 @@ function AddToPlaylistMenu({
               <DropdownMenuCheckboxItem
                 key={playlist.id}
                 checked={checked}
-                onCheckedChange={(next) => handleCheckedChange(playlist.id, next)}
+                onCheckedChange={(next) =>
+                  handleCheckedChange(playlist.id, next)
+                }
                 className="py-1.5"
               >
                 <span className="flex size-4 shrink-0 items-center justify-center">
@@ -96,7 +98,8 @@ function AddToPlaylistMenu({
                     <Check
                       className={cn(
                         "size-3.5 text-am-red",
-                        justAdded === playlist.id && "animate-playlist-check-pop",
+                        justAdded === playlist.id &&
+                          "animate-playlist-check-pop"
                       )}
                       strokeWidth={2.75}
                     />
@@ -107,7 +110,9 @@ function AddToPlaylistMenu({
             )
           })
         ) : (
-          <div className="px-1.5 py-2 text-sm text-muted-foreground">No playlists found</div>
+          <div className="px-1.5 py-2 text-sm text-muted-foreground">
+            No playlists found
+          </div>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
