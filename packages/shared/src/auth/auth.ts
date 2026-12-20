@@ -1,0 +1,148 @@
+import { betterAuth } from "better-auth"
+import { createAuthMiddleware } from "better-auth/api"
+import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { emailOTP } from "better-auth/plugins/email-otp"
+import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
+
+import { checkEmail } from "@workspace/shared/auth/check-email"
+import { hashPassword, verifyPassword } from "@workspace/shared/auth/password"
+import { getDb } from "@workspace/shared/db/client"
+import {
+  accounts,
+  rateLimits,
+  sessions,
+  users,
+  verifications,
+} from "@workspace/shared/db/schema"
+import { sendCodeEmail } from "@workspace/shared/email/send-code-email"
+import { getLanguage, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
+
+const CODE_LENGTH = 6
+const CODE_MINUTES = 10
+const CODE_TRIES = 5
+const MIN_PASSWORD_LENGTH = 15
+const MAX_PASSWORD_LENGTH = 128
+
+// Limits are { window in seconds, max tries }.
+const RATE_LIMITS = {
+  "/sign-in/email": { window: 5 * 60, max: 10 },
+  "/email-otp/send-verification-otp": { window: 10 * 60, max: 5 },
+  "/email-otp/request-password-reset": { window: 10 * 60, max: 5 },
+  "/sign-in/email-otp": { window: 10 * 60, max: 10 },
+  "/check-email": { window: 60, max: 20 },
+  "/email-otp/reset-password": { window: 10 * 60, max: 5 },
+  "/change-password": { window: 10 * 60, max: 5 },
+}
+
+// Other Better Auth endpoints stay closed. Google comes in TASK-00017.
+const OPEN_PATHS = [...Object.keys(RATE_LIMITS), "/sign-out", "/delete-user"]
+
+function createAuth() {
+  return betterAuth({
+    database: drizzleAdapter(getDb(), {
+      provider: "pg",
+      schema: {
+        user: users,
+        session: sessions,
+        account: accounts,
+        verification: verifications,
+        rateLimit: rateLimits,
+      },
+    }),
+    advanced: { database: { generateId: "uuid" } },
+    user: {
+      fields: { image: "imageUrl" },
+      additionalFields: {
+        language: { type: "string", required: false, input: false },
+      },
+      deleteUser: { enabled: true },
+    },
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: MAX_PASSWORD_LENGTH,
+      revokeSessionsOnPasswordReset: true,
+      password: {
+        hash: hashPassword,
+        verify: ({ hash, password }) => verifyPassword(password, hash),
+      },
+    },
+    rateLimit: { enabled: true, storage: "database", customRules: RATE_LIMITS },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user, ctx) => ({
+            data: {
+              ...user,
+              language: getLanguage(
+                ctx?.getCookie(LANGUAGE_COOKIE) ?? undefined
+              ),
+            },
+          }),
+        },
+      },
+    },
+    hooks: {
+      // A password change always ends the other sessions.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/change-password") return
+        return {
+          context: { ...ctx, body: { ...ctx.body, revokeOtherSessions: true } },
+        }
+      }),
+    },
+    plugins: [
+      { id: "check-email", endpoints: { checkEmail } },
+      emailOTP({
+        otpLength: CODE_LENGTH,
+        expiresIn: CODE_MINUTES * 60,
+        allowedAttempts: CODE_TRIES,
+        storeOTP: "hashed",
+        sendVerificationOTP: async ({ email, otp, type }, ctx) => {
+          if (type !== "sign-in" && type !== "forget-password") return
+          const found = await ctx?.context.internalAdapter.findUserByEmail(
+            email,
+            { includeAccounts: true }
+          )
+          const methods = (found?.accounts ?? []).map((a) => a.providerId)
+          const hasPassword = methods.includes("credential")
+          const hasGoogle = methods.includes("google")
+          // Sign-in codes are only for new emails. Google-only users cannot reset.
+          if (type === "sign-in" && (hasPassword || hasGoogle)) return
+          if (type === "forget-password" && hasGoogle && !hasPassword) return
+
+          await sendCodeEmail({
+            to: email,
+            code: otp,
+            reason: type === "sign-in" ? "sign-up" : "password-reset",
+            language: getLanguage(ctx?.getCookie(LANGUAGE_COOKIE) ?? undefined),
+          })
+        },
+      }),
+      haveIBeenPwned(),
+    ],
+  })
+}
+
+let auth: ReturnType<typeof createAuth> | undefined
+
+// Created on first use, so a build without env vars still passes.
+function getAuth() {
+  auth ??= createAuth()
+  return auth
+}
+
+export async function handleAuthRequest(request: Request): Promise<Response> {
+  const path = new URL(request.url).pathname.replace(/^\/api\/auth/, "")
+  if (!OPEN_PATHS.includes(path)) {
+    return Response.json({ message: "Not found" }, { status: 404 })
+  }
+  return getAuth().handler(request)
+}
+
+// Returns the signed-in user, or null.
+export async function getCurrentUser(headers: Headers) {
+  const session = await getAuth().api.getSession({ headers })
+  return session?.user ?? null
+}
