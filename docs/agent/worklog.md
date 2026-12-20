@@ -673,3 +673,61 @@ None
 None
 
 ---
+
+
+## [2026-12-20T22:18:59+01:00] TASK-00011 / Attempt 1
+
+### Execution
+- Task: TASK-00011
+- Attempt: 1
+- Session ID: 3e9c8146-20b6-4fae-ad27-91b64f88767b
+- Started: 2026-12-20T22:15:45+01:00
+- Finished: 2026-12-20T22:18:59+01:00
+- Estimated cost: 0.41 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET /api/artists/:id. It returns the artist, songs per role in the fixed role order, and up to 12 crossover artists. An unknown or non-number ID returns 404.
+- Added the shared query in packages/shared/src/db/artist.ts. It maps singer to Vocal and rap_lyricist to Lyricist, and counts a song once per role. Songs are newest first.
+- The artist page now reads from the database instead of mock data. The first 3 roles are on when the page opens. The page shows a pick-a-role message when all roles are off, and hides the crossover row when there are none.
+- Added an artist section to i18n in English and 繁體中文 (role names, crossover title, pick-a-role message, filter label).
+- Removed getArtistById from mock-data because nothing uses it now.
+- Added 4 API tests in apps/web/__tests__/artist-api.test.ts. Format, lint, typecheck, test and build all pass.
+
+### Decisions made (different from the plan)
+- Artist.description is now string | null in types.ts, because the database column can be empty.
+- Song pictures load lazily because SongCard uses next/image, which is lazy by default. I added no extra code for this.
+- I did not open the page in a browser with playwright-cli. The checks are API tests and the build only.
+
+### To try by hand with real services
+- Start the dev server with the dev database seeded. Open /artist/<id> for an artist with several roles. Check that the first 3 role buttons are on, each button shows its count, each role can be toggled, and a pick-a-role message shows when all are off.
+- Check that Play opens Spotify or Apple Music, Share copies the link, and the crossover row links to the other artists' pages.
+- Switch the language to 繁體中文 and check that the role names and messages change. No .env keys are needed besides the database URL.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00011-artist-page
+- Commit(s) on the branch: 78b9926
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

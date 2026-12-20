@@ -77,4 +77,17 @@ export const en = {
     reviews: "Reviews",
     noReviews: "No reviews yet.",
   },
+  artist: {
+    roles: {
+      Vocal: "Vocal",
+      Composer: "Composer",
+      Lyricist: "Lyricist",
+      Producer: "Producer",
+      Arranger: "Arranger",
+      Featuring: "Featuring",
+    },
+    crossoverWith: "Crossover with",
+    pickRole: "Pick a role to see songs.",
+    filterByRole: "Filter by role",
+  },
 }
