@@ -23,7 +23,7 @@ TASKS_DIR="docs/tasks"
 WORKLOG="docs/agent/worklog.md"
 RUNS_DIR=".agent/runs"
 MODEL="sonnet"
-EFFORT="high"
+EFFORT="medium"
 MAX_BUDGET_USD=20
 MAX_BLOCKED_IN_A_ROW=2
 # on or off. Off skips the task-reviewer subagent, to save tokens.
