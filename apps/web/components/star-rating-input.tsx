@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { Star } from "lucide-react"
 
+import { useText } from "@/components/text-provider"
+
 const STAR_POSITIONS = [1, 2, 3, 4, 5] as const
 
 function StarRatingInput({
@@ -12,6 +14,7 @@ function StarRatingInput({
   rating: number
   onChange: (value: number) => void
 }) {
+  const text = useText().song
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const displayValue = hoverValue ?? rating
 
@@ -19,7 +22,7 @@ function StarRatingInput({
     <div
       className="flex items-center gap-1"
       role="radiogroup"
-      aria-label="Your rating"
+      aria-label={text.yourRating}
       onMouseLeave={() => setHoverValue(null)}
     >
       {STAR_POSITIONS.map((position) => {
@@ -54,7 +57,10 @@ function StarRatingInput({
                   type="button"
                   role="radio"
                   aria-checked={rating === halfValue}
-                  aria-label={`Rate ${halfValue} stars`}
+                  aria-label={text.rateStars.replace(
+                    "{rating}",
+                    String(halfValue)
+                  )}
                   className="h-full w-1/2 cursor-pointer"
                   onMouseEnter={() => setHoverValue(halfValue)}
                   onClick={() => onChange(halfValue)}
@@ -66,7 +72,10 @@ function StarRatingInput({
                 type="button"
                 role="radio"
                 aria-checked={rating === fullValue}
-                aria-label={`Rate ${fullValue} stars`}
+                aria-label={text.rateStars.replace(
+                  "{rating}",
+                  String(fullValue)
+                )}
                 className="h-full w-1/2 cursor-pointer"
                 onMouseEnter={() => setHoverValue(fullValue)}
                 onClick={() => onChange(fullValue)}

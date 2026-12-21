@@ -126,6 +126,18 @@ export const zhHant: Text = {
     urlCopied: "已複製連結到剪貼簿",
     reviews: "評論",
     noReviews: "還沒有評論。",
+    starsOutOfFive: "{rating} 星（滿分 5 星）",
+    rateStars: "給 {rating} 星",
+    yourRating: "你的評分",
+    reviewBy: "{name} 的評論",
+    more: "更多",
+    likeReview: "喜歡評論",
+    unlikeReview: "取消喜歡評論",
+    deleteReview: "刪除評論",
+    deleteTitle: "要刪除你的評論嗎？",
+    deleteBody: "你的評分和評論會被移除，此操作無法復原。",
+    cancel: "取消",
+    deleteFailed: "無法刪除，請再試一次。",
   },
   artist: {
     roles: {

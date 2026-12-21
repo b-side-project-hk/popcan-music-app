@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import type { SongSummary } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
-import { ReviewStars } from "@/components/reviews"
+import { ReviewStars } from "@/components/review-stars"
 
 function SongCard({
   id,

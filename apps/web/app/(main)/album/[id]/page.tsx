@@ -2,7 +2,9 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { getDb } from "@workspace/shared/db/client"
+import { getReviews } from "@workspace/shared/db/review-list"
 import { getAlbum } from "@workspace/shared/db/albums"
+import { reviewPageSchema } from "@workspace/shared/schemas/reviews"
 import { parseAlbumId } from "@workspace/shared/schemas/albums"
 import { MediaHero } from "@/components/media-hero"
 import { getSessionUser } from "@/lib/session"
@@ -23,6 +25,13 @@ export default async function AlbumPage({
   if (!album) {
     notFound()
   }
+
+  const reviews = await getReviews(
+    getDb(),
+    { albumId: album.id },
+    reviewPageSchema.parse({}),
+    user?.id
+  )
 
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
@@ -66,7 +75,13 @@ export default async function AlbumPage({
         ))}
       </ul>
 
-      <Reviews reviews={[]} media={album} />
+      <Reviews
+        key={album.id}
+        target={{ albumId: album.id }}
+        first={reviews}
+        myReview={album.myReview}
+        media={{ title: album.title, imageUrl: album.imageUrl }}
+      />
     </main>
   )
 }

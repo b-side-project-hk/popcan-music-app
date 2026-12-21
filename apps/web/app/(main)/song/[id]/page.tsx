@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation"
 
 import { getDb } from "@workspace/shared/db/client"
+import { getReviews } from "@workspace/shared/db/review-list"
 import { getSong } from "@workspace/shared/db/songs"
+import { reviewPageSchema } from "@workspace/shared/schemas/reviews"
 import { parseSongId } from "@workspace/shared/schemas/songs"
 import { MediaHero } from "@/components/media-hero"
 import { getSessionUser } from "@/lib/session"
@@ -23,6 +25,13 @@ export default async function SongPage({
     notFound()
   }
 
+  const reviews = await getReviews(
+    getDb(),
+    { songId: song.id },
+    reviewPageSchema.parse({}),
+    user?.id
+  )
+
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <MediaHero
@@ -40,7 +49,13 @@ export default async function SongPage({
       />
 
       <Credits credits={song.credits} />
-      <Reviews reviews={[]} media={song} />
+      <Reviews
+        key={song.id}
+        target={{ songId: song.id }}
+        first={reviews}
+        myReview={song.myReview}
+        media={{ title: song.title, imageUrl: song.imageUrl }}
+      />
     </main>
   )
 }
