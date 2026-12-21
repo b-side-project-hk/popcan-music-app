@@ -194,6 +194,16 @@ export type SearchResponse = {
   hasMore: boolean
 }
 
+export type RecentSearch = {
+  type: "song" | "album" | "artist" | "playlist"
+  // Playlist IDs are text, the others are numbers.
+  id: number | string
+  title: string
+  imageUrl: string | null
+}
+
+export type RecentSearchesResponse = { items: RecentSearch[] }
+
 export type Me = {
   id: string
   email: string

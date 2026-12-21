@@ -1,7 +1,9 @@
 import { z } from "zod"
 
 export const SEARCH_TYPES = ["songs", "albums", "artists", "playlists"] as const
+export const SEARCH_FILTERS = ["all", ...SEARCH_TYPES] as const
 export const SEARCH_DEFAULT_LIMIT = 4
+export const SEARCH_PAGE_LIMIT = 12
 export const SEARCH_MAX_LIMIT = 50
 const MAX_QUERY_LENGTH = 100
 
@@ -22,3 +24,5 @@ export const searchQuerySchema = z.object({
 })
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>
+export type SearchType = (typeof SEARCH_TYPES)[number]
+export type SearchFilter = (typeof SEARCH_FILTERS)[number]

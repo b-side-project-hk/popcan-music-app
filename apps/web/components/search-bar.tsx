@@ -1,29 +1,29 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Search, X } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import {
+  SEARCH_FILTERS,
+  type SearchFilter,
+} from "@workspace/shared/schemas/search"
 import type { SearchResponse } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
+import { RecentSearches } from "@/components/recent-searches"
 import { useText } from "@/components/text-provider"
+import { useUser } from "@/components/user-provider"
 
 import { SearchResults } from "./search-results"
 
-const SEARCH_FILTERS = [
-  "all",
-  "songs",
-  "albums",
-  "artists",
-  "playlists",
-] as const
 const SEARCH_DELAY_MS = 250
-
-type SearchFilter = (typeof SEARCH_FILTERS)[number]
 
 function SearchBar() {
   const text = useText().search
+  const user = useUser()
+  const router = useRouter()
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<SearchFilter>("all")
   const [isOpen, setIsOpen] = useState(false)
@@ -79,7 +79,16 @@ function SearchBar() {
 
   function handleQueryChange(value: string) {
     setQuery(value)
-    setIsOpen(value.trim().length > 0)
+    setIsOpen(true)
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    // Enter also picks a word while typing Chinese.
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || !term) return
+    const params = new URLSearchParams({ q: term })
+    if (filter !== "all") params.set("type", filter)
+    setIsOpen(false)
+    router.push(`/search?${params}`)
   }
 
   function handleClear() {
@@ -110,8 +119,9 @@ function SearchBar() {
           <Input
             value={query}
             onValueChange={handleQueryChange}
-            onFocus={() => setIsOpen(term.length > 0)}
-            onClick={() => setIsOpen(term.length > 0)}
+            onFocus={() => setIsOpen(true)}
+            onClick={() => setIsOpen(true)}
+            onKeyDown={handleKeyDown}
             placeholder={text.placeholder}
             aria-label={text.placeholder}
             className="h-[30px] rounded-full border-none bg-transparent pr-8 pl-8 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
@@ -138,6 +148,12 @@ function SearchBar() {
             results={results?.data ?? null}
             onSelect={handleClear}
           />
+        </div>
+      ) : null}
+
+      {isOpen && !term && user ? (
+        <div className="absolute inset-x-0 top-full z-50 mt-2">
+          <RecentSearches onSelect={handleClear} />
         </div>
       ) : null}
     </div>
