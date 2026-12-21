@@ -1,4 +1,4 @@
-import type { Playlist } from "@workspace/shared/types"
+import type { ListedPlaylist } from "@workspace/shared/types"
 import { PlaylistCard } from "@/components/playlist-card"
 import { PlaylistListRow } from "@/components/playlist-list-row"
 import type { ViewMode } from "@/components/playlist-view-toggle"
@@ -12,12 +12,14 @@ function PlaylistCollection({
   showSaveButton = true,
   showAddButton = false,
   canEdit = true,
+  onSavedChange,
 }: {
-  playlists: Playlist[]
+  playlists: ListedPlaylist[]
   viewMode: ViewMode
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
+  onSavedChange?: (playlistId: string, saved: boolean) => void
 }) {
   if (viewMode === "list") {
     return (
@@ -32,6 +34,7 @@ function PlaylistCollection({
               showSaveButton={showSaveButton}
               showAddButton={showAddButton}
               canEdit={canEdit}
+              onSavedChange={onSavedChange}
             />
           </li>
         ))}
@@ -48,6 +51,7 @@ function PlaylistCollection({
           showSaveButton={showSaveButton}
           showAddButton={showAddButton}
           canEdit={canEdit}
+          onSavedChange={onSavedChange}
         />
       ))}
     </div>

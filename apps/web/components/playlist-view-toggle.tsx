@@ -4,10 +4,11 @@ import { LayoutGrid, List } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { useText } from "@/components/text-provider"
 
 const VIEW_MODES = [
-  { value: "card", label: "Card view", icon: LayoutGrid },
-  { value: "list", label: "List view", icon: List },
+  { value: "card", label: "cardView", icon: LayoutGrid },
+  { value: "list", label: "listView", icon: List },
 ] as const
 type ViewMode = (typeof VIEW_MODES)[number]["value"]
 
@@ -18,6 +19,8 @@ function PlaylistViewToggle({
   value: ViewMode
   onChange: (value: ViewMode) => void
 }) {
+  const text = useText().playlists
+
   return (
     <div className="flex items-center gap-1">
       {VIEW_MODES.map(({ value: mode, label, icon: Icon }) => (
@@ -26,7 +29,7 @@ function PlaylistViewToggle({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={label}
+          aria-label={text[label]}
           aria-pressed={value === mode}
           onClick={() => onChange(mode)}
           className={cn(

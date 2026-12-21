@@ -1842,3 +1842,64 @@ None
 None
 
 ---
+
+
+## [2026-12-21T11:31:56+01:00] TASK-00029 / Attempt 1
+
+### Execution
+- Task: TASK-00029
+- Attempt: 1
+- Session ID: da04287b-df5d-4ee7-b9ef-cb74b85f1930
+- Started: 2026-12-21T11:21:28+01:00
+- Finished: 2026-12-21T11:31:56+01:00
+- Estimated cost: 1.16 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- `/playlists` now shows other people's public playlists from the database, in card view (default) or list view, with the member filter, sorting and load on scroll.
+- Signed-in users can save and unsave on both pages. Signed-out users see the sign-in popup, and the owner sees no Save button.
+- "View Details" opens a read-only panel with the description, the songs and a search by title or artist.
+- `/playlists/<id>` shows the cover, details, creator link, song count and songs with working hearts. Play does nothing, Share copies the link, and hidden playlists show "not found".
+- The new text is in English and 繁體中文.
+- format, lint, typecheck, test and build pass. Lint still shows warnings, none from lines this task added as far as I saw. The Python checks were not required because `apps/etl/pyproject.toml` does not exist.
+- I tried the pages in a browser on the dev server, both signed out and as `demo1`.
+
+### Decisions made (different from the plan)
+- The playlist lists do not return descriptions, so "View Details" calls `GET /api/playlists/:id` when the Description part is opened.
+- `/profile/playlists` still uses mock data until TASK-00030. Its new links to a playlist page show "not found" until then.
+- Clicking a playlist's name opens its page (in list view, the cover too), as the business needs ask.
+- The "Add to playlist" button on the song list is still the existing mock menu. TASK-00032 covers it.
+- Seen in the browser, not changed: the header and sign-in popup log a Base UI `nativeButton` console error.
+
+### To try by hand with real services
+- No external services or new `.env` keys are needed.
+- Open `/playlists` signed in and signed out, on a narrow screen too. I only checked a 1280px wide window.
+- Follow and unfollow someone, then check that the "Following" filter changes to match.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00029-playlist-pages
+- Commit(s) on the branch: b273fd2
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

@@ -1,14 +1,16 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 
-import type { Playlist } from "@workspace/shared/types"
+import type { ListedPlaylist } from "@workspace/shared/types"
 import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { Artwork } from "@/components/artwork"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { PlaylistActions } from "@/components/playlist-actions"
 import { PlaylistMeta } from "@/components/playlist-meta"
+import { useText } from "@/components/text-provider"
 
 const PAGE_SIZE = 3
 // Buttons float on the card's own edge, vertically centered on the 2nd song row.
@@ -17,19 +19,24 @@ const NAV_BUTTON_VISIBILITY =
   "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
 
 function PlaylistCard({
+  id,
   name,
   user,
   songCount,
   songs,
+  isSaved,
   description,
   showSaveButton,
   showAddButton,
   canEdit,
-}: Playlist & {
+  onSavedChange,
+}: ListedPlaylist & {
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
+  onSavedChange?: (playlistId: string, saved: boolean) => void
 }) {
+  const text = useText().playlists
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(songs.length / PAGE_SIZE)
   const visibleSongs = songs.slice(
@@ -42,12 +49,14 @@ function PlaylistCard({
 
   return (
     <div className="group relative w-60 shrink-0 rounded-[12px] bg-am-fill p-4">
-      <p className="truncate text-[16px] leading-[20px] font-bold text-am-label">
-        {name}
-      </p>
-      <div className="pt-1">
-        <PlaylistMeta creator={user.name} songCount={songCount} />
-      </div>
+      <Link href={`/playlists/${id}`} className="block">
+        <p className="truncate text-[16px] leading-[20px] font-bold text-am-label">
+          {name}
+        </p>
+        <div className="pt-1">
+          <PlaylistMeta creator={user.name} songCount={songCount} />
+        </div>
+      </Link>
 
       <ul className="mt-3.5">
         {visibleSongs.map((song) => (
@@ -69,8 +78,12 @@ function PlaylistCard({
                 </p>
               </div>
 
-              <MoreOptionsButton label={`More options for ${song.title}`}>
-                <DropdownMenuItem>View this song</DropdownMenuItem>
+              <MoreOptionsButton
+                label={text.moreOptions.replace("{title}", song.title)}
+              >
+                <DropdownMenuItem render={<Link href={`/song/${song.id}`} />}>
+                  {text.viewSong}
+                </DropdownMenuItem>
               </MoreOptionsButton>
             </div>
           </li>
@@ -88,7 +101,7 @@ function PlaylistCard({
       {canGoLeft ? (
         <CarouselNavButton
           direction="left"
-          ariaLabel={`Show previous songs in ${name}`}
+          ariaLabel={text.previousSongs.replace("{name}", name)}
           onClick={() => setPage((current) => current - 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
@@ -98,7 +111,7 @@ function PlaylistCard({
       {canGoRight ? (
         <CarouselNavButton
           direction="right"
-          ariaLabel={`Show more songs in ${name}`}
+          ariaLabel={text.nextSongs.replace("{name}", name)}
           onClick={() => setPage((current) => current + 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
@@ -107,7 +120,10 @@ function PlaylistCard({
 
       <div className="pt-3.5">
         <PlaylistActions
+          playlistId={id}
           title={name}
+          isSaved={isSaved}
+          onSavedChange={onSavedChange}
           imageUrl={songs[0]?.imageUrl ?? null}
           description={description}
           songs={songs}
