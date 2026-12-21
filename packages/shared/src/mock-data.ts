@@ -188,10 +188,6 @@ export const FOLLOWERS: UserRef[] = [
   { id: "meadow-tapes", name: "meadow.tapes", imageUrl: null },
 ]
 
-export const BLOCKED: UserRef[] = [
-  { id: "staticnoisebot", name: "staticnoisebot", imageUrl: null },
-]
-
 export const SUGGESTED_GENRES: string[] = [
   "Pop",
   "Hip-Hop",
@@ -205,18 +201,7 @@ export const SUGGESTED_GENRES: string[] = [
   "K-Pop",
 ]
 
-export const SUGGESTED_MEMBERS: UserRef[] = [
-  { id: "duskframes", name: "duskframes", imageUrl: null },
-  { id: "lunarcassette", name: "lunarcassette", imageUrl: null },
-  { id: "reeve-landry", name: "Reeve Landry", imageUrl: null },
-  { id: "afterglow-fm", name: "afterglow.fm", imageUrl: null },
-  { id: "quietstaticco", name: "quietstaticco", imageUrl: null },
-  { id: "halden-cruz", name: "Halden Cruz", imageUrl: null },
-  { id: "velvetrewind", name: "velvetrewind", imageUrl: null },
-  { id: "marisol-bray", name: "Marisol Bray", imageUrl: null },
-]
-
-const MEMBERS = [...FOLLOWING, ...FOLLOWERS, ...BLOCKED, ...SUGGESTED_MEMBERS]
+const MEMBERS = [...FOLLOWING, ...FOLLOWERS]
 
 function memberOf(name: string): UserRef {
   return MEMBERS.find((member) => member.name === name)!

@@ -1964,3 +1964,66 @@ None
 Failed checks: Tests. Logs are in .agent/runs/TASK-00030-attempt-1.
 
 ---
+
+
+## [2026-12-21T12:04:47+01:00] TASK-00033 / Attempt 1
+
+### Execution
+- Task: TASK-00033
+- Attempt: 1
+- Session ID: f800712a-04f1-4088-b7a8-33d518e0df8f
+- Started: 2026-12-21T11:52:50+01:00
+- Finished: 2026-12-21T12:04:47+01:00
+- Estimated cost: 1.14 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added the six endpoints for member search, community lists, follow, unfollow, block and unblock. Tests cover each status code.
+- Blocking removes follows in both directions, and no new follow is allowed until the block is removed.
+- The Community page now uses real data, with "Following", "Followers" and "Blocked" tabs that load more on scroll.
+- The "Follow a member" panel shows suggestions, searches by name, follows and unfollows, and loads more on scroll.
+- Format, lint, typecheck, tests (226 web, 88 shared) and build passed. Lint still shows a few warnings in files I did not change.
+- I tried the page flows in a browser against the test database, with no console errors. The Chinese page text was only checked by a render test.
+
+### Decisions made (different from the plan)
+- "Go to Profile" links to /user/<id>, but that page still uses mock data. Real members see "not found" until TASK-00034.
+- "Unfollow" is in the row menu next to "Block user". "Blocked" rows have an "Unblock" button. The docs do not say where these go.
+- Member search and suggestions leave out accounts with no name yet, i.e. sign-ups that stopped before the name step.
+- GET /api/users has no 400 in the docs, so a bad page number is read as page 1 and a very long search word is cut to 100 letters.
+- Following, Followers and Blocked are listed newest first. Name search results are sorted by name.
+- The search box and its delay moved into picker-list.tsx, so the song picker and the member panel share them.
+- I removed the BLOCKED and SUGGESTED_MEMBERS mock data, which nothing uses now.
+- The commit has no Claude co-author line, following your saved preference.
+
+### To try by hand with real services
+- No external services or new .env keys are needed.
+- Run `pnpm db:seed` and `pnpm dev`, sign in, and open /profile/community. Follow, unfollow, block and unblock a few members.
+- Switch the language to 繁體中文 and check the wording on the three tabs and the panel.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00033-community
+- Commit(s) on the branch: 211f343
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

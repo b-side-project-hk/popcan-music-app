@@ -1,92 +1,61 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 
-import type { UserRef } from "@workspace/shared/types"
-import { buttonVariants } from "@workspace/ui/components/button"
-import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
-import { cn } from "@workspace/ui/lib/utils"
-import { MemberAvatar } from "@/components/member-avatar"
-import { MoreOptionsButton } from "@/components/more-options-button"
+import {
+  COMMUNITY_TYPES,
+  type CommunityType,
+} from "@workspace/shared/schemas/community"
+import type { CommunityResponse } from "@workspace/shared/types"
 import { TabBar } from "@/components/tab-bar"
+import { useText } from "@/components/text-provider"
 
-const TABS = ["Following", "Followers", "Blocked"] as const
-type Tab = (typeof TABS)[number]
+import { MemberList } from "./member-list"
+import { MemberRow } from "./member-row"
 
-const EMPTY_MESSAGE: Record<Tab, string> = {
-  Following: "You aren't following anyone yet.",
-  Followers: "You don't have any followers yet.",
-  Blocked: "You haven't blocked anyone yet.",
-}
-
-function CommunityTabs({
-  following,
-  followers,
-  blocked,
-}: {
-  following: UserRef[]
-  followers: UserRef[]
-  blocked: UserRef[]
-}) {
-  const [activeTab, setActiveTab] = useState<Tab>("Following")
-  const members =
-    activeTab === "Following"
-      ? following
-      : activeTab === "Followers"
-        ? followers
-        : blocked
-  const showMemberActions =
-    activeTab === "Following" || activeTab === "Followers"
+function CommunityTabs({ following }: { following: CommunityResponse }) {
+  const text = useText()
+  const [activeTab, setActiveTab] = useState<CommunityType>("following")
+  // The server's first page is old after a tab change, so tabs load again.
+  const [changedTab, setChangedTab] = useState(false)
+  const labels = text.community.tabs
+  const emptyMessages: Record<CommunityType, string> = {
+    following: text.community.noFollowing,
+    followers: text.community.noFollowers,
+    blocked: text.community.noBlocked,
+  }
 
   return (
     <>
       <h1 className="pb-4 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
-        Community
+        {text.profileSidebar.community}
       </h1>
 
-      <TabBar tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      <TabBar
+        tabs={COMMUNITY_TYPES.map((type) => labels[type])}
+        activeTab={labels[activeTab]}
+        onChange={(label) => {
+          setActiveTab(COMMUNITY_TYPES.find((type) => labels[type] === label)!)
+          setChangedTab(true)
+        }}
+      />
 
-      {members.length === 0 ? (
-        <p className="pt-[18px] text-[14px] text-am-secondary-label">
-          {EMPTY_MESSAGE[activeTab]}
-        </p>
-      ) : (
-        <ol className="divide-y divide-black/[0.06] pt-[6px]">
-          {members.map((member, index) => (
-            <li key={member.name} className="flex items-center gap-3 py-3">
-              <span className="w-5 shrink-0 text-[13px] text-am-secondary-label tabular-nums">
-                {index + 1}
-              </span>
-              <MemberAvatar
-                name={member.name}
-                imageUrl={member.imageUrl}
-                className="size-9 text-[12px]"
-              />
-              <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-am-label">
-                {member.name}
-              </span>
-
-              {showMemberActions ? (
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/user/${member.id}`}
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
-                    )}
-                  >
-                    Go to Profile
-                  </Link>
-                  <MoreOptionsButton label={`More options for ${member.name}`}>
-                    <DropdownMenuItem>Block user</DropdownMenuItem>
-                  </MoreOptionsButton>
-                </div>
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      )}
+      <MemberList
+        key={activeTab}
+        url={`/api/me/community?type=${activeTab}`}
+        first={activeTab === "following" && !changedTab ? following : undefined}
+        reloadsOnFollow={activeTab === "following"}
+        emptyMessage={emptyMessages[activeTab]}
+        listClassName="divide-y divide-black/[0.06] pt-[6px]"
+        renderMember={(member, index, { remove }) => (
+          <MemberRow
+            type={activeTab}
+            number={index + 1}
+            member={member}
+            remove={remove}
+          />
+        )}
+      />
     </>
   )
 }

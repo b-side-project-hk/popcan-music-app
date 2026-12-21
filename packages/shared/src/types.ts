@@ -9,6 +9,16 @@ export type UserRef = {
   imageUrl: string | null
 }
 
+export type CommunityResponse = {
+  users: UserRef[]
+  hasMore: boolean
+}
+
+export type MembersResponse = {
+  users: (UserRef & { isFollowing: boolean })[]
+  hasMore: boolean
+}
+
 export type ArtistRef = {
   id: number
   name: string
