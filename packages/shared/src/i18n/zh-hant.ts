@@ -153,6 +153,18 @@ export const zhHant: Text = {
     saveFailed: "儲存失敗，請再試一次。",
     closeFailed: "草稿儲存失敗。再次關閉將捨棄你的變更。",
   },
+  myReviews: {
+    tabs: { written: "已發佈", liked: "喜歡", draft: "草稿" },
+    noWritten: "你還沒有寫過任何評論。",
+    noLiked: "你還沒有喜歡任何評論。",
+    noDrafts: "你沒有任何評論草稿。",
+    noLikes: "尚無喜歡",
+    oneLike: "1 個喜歡",
+    likes: "{count} 個喜歡",
+    selectPanel: "選擇歌曲 / 專輯",
+    writeFor: "為「{title}」寫評論",
+    deleteDraft: "刪除「{title}」的草稿",
+  },
   visibility: {
     public: "公開",
     followers: "我的追蹤者",
