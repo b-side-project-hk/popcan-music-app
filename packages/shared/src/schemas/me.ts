@@ -7,6 +7,8 @@ export const MAX_DESCRIPTION_LENGTH = 250
 export const MAX_CUSTOM_GENDER_LENGTH = 50
 export const MAX_INTERESTS = 10
 export const MAX_INTEREST_LENGTH = 30
+export const PICTURE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const
+export const MAX_PICTURE_BYTES = 5 * 1024 * 1024
 
 const name = z.string().trim().min(1).max(MAX_NAME_LENGTH)
 
@@ -33,7 +35,8 @@ export const updateMeSchema = z
   .strictObject({
     firstName: name,
     lastName: name,
-    imageUrl: z.null(),
+    // The endpoint also checks that a link is one we made for this user.
+    imageUrl: z.string().nullable(),
     description: z.string().max(MAX_DESCRIPTION_LENGTH),
     gender: z.enum(GENDERS),
     customGender: z.string().trim().max(MAX_CUSTOM_GENDER_LENGTH).nullable(),
@@ -48,4 +51,10 @@ export const updateMeSchema = z
 
 export const setPasswordSchema = z.strictObject({ newPassword: z.string() })
 
+export const pictureUploadSchema = z.strictObject({
+  type: z.enum(PICTURE_TYPES),
+  size: z.int().min(1).max(MAX_PICTURE_BYTES),
+})
+
+export type PictureUpload = z.infer<typeof pictureUploadSchema>
 export type UpdateMe = z.infer<typeof updateMeSchema>

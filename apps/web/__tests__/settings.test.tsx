@@ -130,6 +130,18 @@ test("nothing changes until a value differs from the saved one", () => {
   expect(changesOf({ interests: ["Rock", "Jazz"] })).toEqual({})
 })
 
+test("removing the picture sends null, and a new one waits for upload", () => {
+  const me = { ...ME, imageUrl: "https://img.example.com/a.jpg" }
+  const draft = toDraft(me)
+  expect(getChanges(me, { ...draft, imageUrl: null })).toEqual({
+    imageUrl: null,
+  })
+  expect(
+    getChanges(me, { ...draft, imageUrl: "data:image/jpeg;base64,AA==" })
+  ).toEqual({})
+  expect(changesOf({ imageUrl: null })).toEqual({})
+})
+
 test("the changes of all tabs are sent together", () => {
   expect(
     changesOf({

@@ -9,28 +9,51 @@ import {
   AvatarImage,
 } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
+import { MAX_PICTURE_BYTES, PICTURE_TYPES } from "@workspace/shared/schemas/me"
+import { drawCrop } from "@/components/settings-crop"
+import { SettingsError } from "@/components/settings-field"
+import { SettingsPictureCropper } from "@/components/settings-picture-cropper"
 import { useText } from "@/components/text-provider"
 
-function SettingsProfilePictureField() {
+function SettingsProfilePictureField({
+  value,
+  onChange,
+}: {
+  value: string | null
+  onChange: (imageUrl: string | null) => void
+}) {
   const text = useText().settings
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [image, setImage] = useState<HTMLImageElement>()
+  const [error, setError] = useState<string>()
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    // Lets the user pick the same file again.
+    e.target.value = ""
     if (!file) return
-    setAvatarUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
-      return URL.createObjectURL(file)
-    })
-  }
+    if (!PICTURE_TYPES.some((type) => type === file.type)) {
+      return setError(text.notPicture)
+    }
+    if (file.size > MAX_PICTURE_BYTES) return setError(text.pictureTooBig)
 
-  function handleRemovePhoto() {
-    setAvatarUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
-      return null
-    })
-    if (fileInputRef.current) fileInputRef.current.value = ""
+    const next = new Image()
+    const url = URL.createObjectURL(file)
+    next.src = url
+    try {
+      await next.decode()
+    } catch {
+      return setError(text.notPicture)
+    } finally {
+      // The decoded picture stays usable without its link.
+      URL.revokeObjectURL(url)
+    }
+    setError(undefined)
+    setImage(next)
+    const centre = { x: next.naturalWidth / 2, y: next.naturalHeight / 2 }
+    onChange(
+      drawCrop(document.createElement("canvas"), next, { ...centre, zoom: 1 })
+    )
   }
 
   return (
@@ -40,8 +63,8 @@ function SettingsProfilePictureField() {
       </span>
       <div className="flex items-center justify-between gap-4">
         <Avatar className="size-16">
-          {avatarUrl ? (
-            <AvatarImage src={avatarUrl} alt="" />
+          {value ? (
+            <AvatarImage src={value} alt="" />
           ) : (
             <AvatarFallback className="bg-am-red text-white">
               <User className="size-7" strokeWidth={0} fill="currentColor" />
@@ -62,8 +85,11 @@ function SettingsProfilePictureField() {
             type="button"
             variant="ghost"
             size="sm"
-            disabled={!avatarUrl}
-            onClick={handleRemovePhoto}
+            disabled={!value}
+            onClick={() => {
+              setError(undefined)
+              onChange(null)
+            }}
             className="h-9 rounded-full px-4 text-[13.5px] font-semibold text-destructive hover:bg-destructive/10"
           >
             {text.remove}
@@ -72,12 +98,21 @@ function SettingsProfilePictureField() {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept={PICTURE_TYPES.join(",")}
           onChange={handleFileChange}
           aria-label={text.uploadPicture}
           className="hidden"
         />
       </div>
+      <SettingsError message={error} />
+      {/* Only a picture that is not saved yet can be cropped. */}
+      {image && value?.startsWith("data:") && (
+        <SettingsPictureCropper
+          key={image.src}
+          image={image}
+          onChange={onChange}
+        />
+      )}
     </div>
   )
 }

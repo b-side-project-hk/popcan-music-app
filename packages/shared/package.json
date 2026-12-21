@@ -31,6 +31,7 @@
     "./email/*": "./src/email/*.ts",
     "./email/templates/*": "./src/email/templates/*.tsx",
     "./legal/*": "./src/legal/*.ts",
+    "./storage/*": "./src/storage/*.ts",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts"
   },

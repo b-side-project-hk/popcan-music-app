@@ -39,7 +39,10 @@ function SettingsProfileTab({
         {text.personalInfo}
       </h3>
 
-      <SettingsProfilePictureField />
+      <SettingsProfilePictureField
+        value={draft.imageUrl}
+        onChange={(imageUrl) => onChange({ imageUrl })}
+      />
 
       <div className="grid grid-cols-2 items-start gap-3">
         {names.map(({ key, label }) => (

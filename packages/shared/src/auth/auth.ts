@@ -105,6 +105,8 @@ function createAuth() {
           before: async (user, ctx) => ({
             data: {
               ...user,
+              // A sign-up request must not choose the picture link.
+              image: null,
               language: getLanguage(
                 ctx?.getCookie(LANGUAGE_COOKIE) ?? undefined
               ),

@@ -220,6 +220,18 @@ describe("sign-in code", () => {
     expect(res.status).toBe(403)
   })
 
+  test("a sign-up request cannot choose the picture", async () => {
+    await send("new@mail.com")
+    const res = await post("/sign-in/email-otp", {
+      email: "new@mail.com",
+      otp: lastCode(),
+      image: "https://x.com/a.png",
+    })
+    expect(res.status).toBe(200)
+    const [user] = await db.select().from(users)
+    expect(user!.imageUrl).toBeNull()
+  })
+
   test("sends nothing to an email with a password or Google", async () => {
     await addUser("pw@mail.com", ["password"])
     await addUser("g@mail.com", ["google"])

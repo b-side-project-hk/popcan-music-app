@@ -294,6 +294,12 @@ export const en = {
     upload: "Upload",
     uploadPicture: "Upload profile picture",
     remove: "Remove",
+    cropHint: "Drag to move the picture.",
+    zoom: "Zoom",
+    notPicture: "Choose a JPEG, PNG or WebP picture.",
+    pictureTooBig: "The picture must be 5 MB or smaller.",
+    uploadFailed:
+      "Couldn't upload your picture, so nothing was saved. Please try again.",
     firstName: "First name",
     lastName: "Last name",
     nameError: "Enter a name of up to {max} letters.",

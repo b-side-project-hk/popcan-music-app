@@ -24,15 +24,22 @@ import type { Me } from "@workspace/shared/types"
 const ORIGIN = "http://localhost:3000"
 const PASSWORD = "correct horse battery"
 const LEAKED = "leaked password 12345"
+const PICTURES = "https://img.example.com/pictures"
 
 vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-test-secret-test-secret-1234")
 vi.stubEnv("BETTER_AUTH_URL", ORIGIN)
+vi.stubEnv("R2_ACCOUNT_ID", "account")
+vi.stubEnv("R2_ACCESS_KEY_ID", "key-id")
+vi.stubEnv("R2_SECRET_ACCESS_KEY", "secret")
+vi.stubEnv("R2_BUCKET", "bucket")
+vi.stubEnv("R2_PUBLIC_URL", "https://img.example.com/")
 
 const { handleAuthRequest } = await import("@workspace/shared/auth/auth")
 const { hashPassword } = await import("@workspace/shared/auth/password")
 const { GET, PATCH } = await import("@/app/api/me/route")
 const { POST: postTerms } = await import("@/app/api/me/terms/route")
 const { POST: postPassword } = await import("@/app/api/me/password/route")
+const { POST: postPicture } = await import("@/app/api/me/picture/route")
 
 const db = getDb()
 
@@ -128,6 +135,7 @@ describe("not signed in", () => {
     expect(
       (await postPassword(call("POST", null, { newPassword: PASSWORD }))).status
     ).toBe(401)
+    expect((await postPicture(call("POST", null, {}))).status).toBe(401)
   })
 })
 
@@ -216,6 +224,12 @@ describe("PATCH /api/me", () => {
     ["long interest", { interests: ["a".repeat(31)] }],
     ["same interest twice", { interests: ["Jazz", "jazz"] }],
     ["image link", { imageUrl: "https://x.com/a.png" }],
+    [
+      "another user's image",
+      {
+        imageUrl: `${PICTURES}/someone/00000000-0000-0000-0000-000000000000.jpg`,
+      },
+    ],
     ["unknown field", { email: "x@example.com" }],
   ])("returns 400 and changes nothing for %s", async (_name, body) => {
     const cookie = await signIn(true)
@@ -283,5 +297,54 @@ describe("POST /api/me/password", () => {
   test("returns 400 when the body is wrong", async () => {
     const cookie = await signIn(false)
     expect((await postPassword(call("POST", cookie, {}))).status).toBe(400)
+  })
+})
+
+describe("POST /api/me/picture", () => {
+  const picture = { type: "image/jpeg", size: 204800 }
+
+  test("returns an upload link whose public link can be saved", async () => {
+    const cookie = await signIn(true)
+    const res = await postPicture(call("POST", cookie, picture))
+    expect(res.status).toBe(200)
+    const { uploadUrl, imageUrl } = await res.json()
+    const [user] = await db.select().from(users)
+    const path = new URL(imageUrl).pathname
+    expect(imageUrl).toMatch(`${PICTURES}/${user!.id}/`)
+    expect(path).toMatch(/\.jpg$/)
+
+    const upload = new URL(uploadUrl)
+    expect(upload.host).toBe("account.r2.cloudflarestorage.com")
+    expect(upload.pathname).toBe(`/bucket${path}`)
+    expect(upload.searchParams.get("X-Amz-Expires")).toBe("300")
+    expect(upload.searchParams.get("X-Amz-SignedHeaders")).toBe(
+      "content-length;content-type;host"
+    )
+
+    const saved = (await (await patch(cookie, { imageUrl })).json()) as Me
+    expect(saved.imageUrl).toBe(imageUrl)
+    const removed = (await (
+      await patch(cookie, { imageUrl: null })
+    ).json()) as Me
+    expect(removed.imageUrl).toBeNull()
+  })
+
+  test.each([
+    ["not an image", { type: "text/html", size: 10 }],
+    ["a GIF", { type: "image/gif", size: 10 }],
+    ["over 5 MB", { type: "image/png", size: 5 * 1024 * 1024 + 1 }],
+    ["empty", { type: "image/png", size: 0 }],
+    ["no size", { type: "image/png" }],
+  ])("returns 400 when the file is %s", async (_name, body) => {
+    const cookie = await signIn(true)
+    expect((await postPicture(call("POST", cookie, body))).status).toBe(400)
+  })
+
+  test("fails without the R2 keys", async () => {
+    const cookie = await signIn(true)
+    vi.stubEnv("R2_SECRET_ACCESS_KEY", "")
+    const res = await postPicture(call("POST", cookie, picture))
+    vi.stubEnv("R2_SECRET_ACCESS_KEY", "secret")
+    expect(res.status).toBe(500)
   })
 })

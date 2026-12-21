@@ -21,6 +21,7 @@ import {
 import { SettingsProfileTab } from "@/components/settings-profile-tab"
 import { SettingsSecurityTab } from "@/components/settings-security-tab"
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs"
+import { uploadPicture } from "@/components/settings-upload"
 import { useText } from "@/components/text-provider"
 import { saveLanguageCookie } from "@/lib/language-cookie"
 
@@ -30,11 +31,14 @@ function SettingsForm({ me }: { me: Me }) {
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile")
   const [saved, setSaved] = useState(me)
   const [draft, setDraft] = useState(() => toDraft(me))
-  const [status, setStatus] = useState<"saving" | "saved" | "failed">()
+  const [status, setStatus] = useState<
+    "saving" | "saved" | "failed" | "uploadFailed"
+  >()
   const [checked, setChecked] = useState(false)
 
   const changes = getChanges(saved, draft)
-  const changed = Object.keys(changes).length > 0
+  const newPicture = draft.imageUrl?.startsWith("data:") ? draft.imageUrl : null
+  const changed = Object.keys(changes).length > 0 || newPicture !== null
   // Errors show after the first try to save, then update while typing.
   const errors = checked ? getErrors(changes) : {}
 
@@ -51,12 +55,21 @@ function SettingsForm({ me }: { me: Me }) {
       return
     }
     setStatus("saving")
+    let imageUrl: string | undefined
+    if (newPicture) {
+      const uploaded = await uploadPicture(newPicture)
+      if (!uploaded) return setStatus("uploadFailed")
+      imageUrl = uploaded
+    }
     let next: Me
     try {
       const response = await fetch("/api/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes),
+        body: JSON.stringify({
+          ...changes,
+          imageUrl: imageUrl ?? changes.imageUrl,
+        }),
       })
       if (!response.ok) return setStatus("failed")
       next = await response.json()
@@ -109,11 +122,13 @@ function SettingsForm({ me }: { me: Me }) {
           role="status"
           className={cn(
             "mr-auto text-[13px] text-am-secondary-label",
-            status === "failed" && "text-destructive"
+            (status === "failed" || status === "uploadFailed") &&
+              "text-destructive"
           )}
         >
           {status === "saved" && text.saved}
           {status === "failed" && text.saveFailed}
+          {status === "uploadFailed" && text.uploadFailed}
         </p>
         <DialogClose render={<Button type="button" variant="outline" />}>
           {text.close}
