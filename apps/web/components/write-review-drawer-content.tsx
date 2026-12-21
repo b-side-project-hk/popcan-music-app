@@ -16,7 +16,7 @@ import {
 import { ReviewPanelFooter } from "@/components/review-panel-footer"
 import { ReviewRatingField } from "@/components/review-rating-field"
 import { ReviewTextField } from "@/components/review-text-field"
-import { ReviewVisibilityField } from "@/components/review-visibility-field"
+import { VisibilityField } from "@/components/visibility-field"
 import { useText } from "@/components/text-provider"
 
 // The parent's Dialog calls this on Escape, the backdrop and the close button.
@@ -135,7 +135,7 @@ function WriteReviewDrawerContent({
           value={form.text}
           onChange={(value) => change({ text: value })}
         />
-        <ReviewVisibilityField
+        <VisibilityField
           value={form.visibility}
           onChange={(visibility) => change({ visibility })}
         />

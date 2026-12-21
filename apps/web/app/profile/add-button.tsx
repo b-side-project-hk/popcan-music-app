@@ -113,7 +113,10 @@ function AddButton() {
           onClose={() => setOpen(false)}
         />
       ) : isPlaylists ? (
-        <CreatePlaylistDrawerContent key={instanceKey} />
+        <CreatePlaylistDrawerContent
+          key={instanceKey}
+          onClose={() => setOpen(false)}
+        />
       ) : (
         <AddDrawerContent key={instanceKey} />
       )}

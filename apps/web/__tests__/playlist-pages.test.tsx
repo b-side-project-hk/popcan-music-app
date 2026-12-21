@@ -111,7 +111,6 @@ test("a card shows 3 songs, an arrow for more and the song count", () => {
   const html = renderGrid("en", [
     {
       ...PLAYLIST,
-      description: undefined,
       songCount: 4,
       songs: [1, 2, 3, 4].map(song),
     },

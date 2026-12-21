@@ -2,65 +2,54 @@
 
 import { useState } from "react"
 
-import type { Playlist } from "@workspace/shared/types"
-import {
-  PLAYLIST_SORT_OPTIONS,
-  PlaylistCollection,
-} from "@/components/playlist-collection"
+import { MY_PLAYLIST_TYPES } from "@workspace/shared/schemas/playlists"
+import type { MyPlaylist } from "@workspace/shared/types"
 import {
   PlaylistViewToggle,
   type ViewMode,
 } from "@/components/playlist-view-toggle"
-import { SortByButton } from "@/components/sort-by-button"
 import { TabBar } from "@/components/tab-bar"
+import { useText } from "@/components/text-provider"
 
-const TABS = ["Created", "Saved"] as const
-type Tab = (typeof TABS)[number]
+import { MyPlaylistList } from "./my-playlist-list"
 
-const EMPTY_MESSAGE: Record<Tab, string> = {
-  Created: "You haven't created any playlists yet.",
-  Saved: "You haven't saved any playlists yet.",
-}
+type Tab = (typeof MY_PLAYLIST_TYPES)[number]
 
 function PlaylistTabs({
   created,
   saved,
 }: {
-  created: Playlist[]
-  saved: Playlist[]
+  created: MyPlaylist[]
+  saved: MyPlaylist[]
 }) {
-  const [activeTab, setActiveTab] = useState<Tab>("Created")
+  const text = useText()
+  const [activeTab, setActiveTab] = useState<Tab>("created")
   const [viewMode, setViewMode] = useState<ViewMode>("card")
-  const playlists = activeTab === "Created" ? created : saved
+  const labels = text.playlists.tabs
 
   return (
     <>
       <div className="flex items-center justify-between pb-4">
         <h1 className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
-          Playlists
+          {text.profileSidebar.playlists}
         </h1>
         <PlaylistViewToggle value={viewMode} onChange={setViewMode} />
       </div>
 
-      <TabBar tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      <TabBar
+        tabs={MY_PLAYLIST_TYPES.map((tab) => labels[tab])}
+        activeTab={labels[activeTab]}
+        onChange={(label) =>
+          setActiveTab(MY_PLAYLIST_TYPES.find((tab) => labels[tab] === label)!)
+        }
+      />
 
-      <div className="sticky top-[62px] z-30 flex items-center justify-end pt-3 pb-[18px]">
-        <SortByButton options={PLAYLIST_SORT_OPTIONS} onSelect={() => {}} />
-      </div>
-
-      {playlists.length === 0 ? (
-        <p className="text-[14px] text-am-secondary-label">
-          {EMPTY_MESSAGE[activeTab]}
-        </p>
-      ) : (
-        <PlaylistCollection
-          playlists={playlists}
-          viewMode={viewMode}
-          showSaveButton={false}
-          showAddButton={activeTab === "Created"}
-          canEdit={activeTab === "Created"}
-        />
-      )}
+      <MyPlaylistList
+        key={activeTab}
+        type={activeTab}
+        first={activeTab === "created" ? created : saved}
+        viewMode={viewMode}
+      />
     </>
   )
 }

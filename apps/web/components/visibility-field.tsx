@@ -4,7 +4,7 @@ import type { Visibility } from "@workspace/shared/types"
 import { SelectMenu } from "@/components/select-menu"
 import { useText } from "@/components/text-provider"
 
-function ReviewVisibilityField({
+function VisibilityField({
   value,
   onChange,
 }: {
@@ -45,4 +45,4 @@ function ReviewVisibilityField({
   )
 }
 
-export { ReviewVisibilityField }
+export { VisibilityField }

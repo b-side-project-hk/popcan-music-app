@@ -14,7 +14,6 @@ function PlaylistActions({
   isSaved,
   onSavedChange,
   imageUrl,
-  description,
   songs,
   showSaveButton = true,
   showAddButton = false,
@@ -25,13 +24,12 @@ function PlaylistActions({
   isSaved: boolean
   onSavedChange?: (playlistId: string, saved: boolean) => void
   imageUrl: string | null
-  description?: string
   songs: SongSummary[]
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
 }) {
-  const text = useText().playlists
+  const { playlists: text, media } = useText()
 
   return (
     <div className="flex items-center gap-2">
@@ -50,13 +48,13 @@ function PlaylistActions({
             render={
               <Button
                 type="button"
-                aria-label={`Add songs to ${title}`}
+                aria-label={text.addSongsTo.replace("{title}", title)}
                 className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
               />
             }
           >
             <Plus className="size-3.5" strokeWidth={2.5} />
-            Add
+            {media.add}
           </DialogTrigger>
           <AddSongsToPlaylistDrawerContent title={title} imageUrl={imageUrl} />
         </Dialog>
@@ -78,7 +76,6 @@ function PlaylistActions({
           playlistId={playlistId}
           title={title}
           imageUrl={imageUrl}
-          description={description}
           songs={songs}
           canEdit={canEdit}
         />

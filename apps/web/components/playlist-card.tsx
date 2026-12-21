@@ -25,7 +25,6 @@ function PlaylistCard({
   songCount,
   songs,
   isSaved,
-  description,
   showSaveButton,
   showAddButton,
   canEdit,
@@ -125,7 +124,6 @@ function PlaylistCard({
           isSaved={isSaved}
           onSavedChange={onSavedChange}
           imageUrl={songs[0]?.imageUrl ?? null}
-          description={description}
           songs={songs}
           showSaveButton={showSaveButton}
           showAddButton={showAddButton}

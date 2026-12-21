@@ -3,9 +3,6 @@ import { PlaylistCard } from "@/components/playlist-card"
 import { PlaylistListRow } from "@/components/playlist-list-row"
 import type { ViewMode } from "@/components/playlist-view-toggle"
 
-const PLAYLIST_SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
-type PlaylistSortOption = (typeof PLAYLIST_SORT_OPTIONS)[number]
-
 function PlaylistCollection({
   playlists,
   viewMode,
@@ -58,5 +55,4 @@ function PlaylistCollection({
   )
 }
 
-export { PlaylistCollection, PLAYLIST_SORT_OPTIONS }
-export type { PlaylistSortOption }
+export { PlaylistCollection }

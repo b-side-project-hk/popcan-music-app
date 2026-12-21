@@ -10,7 +10,6 @@ function PlaylistListRow({
   name,
   user,
   songCount,
-  description,
   songs,
   isSaved,
   showSaveButton,
@@ -47,7 +46,6 @@ function PlaylistListRow({
         isSaved={isSaved}
         onSavedChange={onSavedChange}
         imageUrl={imageUrl}
-        description={description}
         songs={songs}
         showSaveButton={showSaveButton}
         showAddButton={showAddButton}

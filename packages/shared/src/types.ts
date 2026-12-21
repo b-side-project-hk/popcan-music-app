@@ -166,10 +166,8 @@ export type Playlist = {
   songs: SongSummary[]
 }
 
-// A playlist in a card or list row. Only the mock ones carry the description.
-export type ListedPlaylist = PlaylistsResponse["playlists"][number] & {
-  description?: string
-}
+// A playlist in a card or list row.
+export type ListedPlaylist = PlaylistsResponse["playlists"][number]
 
 type PlaylistSummary = {
   id: string

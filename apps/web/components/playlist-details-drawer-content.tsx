@@ -29,18 +29,16 @@ function PlaylistDetailsDrawerContent({
   playlistId,
   title,
   imageUrl,
-  description,
   songs,
   canEdit = true,
 }: {
   playlistId: string
   title: string
   imageUrl: string | null
-  description?: string
   songs: SongSummary[]
   canEdit?: boolean
 }) {
-  const [descriptionValue, setDescriptionValue] = useState(description ?? "")
+  const [descriptionValue, setDescriptionValue] = useState("")
   const text = useText().playlists
 
   return (
@@ -92,10 +90,7 @@ function PlaylistDetailsDrawerContent({
                   </span>
                 </label>
               ) : (
-                <PlaylistDescription
-                  playlistId={playlistId}
-                  description={description}
-                />
+                <PlaylistDescription playlistId={playlistId} />
               )}
             </AccordionPanel>
           </AccordionItem>

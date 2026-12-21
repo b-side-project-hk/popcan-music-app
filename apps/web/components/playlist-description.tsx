@@ -6,19 +6,12 @@ import type { PlaylistDetail } from "@workspace/shared/types"
 import { useText } from "@/components/text-provider"
 
 // Lists do not send the description, so it is loaded when this first shows.
-function PlaylistDescription({
-  playlistId,
-  description,
-}: {
-  playlistId: string
-  description?: string
-}) {
+function PlaylistDescription({ playlistId }: { playlistId: string }) {
   const text = useText()
-  const [loaded, setLoaded] = useState<string | null>(description ?? null)
+  const [loaded, setLoaded] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (description !== undefined) return
     const controller = new AbortController()
 
     async function load() {
@@ -36,7 +29,7 @@ function PlaylistDescription({
 
     void load()
     return () => controller.abort()
-  }, [playlistId, description])
+  }, [playlistId])
 
   if (failed) return <p role="alert">{text.media.loadFailed}</p>
   if (loaded === null) return <p role="status">{text.media.loading}</p>
