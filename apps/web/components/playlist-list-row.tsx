@@ -46,7 +46,6 @@ function PlaylistListRow({
         isSaved={isSaved}
         onSavedChange={onSavedChange}
         imageUrl={imageUrl}
-        songs={songs}
         showSaveButton={showSaveButton}
         showAddButton={showAddButton}
         canEdit={canEdit}

@@ -1,109 +1,106 @@
 "use client"
 
-import { useState } from "react"
-import { Plus } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
-import type { SongSummary } from "@workspace/shared/types"
-import {
-  Accordion,
-  AccordionItem,
-  AccordionPanel,
-  AccordionTrigger,
-} from "@workspace/ui/components/accordion"
+import type { PlaylistDetail } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
-import { Textarea } from "@workspace/ui/components/textarea"
-import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
 import { DrawerShell } from "@/components/drawer-shell"
 import { PlaylistArtwork } from "@/components/playlist-artwork"
-import { PlaylistDescription } from "@/components/playlist-description"
-import { PlaylistDrawerSongs } from "@/components/playlist-drawer-songs"
+import { PlaylistDetailsBody } from "@/components/playlist-details-body"
 import { useText } from "@/components/text-provider"
-
-const DESCRIPTION_MAX_LENGTH = 250
-
-const FIELD_CLASS =
-  "h-auto rounded-lg border-none bg-am-fill px-3.5 py-2.5 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
 
 function PlaylistDetailsDrawerContent({
   playlistId,
   title,
   imageUrl,
-  songs,
-  canEdit = true,
+  canEdit,
 }: {
   playlistId: string
   title: string
   imageUrl: string | null
-  songs: SongSummary[]
-  canEdit?: boolean
+  canEdit: boolean
 }) {
-  const [descriptionValue, setDescriptionValue] = useState("")
-  const text = useText().playlists
+  const text = useText()
+  const [open, setOpen] = useState(false)
+  const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null)
+  const [failed, setFailed] = useState(false)
+  const pendingWritesRef = useRef(Promise.resolve())
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+
+    async function load() {
+      // Reopening waits for writes from the previous panel.
+      await pendingWritesRef.current
+      if (controller.signal.aborted) return
+      try {
+        const response = await fetch(`/api/playlists/${playlistId}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error("Request failed")
+        const data: PlaylistDetail = await response.json()
+        if (!controller.signal.aborted) setPlaylist(data)
+      } catch {
+        if (!controller.signal.aborted) setFailed(true)
+      }
+    }
+
+    void load()
+    return () => controller.abort()
+  }, [open, playlistId])
 
   return (
-    <DrawerShell
-      title={title}
-      leading={<PlaylistArtwork imageUrl={imageUrl} />}
-      footer={
-        canEdit ? (
-          <div className="flex w-full justify-center">
-            <Dialog>
-              <DialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
-                  />
-                }
-              >
-                <Plus className="size-3.5" strokeWidth={2.5} />
-                Add songs
-              </DialogTrigger>
-              <AddSongsToPlaylistDrawerContent
-                title={title}
-                imageUrl={imageUrl}
-              />
-            </Dialog>
-          </div>
-        ) : undefined
-      }
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setPlaylist(null)
+          setFailed(false)
+        }
+        setOpen(next)
+      }}
     >
-      <div className="flex-1 overflow-y-auto px-8">
-        <Accordion multiple defaultValue={["Songs"]}>
-          <AccordionItem value="Description">
-            <AccordionTrigger>{text.description}</AccordionTrigger>
-            <AccordionPanel>
-              {canEdit ? (
-                <label className="flex flex-col gap-1.5">
-                  <span className="sr-only">{text.description}</span>
-                  <Textarea
-                    value={descriptionValue}
-                    onChange={(e) => setDescriptionValue(e.target.value)}
-                    maxLength={DESCRIPTION_MAX_LENGTH}
-                    aria-label={text.description}
-                    rows={3}
-                    className={FIELD_CLASS}
-                  />
-                  <span className="self-end text-[12px] text-am-secondary-label">
-                    {descriptionValue.length}/{DESCRIPTION_MAX_LENGTH}
-                  </span>
-                </label>
-              ) : (
-                <PlaylistDescription playlistId={playlistId} />
-              )}
-            </AccordionPanel>
-          </AccordionItem>
-
-          <AccordionItem value="Songs">
-            <AccordionTrigger>{text.songs}</AccordionTrigger>
-            <AccordionPanel>
-              <PlaylistDrawerSongs songs={songs} canEdit={canEdit} />
-            </AccordionPanel>
-          </AccordionItem>
-        </Accordion>
-      </div>
-    </DrawerShell>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
+          />
+        }
+      >
+        {text.playlists.viewDetails}
+      </DialogTrigger>
+      <DrawerShell
+        title={playlist?.name ?? title}
+        leading={
+          <PlaylistArtwork
+            imageUrl={
+              playlist ? (playlist.songs[0]?.imageUrl ?? null) : imageUrl
+            }
+          />
+        }
+      >
+        {open && playlist ? (
+          <PlaylistDetailsBody
+            playlist={playlist}
+            canEdit={canEdit}
+            pendingWritesRef={pendingWritesRef}
+            onChange={(changes) =>
+              setPlaylist((current) => current && { ...current, ...changes })
+            }
+            onDeleted={() => setOpen(false)}
+          />
+        ) : open ? (
+          <p role={failed ? "alert" : "status"} className="px-8">
+            {failed ? text.media.loadFailed : text.media.loading}
+          </p>
+        ) : null}
+      </DrawerShell>
+    </Dialog>
   )
 }
 

@@ -63,7 +63,7 @@ function MyPlaylistList({
     void load(nextSort)
   }
 
-  // Creating or unsaving refreshes the page, which sends a new first list.
+  // Playlist changes refresh the page, which sends a new first list.
   const refresh = useEffectEvent(() => load(sort))
   useEffect(() => {
     if (shownFirst.current === first) return
@@ -101,7 +101,7 @@ function MyPlaylistList({
         viewMode={viewMode}
         showSaveButton={isSavedTab}
         showAddButton={!isSavedTab}
-        canEdit={false}
+        canEdit={!isSavedTab}
         onSavedChange={markSaved}
       />
 

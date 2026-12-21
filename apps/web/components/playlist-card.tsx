@@ -36,8 +36,9 @@ function PlaylistCard({
   onSavedChange?: (playlistId: string, saved: boolean) => void
 }) {
   const text = useText().playlists
-  const [page, setPage] = useState(0)
+  const [requestedPage, setPage] = useState(0)
   const totalPages = Math.ceil(songs.length / PAGE_SIZE)
+  const page = Math.min(requestedPage, Math.max(0, totalPages - 1))
   const visibleSongs = songs.slice(
     page * PAGE_SIZE,
     page * PAGE_SIZE + PAGE_SIZE
@@ -101,7 +102,7 @@ function PlaylistCard({
         <CarouselNavButton
           direction="left"
           ariaLabel={text.previousSongs.replace("{name}", name)}
-          onClick={() => setPage((current) => current - 1)}
+          onClick={() => setPage(page - 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
         />
@@ -111,7 +112,7 @@ function PlaylistCard({
         <CarouselNavButton
           direction="right"
           ariaLabel={text.nextSongs.replace("{name}", name)}
-          onClick={() => setPage((current) => current + 1)}
+          onClick={() => setPage(page + 1)}
           centerY={NAV_BUTTON_CENTER_Y}
           className={NAV_BUTTON_VISIBILITY}
         />
@@ -124,7 +125,6 @@ function PlaylistCard({
           isSaved={isSaved}
           onSavedChange={onSavedChange}
           imageUrl={songs[0]?.imageUrl ?? null}
-          songs={songs}
           showSaveButton={showSaveButton}
           showAddButton={showAddButton}
           canEdit={canEdit}

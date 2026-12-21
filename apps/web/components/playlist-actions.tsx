@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react"
 
-import type { SongSummary } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
@@ -14,17 +13,15 @@ function PlaylistActions({
   isSaved,
   onSavedChange,
   imageUrl,
-  songs,
   showSaveButton = true,
   showAddButton = false,
-  canEdit = true,
+  canEdit = false,
 }: {
   playlistId: string
   title: string
   isSaved: boolean
   onSavedChange?: (playlistId: string, saved: boolean) => void
   imageUrl: string | null
-  songs: SongSummary[]
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
@@ -59,27 +56,12 @@ function PlaylistActions({
           <AddSongsToPlaylistDrawerContent title={title} imageUrl={imageUrl} />
         </Dialog>
       ) : null}
-      <Dialog>
-        <DialogTrigger
-          render={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-full bg-white px-3 text-[13px] font-semibold text-am-label"
-            />
-          }
-        >
-          {text.viewDetails}
-        </DialogTrigger>
-        <PlaylistDetailsDrawerContent
-          playlistId={playlistId}
-          title={title}
-          imageUrl={imageUrl}
-          songs={songs}
-          canEdit={canEdit}
-        />
-      </Dialog>
+      <PlaylistDetailsDrawerContent
+        playlistId={playlistId}
+        title={title}
+        imageUrl={imageUrl}
+        canEdit={canEdit}
+      />
     </div>
   )
 }

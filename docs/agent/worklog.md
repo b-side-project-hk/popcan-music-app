@@ -2203,3 +2203,13 @@ You've hit your 5-hour limit · resets 3pm (Europe/Berlin)
 - Task status was set to `finished` in the squash commit.
 
 ---
+
+
+## TASK-00031 / Manual run
+
+- Owners can edit playlist settings, autosave descriptions, move or remove songs, and delete playlists in View Details.
+- Format, lint, type checking, 348 tests, and the production build passed. The browser check covered autosave on close, rollback, renaming, visibility, reorder persistence, search, song removal, and deletion.
+- The review fixes make reopening wait for pending writes and discard pending edits on deletion.
+- Squash-merged `codex/task-31-edit-playlists` into local `agent/build`.
+
+---

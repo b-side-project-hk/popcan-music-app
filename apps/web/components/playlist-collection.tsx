@@ -8,7 +8,7 @@ function PlaylistCollection({
   viewMode,
   showSaveButton = true,
   showAddButton = false,
-  canEdit = true,
+  canEdit = false,
   onSavedChange,
 }: {
   playlists: ListedPlaylist[]
