@@ -7,7 +7,11 @@ import {
   REVIEW_SORTS,
   type ReviewPage,
 } from "@workspace/shared/schemas/reviews"
-import type { MyReview, ReviewsResponse } from "@workspace/shared/types"
+import type {
+  MyDraft,
+  MyReview,
+  ReviewsResponse,
+} from "@workspace/shared/types"
 import { MediaGridMore } from "@/components/media-grid-more"
 import { ReviewCard } from "@/components/review-card"
 import { SortByButton } from "@/components/sort-by-button"
@@ -20,12 +24,14 @@ function Reviews({
   target,
   first,
   myReview,
+  myDraft,
   media,
 }: {
   target: MarkTarget
   // The first page by popularity, read on the server.
   first: ReviewsResponse
   myReview: MyReview | null
+  myDraft: MyDraft | null
   media: { title: string; imageUrl: string | null }
 }) {
   const text = useText()
@@ -111,9 +117,11 @@ function Reviews({
       </div>
 
       <YourRating
-        review={myReview}
+        target={target}
         media={media}
-        onDeleted={() => reload(sort)}
+        myReview={myReview}
+        myDraft={myDraft}
+        onChanged={() => reload(sort)}
       />
 
       {reviews.length > 0 ? (

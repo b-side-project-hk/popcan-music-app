@@ -1659,3 +1659,66 @@ None
 None
 
 ---
+
+
+## [2026-12-21T11:02:47+01:00] TASK-00026 / Attempt 1
+
+### Execution
+- Task: TASK-00026
+- Attempt: 1
+- Session ID: 9436e763-4e54-42c5-b3c1-91bd75329170
+- Started: 2026-12-21T10:49:20+01:00
+- Finished: 2026-12-21T11:02:47+01:00
+- Estimated cost: 1.14 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET and PUT /api/me/drafts and DELETE /api/me/drafts/:id. Song and album data now return the user's draft in myDraft.
+- The write review panel on song and album pages now saves drafts, publishes and edits reviews, and shows the new list and average rating without a reload.
+- The panel has three visibility choices, a text box that grows and shrinks, and English and 繁體中文 text. I split it into smaller files.
+- Format, lint, typecheck, tests and build passed. Lint still shows 3 warnings in auth.ts, a file I did not change.
+- In a browser, on a song page in English, I checked the sign-in popup, draft save, failed close, save on close, publish, edit and the average rating. I did not open an album page or check the panel in Chinese.
+- The browser test used the demo1 account on your dev database. I removed the test review and draft, and set the account language back to zh-Hant.
+
+### Decisions made (different from the plan)
+- If saving fails while closing, the panel stays open with an error. Closing again discards the changes, so the user is not stuck.
+- A clicked star that differs from the saved rating counts as an unsaved change, so closing the panel saves a draft.
+- If the user clears a text-only draft and closes, the old draft stays, because there is nothing to save.
+- The panel opened from the profile 'Add' button still saves nothing. It does not load the existing draft or review, so saving could overwrite them. TASK-00027 should connect it.
+- PATCH does not delete drafts, so the panel calls DELETE after it. If that delete fails, the panel shows an error and Publish can be tried again. The review is already changed at that point.
+- Renamed parseReviewId to parseUuid, because draft IDs use it too.
+- The draft list query is in review-list.ts, not drafts.ts, to avoid an import cycle that broke the build.
+
+### To try by hand with real services
+- No new .env keys or external services.
+- On an album page, click a star, save a draft, reopen it and publish.
+- Set the language to 繁體中文 and read the panel text.
+- Browser console: the header logs a Base UI 'native button' error. It comes from header code this task did not change.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00026-write-reviews
+- Commit(s) on the branch: 7826d88
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

@@ -80,6 +80,7 @@ export default async function AlbumPage({
         target={{ albumId: album.id }}
         first={reviews}
         myReview={album.myReview}
+        myDraft={album.myDraft}
         media={{ title: album.title, imageUrl: album.imageUrl }}
       />
     </main>

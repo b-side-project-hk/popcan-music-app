@@ -12,7 +12,7 @@ function SelectSongDrawerContent() {
   const [selectedSong, setSelectedSong] = useState<SongSummary | null>(null)
 
   if (selectedSong) {
-    return <WriteReviewDrawerContent song={selectedSong} />
+    return <WriteReviewDrawerContent media={selectedSong} />
   }
 
   return (

@@ -139,6 +139,25 @@ export const zhHant: Text = {
     cancel: "取消",
     deleteFailed: "無法刪除，請再試一次。",
   },
+  writeReview: {
+    rate: "評分",
+    decrease: "降低評分",
+    increase: "提高評分",
+    review: "評論",
+    placeholder: "分享你的想法",
+    expand: "放大文字框",
+    shrink: "縮小文字框",
+    chooseVisibility: "選擇誰可以看到",
+    saveDraft: "儲存為草稿",
+    publish: "發佈",
+    saveFailed: "儲存失敗，請再試一次。",
+    closeFailed: "草稿儲存失敗。再次關閉將捨棄你的變更。",
+  },
+  visibility: {
+    public: "公開",
+    followers: "我的追蹤者",
+    only_me: "只有我",
+  },
   artist: {
     roles: {
       Vocal: "主唱",

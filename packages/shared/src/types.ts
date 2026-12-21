@@ -78,6 +78,18 @@ export type MyReview = {
   visibility: Visibility
 }
 
+export type MyDraft = {
+  id: string
+  rating: number | null
+  text: string | null
+  visibility: Visibility
+}
+
+export type UserDraft = MyDraft & {
+  media: UserReview["media"]
+  updatedAt: string
+}
+
 export type Song = {
   id: number
   title: string
@@ -92,7 +104,7 @@ export type Song = {
   isListened: boolean
   credits: Credit[]
   myReview: MyReview | null
-  myDraft: MyReview | null
+  myDraft: MyDraft | null
 }
 
 export type AlbumTrack = {
@@ -116,7 +128,7 @@ export type Album = {
   isListened: boolean
   tracks: AlbumTrack[]
   myReview: MyReview | null
-  myDraft: MyReview | null
+  myDraft: MyDraft | null
 }
 
 export type ArtistRole = {
