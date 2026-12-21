@@ -1,9 +1,12 @@
 "use client"
 
-import { useContext, useRef, useState } from "react"
-import { X } from "lucide-react"
+import { useRef, useState } from "react"
 
-import { SUGGESTED_GENRES } from "@workspace/shared/mock-data"
+import {
+  MAX_INTEREST_LENGTH,
+  MAX_INTERESTS,
+  updateMeSchema,
+} from "@workspace/shared/schemas/me"
 import {
   ComboboxItem,
   ComboboxList,
@@ -13,16 +16,38 @@ import {
 } from "@workspace/ui/components/combobox-popup"
 import {
   Combobox,
-  ComboboxChip,
-  ComboboxChipRemove,
-  ComboboxChips,
   ComboboxInput,
   ComboboxInputGroup,
 } from "@workspace/ui/components/combobox"
-import { InterestsContext } from "@/components/interests-provider"
+import { SettingsError } from "@/components/settings-field"
+import { SettingsInterestChips } from "@/components/settings-interest-chips"
+import { useText } from "@/components/text-provider"
 
-function SettingsInterestsField() {
-  const [selectedGenres, setSelectedGenres] = useContext(InterestsContext)
+// Saved as text, so the names are the same in every language.
+const SUGGESTED_GENRES = [
+  "Pop",
+  "Hip-Hop",
+  "R&B",
+  "Rock",
+  "Indie",
+  "Electronic",
+  "Jazz",
+  "Classical",
+  "Country",
+  "K-Pop",
+]
+
+function SettingsInterestsField({
+  value: selectedGenres,
+  invalid,
+  onChange,
+}: {
+  value: string[]
+  invalid?: boolean
+  onChange: (interests: string[]) => void
+}) {
+  const text = useText().settings
+  const [addError, setAddError] = useState("")
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const highlightedGenre = useRef<string | undefined>(undefined)
@@ -37,25 +62,43 @@ function SettingsInterestsField() {
       ? [...SUGGESTED_GENRES, typedGenre]
       : SUGGESTED_GENRES
 
+  // Refuses a list that breaks the limits, and says why.
+  function changeGenres(next: string[]) {
+    if (updateMeSchema.shape.interests.safeParse(next).success) {
+      setAddError("")
+      onChange(next)
+    } else if (next.length > MAX_INTERESTS) {
+      setAddError(text.tooManyInterests.replace("{max}", String(MAX_INTERESTS)))
+    } else {
+      setAddError(
+        text.interestTooLong.replace("{max}", String(MAX_INTEREST_LENGTH))
+      )
+    }
+  }
+
   function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key !== "Enter" || highlightedGenre.current || !typedGenre) return
-    setSelectedGenres((prev) =>
-      prev.includes(typedGenre) ? prev : [...prev, typedGenre]
-    )
+    if (!selectedGenres.includes(typedGenre)) {
+      changeGenres([...selectedGenres, typedGenre])
+    }
     setQuery("")
     setOpen(false)
   }
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[14px] font-medium text-am-label">Interests</span>
+      <span className="text-[14px] font-medium text-am-label">
+        {text.interests}
+      </span>
 
       <Combobox
         items={genres}
         multiple
         value={selectedGenres}
-        onValueChange={(value) => {
-          setSelectedGenres(value)
+        onValueChange={(value, details) => {
+          // Escape would otherwise remove every interest at once.
+          if (details.reason === "escape-key") return details.cancel()
+          changeGenres(value)
           setOpen(false)
         }}
         inputValue={query}
@@ -69,35 +112,17 @@ function SettingsInterestsField() {
         <ComboboxInputGroup className="min-h-11 rounded-lg border-none bg-am-fill px-3 focus-within:border-none focus-within:ring-0">
           <ComboboxInput
             onKeyDown={handleInputKeyDown}
-            placeholder="Search or add an interest"
-            aria-label="Interests"
+            placeholder={text.interestsPlaceholder}
+            aria-label={text.interests}
             className="text-[14px] text-am-label placeholder:text-am-secondary-label"
           />
         </ComboboxInputGroup>
 
-        <ComboboxChips
-          className="flex min-h-14 flex-wrap content-start items-center gap-1.5"
-          aria-label={
-            selectedGenres.length > 0 ? "Selected interests" : undefined
-          }
-        >
-          {selectedGenres.map((genre) => (
-            <ComboboxChip
-              key={genre}
-              aria-label={genre}
-              aria-description="Press Backspace or Delete to remove"
-              className="gap-1 rounded-full bg-black/[0.055] px-3 py-1 text-[13px] font-medium text-am-red"
-            >
-              {genre}
-              <ComboboxChipRemove
-                aria-label={`Remove ${genre}`}
-                className="text-am-red"
-              >
-                <X className="size-3.5" strokeWidth={2.4} />
-              </ComboboxChipRemove>
-            </ComboboxChip>
-          ))}
-        </ComboboxChips>
+        <SettingsError
+          message={addError || (invalid ? text.interestsError : undefined)}
+        />
+
+        <SettingsInterestChips interests={selectedGenres} />
 
         <ComboboxPortal>
           <ComboboxPositioner>

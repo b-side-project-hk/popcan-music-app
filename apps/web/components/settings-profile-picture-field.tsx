@@ -9,8 +9,10 @@ import {
   AvatarImage,
 } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
+import { useText } from "@/components/text-provider"
 
 function SettingsProfilePictureField() {
+  const text = useText().settings
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
@@ -34,7 +36,7 @@ function SettingsProfilePictureField() {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-[14px] font-medium text-am-label">
-        Profile picture
+        {text.picture}
       </span>
       <div className="flex items-center justify-between gap-4">
         <Avatar className="size-16">
@@ -54,7 +56,7 @@ function SettingsProfilePictureField() {
             onClick={() => fileInputRef.current?.click()}
             className="h-9 rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label"
           >
-            Upload
+            {text.upload}
           </Button>
           <Button
             type="button"
@@ -64,7 +66,7 @@ function SettingsProfilePictureField() {
             onClick={handleRemovePhoto}
             className="h-9 rounded-full px-4 text-[13.5px] font-semibold text-destructive hover:bg-destructive/10"
           >
-            Remove
+            {text.remove}
           </Button>
         </div>
         <input
@@ -72,7 +74,7 @@ function SettingsProfilePictureField() {
           type="file"
           accept="image/*"
           onChange={handleFileChange}
-          aria-label="Upload profile picture"
+          aria-label={text.uploadPicture}
           className="hidden"
         />
       </div>

@@ -207,6 +207,7 @@ describe("PATCH /api/me", () => {
     ],
     ["fake date", { dateOfBirth: "2000-02-31" }],
     ["future date", { dateOfBirth: "2999-01-01" }],
+    ["impossible month", { dateOfBirth: "2000-13-01" }],
     [
       "too many interests",
       { interests: Array.from({ length: 11 }, (_, i) => `i${i}`) },

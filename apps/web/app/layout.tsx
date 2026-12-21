@@ -6,7 +6,6 @@ import { getRequestLanguage } from "@/lib/language"
 import "@workspace/ui/globals.css"
 import { AppShell } from "@/components/app-shell"
 import { FeedbackProvider } from "@/components/feedback-provider"
-import { InterestsProvider } from "@/components/interests-provider"
 import { TextProvider } from "@/components/text-provider"
 import { UserProvider } from "@/components/user-provider"
 import { getSessionUser } from "@/lib/session"
@@ -46,9 +45,7 @@ export default async function RootLayout({
         <TextProvider text={getText(language)}>
           <UserProvider user={user}>
             <FeedbackProvider>
-              <InterestsProvider>
-                <AppShell>{children}</AppShell>
-              </InterestsProvider>
+              <AppShell>{children}</AppShell>
             </FeedbackProvider>
           </UserProvider>
         </TextProvider>
