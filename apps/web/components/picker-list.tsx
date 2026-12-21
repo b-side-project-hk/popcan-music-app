@@ -6,6 +6,34 @@ import { Search } from "lucide-react"
 import { Input } from "@workspace/ui/components/input"
 import { useText } from "@/components/text-provider"
 
+const SEARCH_DELAY_MS = 250
+
+function PickerSearch({
+  query,
+  onQueryChange,
+}: {
+  query: string
+  onQueryChange: (query: string) => void
+}) {
+  const text = useText().search
+
+  return (
+    <div className="relative">
+      <Search
+        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-am-secondary-label"
+        strokeWidth={2.2}
+      />
+      <Input
+        value={query}
+        onValueChange={onQueryChange}
+        placeholder={text.placeholder}
+        aria-label={text.placeholder}
+        className="h-11 rounded-full border-none bg-am-fill pr-4 pl-10 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
+      />
+    </div>
+  )
+}
+
 function PickerList<T>({
   items,
   getKey,
@@ -31,7 +59,6 @@ function PickerList<T>({
   searchClassName?: string
   listClassName?: string
 }) {
-  const text = useText().search
   const [ownQuery, setOwnQuery] = useState("")
   const query = parentQuery ?? ownQuery
 
@@ -43,19 +70,10 @@ function PickerList<T>({
   return (
     <>
       <div className={searchClassName}>
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-am-secondary-label"
-            strokeWidth={2.2}
-          />
-          <Input
-            value={query}
-            onValueChange={onQueryChange ?? setOwnQuery}
-            placeholder={text.placeholder}
-            aria-label={text.placeholder}
-            className="h-11 rounded-full border-none bg-am-fill pr-4 pl-10 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
-          />
-        </div>
+        <PickerSearch
+          query={query}
+          onQueryChange={onQueryChange ?? setOwnQuery}
+        />
       </div>
 
       {filters}
@@ -75,4 +93,4 @@ function PickerList<T>({
   )
 }
 
-export { PickerList }
+export { PickerList, PickerSearch, SEARCH_DELAY_MS }

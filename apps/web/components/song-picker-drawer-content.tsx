@@ -8,6 +8,7 @@ import {
 } from "@workspace/ui/components/toggle-group"
 import { Artwork } from "@/components/artwork"
 import { PickerDrawerContent } from "@/components/picker-drawer-content"
+import { SEARCH_DELAY_MS } from "@/components/picker-list"
 import {
   loadPickerItems,
   PICKER_TABS,
@@ -15,8 +16,6 @@ import {
   type PickerTab,
 } from "@/components/song-picker-items"
 import { useText } from "@/components/text-provider"
-
-const SEARCH_DELAY_MS = 250
 
 function SongPickerDrawerContent({
   title,
