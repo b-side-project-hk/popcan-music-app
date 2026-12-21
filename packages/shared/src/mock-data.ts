@@ -687,10 +687,6 @@ export const PLAYLISTS: Playlist[] = [
   },
 ]
 
-export function getPlaylistById(id: string): Playlist | undefined {
-  return PLAYLISTS.find((playlist) => playlist.id === id)
-}
-
 const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] =
   FOLLOWING as [UserRef, UserRef, UserRef, UserRef, UserRef]
 

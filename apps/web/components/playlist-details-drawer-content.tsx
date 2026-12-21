@@ -12,17 +12,13 @@ import {
 } from "@workspace/ui/components/accordion"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
-import {
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@workspace/ui/components/dropdown-menu"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
-import { Artwork } from "@/components/artwork"
 import { DrawerShell } from "@/components/drawer-shell"
-import { MoreOptionsButton } from "@/components/more-options-button"
-import { PickerList } from "@/components/picker-list"
 import { PlaylistArtwork } from "@/components/playlist-artwork"
+import { PlaylistDescription } from "@/components/playlist-description"
+import { PlaylistDrawerSongs } from "@/components/playlist-drawer-songs"
+import { useText } from "@/components/text-provider"
 
 const DESCRIPTION_MAX_LENGTH = 250
 
@@ -30,19 +26,22 @@ const FIELD_CLASS =
   "h-auto rounded-lg border-none bg-am-fill px-3.5 py-2.5 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
 
 function PlaylistDetailsDrawerContent({
+  playlistId,
   title,
   imageUrl,
   description,
   songs,
   canEdit = true,
 }: {
+  playlistId: string
   title: string
   imageUrl: string | null
-  description: string
+  description?: string
   songs: SongSummary[]
   canEdit?: boolean
 }) {
-  const [descriptionValue, setDescriptionValue] = useState(description)
+  const [descriptionValue, setDescriptionValue] = useState(description ?? "")
+  const text = useText().playlists
 
   return (
     <DrawerShell
@@ -75,73 +74,36 @@ function PlaylistDetailsDrawerContent({
       <div className="flex-1 overflow-y-auto px-8">
         <Accordion multiple defaultValue={["Songs"]}>
           <AccordionItem value="Description">
-            <AccordionTrigger>Description</AccordionTrigger>
+            <AccordionTrigger>{text.description}</AccordionTrigger>
             <AccordionPanel>
-              <label className="flex flex-col gap-1.5">
-                <span className="sr-only">Description</span>
-                <Textarea
-                  value={descriptionValue}
-                  onChange={
-                    canEdit
-                      ? (e) => setDescriptionValue(e.target.value)
-                      : undefined
-                  }
-                  readOnly={!canEdit}
-                  maxLength={DESCRIPTION_MAX_LENGTH}
-                  aria-label="Description"
-                  rows={3}
-                  className={FIELD_CLASS}
-                />
-                {canEdit ? (
+              {canEdit ? (
+                <label className="flex flex-col gap-1.5">
+                  <span className="sr-only">{text.description}</span>
+                  <Textarea
+                    value={descriptionValue}
+                    onChange={(e) => setDescriptionValue(e.target.value)}
+                    maxLength={DESCRIPTION_MAX_LENGTH}
+                    aria-label={text.description}
+                    rows={3}
+                    className={FIELD_CLASS}
+                  />
                   <span className="self-end text-[12px] text-am-secondary-label">
                     {descriptionValue.length}/{DESCRIPTION_MAX_LENGTH}
                   </span>
-                ) : null}
-              </label>
+                </label>
+              ) : (
+                <PlaylistDescription
+                  playlistId={playlistId}
+                  description={description}
+                />
+              )}
             </AccordionPanel>
           </AccordionItem>
 
           <AccordionItem value="Songs">
-            <AccordionTrigger>Songs</AccordionTrigger>
+            <AccordionTrigger>{text.songs}</AccordionTrigger>
             <AccordionPanel>
-              <PickerList
-                items={songs}
-                getKey={(song) => String(song.id)}
-                matchesQuery={(song, q) =>
-                  song.title.toLowerCase().includes(q) ||
-                  song.artist.toLowerCase().includes(q)
-                }
-                emptyMessage="No songs found."
-                searchClassName=""
-                listClassName="flex flex-col"
-                renderItem={(song) => (
-                  <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
-                    <Artwork
-                      imageUrl={song.imageUrl}
-                      className="size-12 rounded-[8px]"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
-                        {song.title}
-                      </p>
-                      <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
-                        {song.artist}
-                      </p>
-                    </div>
-                    <MoreOptionsButton label={`More options for ${song.title}`}>
-                      <DropdownMenuItem>View this song</DropdownMenuItem>
-                      {canEdit ? (
-                        <>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive">
-                            Remove
-                          </DropdownMenuItem>
-                        </>
-                      ) : null}
-                    </MoreOptionsButton>
-                  </div>
-                )}
-              />
+              <PlaylistDrawerSongs songs={songs} canEdit={canEdit} />
             </AccordionPanel>
           </AccordionItem>
         </Accordion>

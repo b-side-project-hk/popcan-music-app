@@ -1,14 +1,18 @@
-import { Bookmark, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 
 import type { SongSummary } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
-import { BurstToggleButton } from "@/components/burst-toggle-button"
 import { PlaylistDetailsDrawerContent } from "@/components/playlist-details-drawer-content"
+import { SaveButton } from "@/components/save-button"
+import { useText } from "@/components/text-provider"
 
 function PlaylistActions({
+  playlistId,
   title,
+  isSaved,
+  onSavedChange,
   imageUrl,
   description,
   songs,
@@ -16,24 +20,28 @@ function PlaylistActions({
   showAddButton = false,
   canEdit = true,
 }: {
+  playlistId: string
   title: string
+  isSaved: boolean
+  onSavedChange?: (playlistId: string, saved: boolean) => void
   imageUrl: string | null
-  description: string
+  description?: string
   songs: SongSummary[]
   showSaveButton?: boolean
   showAddButton?: boolean
   canEdit?: boolean
 }) {
+  const text = useText().playlists
+
   return (
     <div className="flex items-center gap-2">
       {showSaveButton ? (
-        <BurstToggleButton
-          icon={<Bookmark />}
-          activeLabel={`Remove ${title} from saved`}
-          inactiveLabel={`Save ${title}`}
-          size="sm"
-          variant="outline"
-          className="bg-white"
+        <SaveButton
+          playlistId={playlistId}
+          name={title}
+          isSaved={isSaved}
+          variant="card"
+          onChange={(saved) => onSavedChange?.(playlistId, saved)}
         />
       ) : null}
       {showAddButton ? (
@@ -64,9 +72,10 @@ function PlaylistActions({
             />
           }
         >
-          View Details
+          {text.viewDetails}
         </DialogTrigger>
         <PlaylistDetailsDrawerContent
+          playlistId={playlistId}
           title={title}
           imageUrl={imageUrl}
           description={description}
