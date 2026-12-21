@@ -153,6 +153,18 @@ export const en = {
     closeFailed:
       "Couldn't save your draft. Close again to discard your changes.",
   },
+  myReviews: {
+    tabs: { written: "Written", liked: "Liked", draft: "Draft" },
+    noWritten: "You haven't written any reviews yet.",
+    noLiked: "You haven't liked any reviews yet.",
+    noDrafts: "You don't have any draft reviews yet.",
+    noLikes: "No likes yet",
+    oneLike: "1 like",
+    likes: "{count} likes",
+    selectPanel: "Select a song / album",
+    writeFor: "Write a review for {title}",
+    deleteDraft: "Delete the draft of {title}",
+  },
   visibility: {
     public: "Public",
     followers: "My followers",

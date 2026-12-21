@@ -1722,3 +1722,65 @@ None
 None
 
 ---
+
+
+## [2026-12-21T11:14:28+01:00] TASK-00027 / Attempt 1
+
+### Execution
+- Task: TASK-00027
+- Attempt: 1
+- Session ID: ee0cc3c6-9e4b-4023-808e-9c5707bb8003
+- Started: 2026-12-21T11:02:51+01:00
+- Finished: 2026-12-21T11:14:28+01:00
+- Estimated cost: 1.05 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The My Reviews page now shows real data in the "Written", "Liked" and "Draft" tabs, in English and 繁體中文.
+- "Written" and "Liked" sort by popularity or newest and load more on scroll. A click on a row opens the song or album.
+- A draft opens the write review panel and can be deleted. "Add" searches songs and albums, and the pencil opens the panel, with the existing review if there is one. Closing the panel saves a draft.
+- Publishing, saving and deleting update the tabs without a reload. I removed the unused liked-reviews mock data and its type.
+- Format, lint, typecheck, test (262 tests) and build pass. Lint still shows 4 warnings in files this task did not change.
+- In a browser on a production build I checked load more, the sort request, opening a draft, saving, publishing and deleting drafts, a reviewed song and row clicks. I split one row component into its own file afterwards and did not repeat the browser check.
+
+### Decisions made (different from the plan)
+- The panel calls GET /api/songs/:id or /api/albums/:id to find the user's review and draft. docs/005-api-routes.md does not list profile/reviews as a user of these endpoints.
+- Deleting a draft has no "are you sure?" step, because the task and docs do not ask for one. A deleted draft cannot be restored.
+- The sort goes back to "Popularity" when you switch tabs.
+- "Newest" on "Liked" uses the date the review was written, not the date you liked it. That is how the existing endpoint works.
+- The commit has no Co-Authored-By line, following your saved preference.
+- Review was skipped (review=off).
+
+### To try by hand with real services
+- No external services or new .env keys are involved.
+- Open /profile/reviews in English and check the wording, then check the 繁體中文 tab names (已發佈, 喜歡, 草稿).
+- Pick an album with "Add" and publish a review. The browser check only published a song review.
+- `pnpm dev` crashed once during the check with an internal Turbopack panic (Next.js 16.3.3). Restart it if that happens to you.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00027-my-reviews-page
+- Commit(s) on the branch: d64617f
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

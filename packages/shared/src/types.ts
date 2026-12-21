@@ -170,10 +170,6 @@ export type ProfileReview = MediaRef & {
   likes: number
 }
 
-export type LikedReview = ProfileReview & {
-  reviewer: string
-}
-
 export type UserProfile = UserRef & {
   description: string
   isFollowing: boolean

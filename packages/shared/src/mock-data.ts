@@ -4,7 +4,6 @@ import type {
   ArtistRef,
   Credit,
   FeedItem,
-  LikedReview,
   MediaItem,
   MediaRef,
   NotificationItem,
@@ -614,27 +613,9 @@ function profileReviewOf(
   return { ...mediaRefOf(media, mediaType), rating, text, likes }
 }
 
-function likedReviewOf(
-  media: Song | Album,
-  mediaType: "Song" | "Album",
-  review: Review
-): LikedReview {
-  return {
-    ...profileReviewOf(
-      media,
-      mediaType,
-      review.rating,
-      review.text,
-      review.likeCount
-    ),
-    reviewer: review.user.name,
-  }
-}
-
 const midnightGlowSong = getSongById(101)!
 const electricBloomSong = getSongById(102)!
 const neonTideSong = getSongById(103)!
-const stupidSong = getSongById(100)!
 const dandelionAlbum = getAlbumById(20)!
 
 export const WRITTEN_REVIEWS: ProfileReview[] = [
@@ -659,13 +640,6 @@ export const WRITTEN_REVIEWS: ProfileReview[] = [
     "Perfect summer single, the hook is impossible to get out of your head.",
     5
   ),
-]
-
-export const LIKED_REVIEWS: LikedReview[] = [
-  likedReviewOf(dandelionAlbum, "Album", getReviews("album", 20)[0]!),
-  likedReviewOf(neonTideSong, "Song", getReviews("song", 103)[0]!),
-  likedReviewOf(electricBloomSong, "Song", getReviews("song", 102)[0]!),
-  likedReviewOf(stupidSong, "Song", getReviews("song", 100)[1]!),
 ]
 
 export const PLAYLISTS: Playlist[] = [

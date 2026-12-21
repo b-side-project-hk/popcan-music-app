@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { useText } from "@/components/text-provider"
+import type { WriteReviewHandle } from "@/components/write-review-drawer-content"
 
 import { AddDrawerContent } from "./add-drawer-content"
 import { FollowMemberDrawerContent } from "./community/follow-member-drawer-content"
@@ -66,6 +67,9 @@ function AddButton() {
   const text = useText().media
   const pathname = usePathname()
   const [instanceKey, setInstanceKey] = useState(0)
+  const [open, setOpen] = useState(false)
+  // Set while the write review panel is open. It saves a draft before closing.
+  const writeReviewRef = useRef<WriteReviewHandle>(null)
   const isLikedSongs = pathname.startsWith("/profile/liked-songs")
   const isListenedSongs = pathname.startsWith("/profile/listened-songs")
   const isCommunity = pathname.startsWith("/profile/community")
@@ -74,6 +78,14 @@ function AddButton() {
 
   return (
     <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && writeReviewRef.current) {
+          writeReviewRef.current.requestClose()
+        } else {
+          setOpen(next)
+        }
+      }}
       onOpenChangeComplete={(open) => !open && setInstanceKey((key) => key + 1)}
     >
       <DialogTrigger
@@ -95,7 +107,11 @@ function AddButton() {
       ) : isCommunity ? (
         <FollowMemberDrawerContent key={instanceKey} />
       ) : isReviews ? (
-        <SelectSongDrawerContent key={instanceKey} />
+        <SelectSongDrawerContent
+          key={instanceKey}
+          writeReviewRef={writeReviewRef}
+          onClose={() => setOpen(false)}
+        />
       ) : isPlaylists ? (
         <CreatePlaylistDrawerContent key={instanceKey} />
       ) : (
