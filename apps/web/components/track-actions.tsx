@@ -19,7 +19,7 @@ function TrackActions({
   const text = useText().song
 
   return (
-    <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+    <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 any-pointer-coarse:opacity-100">
       <FavoriteButton target={{ songId }} isLiked={isLiked} />
       <AddToPlaylistMenu
         songIds={[songId]}

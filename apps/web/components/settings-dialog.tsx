@@ -50,8 +50,8 @@ function SettingsDialogContent({ initialTab }: { initialTab?: SettingsTab }) {
   const text = useText().settings
 
   return (
-    <DialogContent className="h-[80vh] max-h-[640px] w-[90vw] max-w-3xl">
-      <div className="border-b border-black/[0.07] px-8 py-6">
+    <DialogContent className="h-[90dvh] max-h-[640px] w-[calc(100vw-2rem)] max-w-3xl overflow-hidden sm:h-[80dvh]">
+      <div className="shrink-0 border-b border-black/[0.07] px-4 py-3 sm:px-8 sm:py-6">
         <DialogTitle>{text.title}</DialogTitle>
       </div>
       <SettingsLoader initialTab={initialTab} />

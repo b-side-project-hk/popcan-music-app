@@ -16,7 +16,7 @@ const PAGE_SIZE = 3
 // Buttons float on the card's own edge, vertically centered on the 2nd song row.
 const NAV_BUTTON_CENTER_Y = 155
 const NAV_BUTTON_VISIBILITY =
-  "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+  "opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 any-pointer-coarse:opacity-100"
 
 function PlaylistCard({
   id,

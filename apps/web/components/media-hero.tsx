@@ -59,7 +59,7 @@ function MediaHero({
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <h1 className="text-[44px] leading-[1.05] font-bold tracking-[-0.02em] text-am-label sm:text-[56px]">
+        <h1 className="text-[44px] leading-[1.05] font-bold tracking-[-0.02em] wrap-anywhere text-am-label sm:text-[56px]">
           {title}
         </h1>
 
@@ -117,7 +117,7 @@ function MediaHero({
           <ListenedButton target={target} isListened={isListened} size="lg" />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <PlayButton
             title={title}
             artist={artistNames}

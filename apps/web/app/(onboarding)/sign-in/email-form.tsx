@@ -140,7 +140,7 @@ export function EmailForm({ initialError }: { initialError: string }) {
             type="button"
             onClick={forgotPassword}
             disabled={busy}
-            className="self-start text-sm text-muted-foreground hover:text-foreground"
+            className="self-start text-sm text-muted-foreground hover:text-foreground any-pointer-coarse:min-h-10"
           >
             {text.forgotPassword}
           </button>

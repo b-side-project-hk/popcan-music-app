@@ -53,7 +53,7 @@ function SearchView({
       </div>
 
       {shown.length === 0 ? (
-        <p className="pt-4 text-[14px] text-am-secondary-label">
+        <p className="pt-4 text-[14px] wrap-anywhere text-am-secondary-label">
           {text.noResults.replace("{query}", () => query)}
         </p>
       ) : null}

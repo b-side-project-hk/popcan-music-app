@@ -2,6 +2,7 @@ import type { Text } from "@workspace/shared/i18n"
 
 export const zhHant: Text = {
   header: {
+    navigation: "導覽",
     toggleSidebar: "切換側邊欄",
     account: "帳戶",
     playlists: "播放清單",

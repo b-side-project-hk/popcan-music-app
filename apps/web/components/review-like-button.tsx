@@ -79,7 +79,7 @@ function ReviewLikeButton({
       aria-pressed={liked}
       onClick={handleClick}
       className={cn(
-        "flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-red",
+        "flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-red any-pointer-coarse:min-h-10",
         liked && "text-am-red"
       )}
     >

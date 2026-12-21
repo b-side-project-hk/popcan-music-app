@@ -26,7 +26,7 @@ function ReviewRatingField({
       <span className="text-[13.5px] font-medium text-am-label/70">
         {text.rate}
       </span>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <StarRatingInput rating={rating} onChange={onChange} />
         <div className="flex items-center gap-2">
           <Button

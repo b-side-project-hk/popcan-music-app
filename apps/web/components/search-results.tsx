@@ -33,7 +33,7 @@ function SearchResults({
 
   if (!results) {
     return (
-      <div className="rounded-lg bg-popover p-4 text-center text-[13px] text-am-secondary-label shadow-md ring-1 ring-foreground/10">
+      <div className="rounded-lg bg-popover p-4 text-center text-[13px] wrap-anywhere text-am-secondary-label shadow-md ring-1 ring-foreground/10">
         {text.failed}
       </div>
     )
@@ -43,14 +43,14 @@ function SearchResults({
 
   if (!hasResults) {
     return (
-      <div className="rounded-lg bg-popover p-4 text-center text-[13px] text-am-secondary-label shadow-md ring-1 ring-foreground/10">
+      <div className="rounded-lg bg-popover p-4 text-center text-[13px] wrap-anywhere text-am-secondary-label shadow-md ring-1 ring-foreground/10">
         {text.noResults.replace("{query}", query)}
       </div>
     )
   }
 
   return (
-    <div className="max-h-[70vh] overflow-y-auto rounded-lg bg-popover p-2 shadow-md ring-1 ring-foreground/10">
+    <div className="max-h-[70dvh] overflow-y-auto overscroll-contain rounded-lg bg-popover p-2 shadow-md ring-1 ring-foreground/10">
       {SEARCH_TYPES.filter((type) => results[type].length > 0).map((type) => (
         <ResultSection key={type} label={text.filters[type]}>
           <SearchRows type={type} results={results} onSelect={onSelect} />

@@ -63,12 +63,12 @@ export default async function PlaylistPage({
           </p>
 
           {playlist.description ? (
-            <p className="max-w-xl text-[15px] leading-[1.55] whitespace-pre-line text-am-secondary-label">
+            <p className="max-w-xl text-[15px] leading-[1.55] wrap-anywhere whitespace-pre-line text-am-secondary-label">
               {playlist.description}
             </p>
           ) : null}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Playing comes after the MVP. */}
             <Button
               type="button"

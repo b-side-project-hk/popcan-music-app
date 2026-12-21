@@ -33,6 +33,7 @@ function SearchBar() {
   } | null>(null)
   const [failed, setFailed] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const term = query.trim()
 
   useEffect(() => {
@@ -66,15 +67,15 @@ function SearchBar() {
   useEffect(() => {
     if (!isOpen) return
 
-    function handlePointerDown(event: MouseEvent) {
+    function handlePointerDown(event: PointerEvent) {
       const target = event.target as HTMLElement
       if (containerRef.current?.contains(target)) return
       if (target.closest('[data-slot="dropdown-menu-content"]')) return
       setIsOpen(false)
     }
 
-    document.addEventListener("mousedown", handlePointerDown)
-    return () => document.removeEventListener("mousedown", handlePointerDown)
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
   }, [isOpen])
 
   function handleQueryChange(value: string) {
@@ -98,8 +99,16 @@ function SearchBar() {
   }
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-[520px]">
-      <div className="flex h-[38px] w-full items-center gap-1 rounded-full border border-black/[0.07] bg-am-fill pr-1.5 pl-1.5">
+    <div
+      ref={containerRef}
+      className="relative w-full max-w-[520px]"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen || event.defaultPrevented) return
+        searchRef.current?.focus()
+        setIsOpen(false)
+      }}
+    >
+      <div className="flex h-[38px] w-full items-center gap-1 rounded-full border border-black/[0.07] bg-am-fill px-1.5 any-pointer-coarse:h-12">
         <FilterDropdown
           value={text.filters[filter]}
           options={SEARCH_FILTERS.map((key) => text.filters[key])}
@@ -117,6 +126,7 @@ function SearchBar() {
             strokeWidth={2.2}
           />
           <Input
+            ref={searchRef}
             value={query}
             onValueChange={handleQueryChange}
             onFocus={() => setIsOpen(true)}
@@ -124,7 +134,7 @@ function SearchBar() {
             onKeyDown={handleKeyDown}
             placeholder={text.placeholder}
             aria-label={text.placeholder}
-            className="h-[30px] rounded-full border-none bg-transparent pr-8 pl-8 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
+            className="h-[30px] rounded-full border-none bg-transparent pr-8 pl-8 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0 any-pointer-coarse:h-10 any-pointer-coarse:pr-11 any-pointer-coarse:text-base"
           />
           {query ? (
             <Button

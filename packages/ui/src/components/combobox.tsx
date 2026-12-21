@@ -81,7 +81,7 @@ function ComboboxChipRemove({
     <ComboboxPrimitive.ChipRemove
       data-slot="combobox-chip-remove"
       className={cn(
-        "flex items-center justify-center rounded-sm outline-none hover:opacity-70",
+        "flex shrink-0 items-center justify-center rounded-sm outline-none hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:size-10",
         className
       )}
       {...props}

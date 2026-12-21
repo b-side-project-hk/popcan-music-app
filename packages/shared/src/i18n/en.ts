@@ -1,5 +1,6 @@
 export const en = {
   header: {
+    navigation: "Navigation",
     toggleSidebar: "Toggle sidebar",
     account: "Account",
     playlists: "Playlists",

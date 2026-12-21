@@ -17,7 +17,7 @@ function ToggleGroupItem({
     <TogglePrimitive
       data-slot="toggle-group-item"
       className={cn(
-        "rounded-full px-4 py-2 text-[14px] font-medium text-am-label transition-colors outline-none",
+        "rounded-full px-4 py-2 text-[14px] font-medium text-am-label transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring any-pointer-coarse:min-h-10 any-pointer-coarse:min-w-10",
         "bg-am-fill hover:bg-black/[0.06]",
         "data-[pressed]:bg-black/[0.055] data-[pressed]:text-am-red data-[pressed]:hover:bg-black/[0.055]",
         className

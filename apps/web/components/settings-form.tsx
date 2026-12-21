@@ -121,12 +121,12 @@ function SettingsForm({
 
   return (
     <>
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <SettingsTabs active={activeTab} onSelect={setActiveTab} />
 
         <fieldset
           disabled={status === "saving"}
-          className="min-w-0 flex-1 overflow-y-auto px-8 py-6"
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-8 sm:py-6"
         >
           {/* Stays mounted, so the crop is kept when the user switches tabs. */}
           <SettingsProfileTab

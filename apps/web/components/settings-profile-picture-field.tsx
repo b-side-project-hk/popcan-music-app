@@ -61,7 +61,7 @@ function SettingsProfilePictureField({
       <span className="text-[14px] font-medium text-am-label">
         {text.picture}
       </span>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
         {image && value?.startsWith("data:") ? (
           <SettingsPictureCropper
             key={image.src}
@@ -79,31 +79,29 @@ function SettingsProfilePictureField({
             )}
           </Avatar>
         )}
-        <div className="ml-auto flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => fileInputRef.current?.click()}
-            className="h-9 rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label"
-          >
-            {text.upload}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={!value}
-            onClick={() => {
-              setError(undefined)
-              setImage(undefined)
-              onChange(null)
-            }}
-            className="h-9 rounded-full px-4 text-[13.5px] font-semibold text-destructive hover:bg-destructive/10"
-          >
-            {text.remove}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => fileInputRef.current?.click()}
+          className="ml-auto h-9 rounded-full bg-white px-4 text-[13.5px] font-semibold text-am-label"
+        >
+          {text.upload}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!value}
+          onClick={() => {
+            setError(undefined)
+            setImage(undefined)
+            onChange(null)
+          }}
+          className="h-9 rounded-full px-4 text-[13.5px] font-semibold text-destructive hover:bg-destructive/10"
+        >
+          {text.remove}
+        </Button>
         <input
           ref={fileInputRef}
           type="file"

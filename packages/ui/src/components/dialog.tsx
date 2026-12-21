@@ -26,7 +26,7 @@ function DialogContent({
   side = "center",
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Popup> & {
-  side?: "center" | "right"
+  side?: "center" | "left" | "right"
 }) {
   return (
     <DialogPrimitive.Portal>
@@ -39,9 +39,11 @@ function DialogContent({
         className={cn(
           "fixed z-50 flex flex-col bg-white shadow-2xl outline-none",
           side === "center" &&
-            "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-2xl",
+            "top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl",
+          side === "left" &&
+            "inset-y-0 left-0 w-72 max-w-[calc(100vw-3rem)] transition-transform duration-300 ease-out data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full",
           side === "right" &&
-            "inset-y-0 right-0 left-auto h-full w-2/5 translate-x-0 rounded-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full",
+            "inset-y-0 right-0 w-full translate-x-0 transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full sm:w-lg lg:w-2/5 lg:min-w-md",
           className
         )}
         {...props}

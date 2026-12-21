@@ -22,7 +22,7 @@ function SettingsFooter({
   const text = useText().settings
 
   return (
-    <div className="flex items-center justify-end gap-2 border-t border-black/[0.07] px-8 py-4">
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-black/[0.07] px-4 py-3 sm:px-8 sm:py-4">
       <p
         role="status"
         className={cn(

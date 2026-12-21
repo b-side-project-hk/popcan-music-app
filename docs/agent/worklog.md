@@ -2496,3 +2496,15 @@ None
 None
 
 ---
+
+
+## TASK-00040 Phones and touch
+
+- Main and profile navigation share a slide-out menu below the desktop breakpoint. Choosing a link, tapping outside, or pressing Escape closes it. Escape returns focus to the menu button. Desktop navigation still collapses and shows link names on hover.
+- The header, settings, search suggestions, notifications, and side panels fit narrow screens. Touch devices show track and playlist controls without hover and get larger button targets. On touch, a full star opens the review panel, where the step buttons can adjust the rating by half a star.
+- `pnpm format`, `pnpm lint`, `pnpm test` (420 tests), and `pnpm typecheck` passed. Lint reported existing warnings.
+
+### Browser checks
+
+- Chrome checked 21 routes at 375, 768, and 1280 pixels in English and 繁體中文, signed out and as demo1. The checks covered Home, Songs, Song, Album, Artist, Playlists, Playlist Details, Social, Search, Member Profile, Not Found, My Playlists, Liked Songs, Listened Songs, My Reviews, Community, Sign In, Reset Password, Verify Code, Name, and Terms. Auth-protected routes redirected according to the test account's state. Name and Terms were checked as redirects with those sessions.
+- Interaction checks at all three widths covered the sidebar, search suggestions, notifications, settings, the five profile Add panels, playlist details and reorder controls, album track actions, the review panel, and the signed-out sign-in popup. The checks used keyboard navigation and emulated touch.

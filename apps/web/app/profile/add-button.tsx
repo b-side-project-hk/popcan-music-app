@@ -93,7 +93,7 @@ function AddButton() {
           <Button
             type="button"
             aria-label={text.add}
-            className="fixed right-6 bottom-6 z-40 h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90"
+            className="h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90 lg:fixed lg:right-6 lg:bottom-6 lg:z-40"
           />
         }
       >

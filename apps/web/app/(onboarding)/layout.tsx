@@ -8,7 +8,7 @@ export default async function OnboardingLayout({
   children: React.ReactNode
 }>) {
   return (
-    <main className="relative flex flex-1 flex-col items-center justify-center bg-[radial-gradient(90%_55%_at_50%_100%,color-mix(in_srgb,var(--am-red)_32%,transparent),color-mix(in_srgb,var(--am-red)_8%,transparent)_60%,transparent)] px-6 py-12">
+    <main className="relative flex flex-1 flex-col items-center justify-center bg-[radial-gradient(90%_55%_at_50%_100%,color-mix(in_srgb,var(--am-red)_32%,transparent),color-mix(in_srgb,var(--am-red)_8%,transparent)_60%,transparent)] px-6 pt-20 pb-12 sm:py-12">
       <LanguageSwitch current={await getRequestLanguage()} />
       {children}
     </main>

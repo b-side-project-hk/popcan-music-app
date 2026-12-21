@@ -98,7 +98,7 @@ function SettingsPictureCropper({
           <span className="right-0 bottom-0 border-r-2 border-b-2" />
         </div>
       </div>
-      <label className="flex min-w-24 flex-1 items-center gap-2 text-[13px] text-am-label">
+      <label className="flex min-w-20 flex-1 items-center gap-2 text-[13px] text-am-label">
         {text.zoom}
         <input
           type="range"
@@ -107,7 +107,7 @@ function SettingsPictureCropper({
           step={ZOOM_STEP}
           value={zoom}
           onChange={(e) => changeZoom(Number(e.target.value))}
-          className="min-w-0 flex-1 accent-am-red"
+          className="min-w-0 flex-1 accent-am-red any-pointer-coarse:min-h-10"
         />
       </label>
     </>

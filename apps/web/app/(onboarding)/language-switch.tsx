@@ -40,7 +40,7 @@ export function LanguageSwitch({ current }: { current: Language }) {
           aria-pressed={current === option.value}
           onClick={() => choose(option.value)}
           className={cn(
-            "rounded-full px-3 py-1 text-muted-foreground hover:text-foreground",
+            "rounded-full px-3 py-1 text-muted-foreground hover:text-foreground any-pointer-coarse:min-h-10",
             current === option.value && "bg-foreground/10 text-foreground"
           )}
         >

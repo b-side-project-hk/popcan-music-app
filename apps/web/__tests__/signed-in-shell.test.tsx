@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vitest"
 
+import { Dialog } from "@workspace/ui/components/dialog"
 import { FavoriteButton } from "@/components/favorite-button"
 import { FeedbackProvider } from "@/components/feedback-provider"
 import { Header } from "@/components/header"
@@ -15,7 +16,9 @@ vi.mock("next/navigation", () => ({
 function renderHeader(user: { imageUrl: string | null } | null) {
   return renderToStaticMarkup(
     <UserProvider user={user}>
-      <Header onToggleSidebar={() => {}} />
+      <Dialog>
+        <Header sidebarCollapsed={false} onToggleSidebar={() => {}} />
+      </Dialog>
     </UserProvider>
   )
 }

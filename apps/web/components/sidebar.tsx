@@ -2,58 +2,137 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, ListMusic, Music, Users } from "lucide-react"
+import {
+  Compass,
+  Heart,
+  History,
+  Home,
+  ListMusic,
+  MessageSquare,
+  Music,
+  Settings,
+  Users,
+} from "lucide-react"
 
+import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
-import { useSidebarCollapsed } from "@/components/app-shell"
+import { SettingsDialogContent } from "@/components/settings-dialog"
 import { useText } from "@/components/text-provider"
 
-function Sidebar() {
+const LINK_CLASS =
+  "flex h-10 items-center gap-3 rounded-[8px] px-[15px] text-[14px] font-medium transition-colors hover:bg-black/[0.045] active:bg-black/[0.06] lg:h-9 any-pointer-coarse:min-h-10"
+const ICON_CLASS = "size-[18px] shrink-0"
+
+function Sidebar({
+  profile = false,
+  collapsed = false,
+  onNavigate,
+}: {
+  profile?: boolean
+  collapsed?: boolean
+  onNavigate?: () => void
+}) {
   const pathname = usePathname()
-  const collapsed = useSidebarCollapsed()
-  const text = useText().sidebar
-  const navItems = [
-    { href: "/", label: text.home, icon: Home },
-    { href: "/songs", label: text.songs, icon: Music },
-    { href: "/playlists", label: text.playlists, icon: ListMusic },
-    { href: "/social", label: text.social, icon: Users },
-  ]
+  const { header, sidebar, profileSidebar } = useText()
+  const items = profile
+    ? [
+        {
+          href: "/profile/playlists",
+          label: profileSidebar.playlists,
+          icon: ListMusic,
+        },
+        {
+          href: "/profile/listened-songs",
+          label: profileSidebar.listenedSongs,
+          icon: History,
+        },
+        {
+          href: "/profile/liked-songs",
+          label: profileSidebar.likedSongs,
+          icon: Heart,
+        },
+        {
+          href: "/profile/reviews",
+          label: profileSidebar.reviews,
+          icon: MessageSquare,
+        },
+        {
+          href: "/profile/community",
+          label: profileSidebar.community,
+          icon: Users,
+        },
+      ]
+    : [
+        { href: "/", label: sidebar.home, icon: Home },
+        { href: "/songs", label: sidebar.songs, icon: Music },
+        { href: "/playlists", label: sidebar.playlists, icon: ListMusic },
+        { href: "/social", label: sidebar.social, icon: Users },
+      ]
 
   return (
-    <aside
-      className={cn(
-        "sticky top-[62px] hidden h-[calc(100svh-62px)] shrink-0 flex-col overflow-y-auto border-r border-transparent bg-white px-3 py-4 transition-[width] duration-200 ease-linear lg:flex",
-        collapsed ? "w-[4.5rem]" : "w-48"
+    <nav aria-label={header.navigation}>
+      {profile && (
+        <>
+          <Link
+            href="/"
+            aria-label={collapsed ? profileSidebar.explore : undefined}
+            title={collapsed ? profileSidebar.explore : undefined}
+            onNavigate={onNavigate}
+            className={cn(LINK_CLASS, "text-am-label")}
+          >
+            <Compass className={ICON_CLASS} strokeWidth={1.9} />
+            {!collapsed && profileSidebar.explore}
+          </Link>
+          <div className="my-2 border-t border-border" />
+          {!collapsed && (
+            <h2 className="mb-0.5 px-[15px] py-1 text-[13px] font-semibold text-am-secondary-label">
+              {profileSidebar.mySpace}
+            </h2>
+          )}
+        </>
       )}
-    >
-      <ul className="flex flex-col gap-0.5">
-        {navItems.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href
 
+      <ul className="flex flex-col gap-0.5">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href
           return (
             <li key={href}>
               <Link
                 href={href}
+                aria-current={active ? "page" : undefined}
+                aria-label={collapsed ? label : undefined}
                 title={collapsed ? label : undefined}
+                onNavigate={onNavigate}
                 className={cn(
-                  "flex h-9 items-center gap-3 overflow-hidden rounded-[8px] px-[15px] text-[14px] font-medium whitespace-nowrap transition-colors hover:bg-black/[0.045] active:bg-black/[0.06]",
-                  isActive ? "bg-black/[0.055] text-am-red" : "text-am-label"
+                  LINK_CLASS,
+                  active ? "bg-black/[0.055] text-am-red" : "text-am-label"
                 )}
               >
-                <Icon
-                  className={cn(
-                    "size-[18px] shrink-0",
-                    !isActive && "text-[#4a4a4f]"
-                  )}
-                  strokeWidth={1.9}
-                />
+                <Icon className={ICON_CLASS} strokeWidth={1.9} />
                 {!collapsed && label}
               </Link>
             </li>
           )
         })}
       </ul>
-    </aside>
+
+      {profile && (
+        <>
+          <div className="my-2 border-t border-border" />
+          <Dialog>
+            <DialogTrigger
+              aria-label={collapsed ? profileSidebar.settings : undefined}
+              title={collapsed ? profileSidebar.settings : undefined}
+              className={cn(LINK_CLASS, "w-full text-am-label")}
+            >
+              <Settings className={ICON_CLASS} strokeWidth={1.9} />
+              {!collapsed && profileSidebar.settings}
+            </DialogTrigger>
+            <SettingsDialogContent />
+          </Dialog>
+        </>
+      )}
+    </nav>
   )
 }
 

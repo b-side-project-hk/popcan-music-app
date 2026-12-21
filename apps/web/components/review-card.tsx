@@ -43,7 +43,7 @@ function ReviewText({ children }: { children: string }) {
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="font-semibold text-am-label hover:underline"
+          className="font-semibold text-am-label hover:underline any-pointer-coarse:min-h-10 any-pointer-coarse:min-w-10"
         >
           {text.more}
         </button>

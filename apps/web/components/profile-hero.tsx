@@ -27,14 +27,14 @@ function ProfileHero({
         </h1>
 
         {description ? (
-          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">
+          <p className="max-w-xl text-[15px] leading-[1.55] wrap-anywhere text-am-secondary-label">
             {description}
           </p>
         ) : null}
 
         {tags}
 
-        <div className="flex items-center gap-3">{children}</div>
+        <div className="flex flex-wrap items-center gap-3">{children}</div>
       </div>
     </div>
   )

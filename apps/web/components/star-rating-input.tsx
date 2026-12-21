@@ -34,10 +34,10 @@ function StarRatingInput({
         return (
           <span
             key={position}
-            className="relative inline-block size-7 shrink-0"
+            className="relative inline-block size-7 shrink-0 any-pointer-coarse:size-10"
           >
             <Star
-              className="absolute inset-0 size-7 text-black/15"
+              className="absolute inset-0 size-7 text-black/15 any-pointer-coarse:size-10"
               fill="currentColor"
               strokeWidth={0}
             />
@@ -46,7 +46,7 @@ function StarRatingInput({
               style={{ width: `${fill}%` }}
             >
               <Star
-                className="size-7 text-am-red"
+                className="size-7 text-am-red any-pointer-coarse:size-10"
                 fill="currentColor"
                 strokeWidth={0}
               />
@@ -61,12 +61,15 @@ function StarRatingInput({
                     "{rating}",
                     String(halfValue)
                   )}
-                  className="h-full w-1/2 cursor-pointer"
+                  className="h-full w-1/2 cursor-pointer focus-visible:outline-2 focus-visible:outline-ring any-pointer-coarse:hidden"
                   onMouseEnter={() => setHoverValue(halfValue)}
                   onClick={() => onChange(halfValue)}
                 />
               ) : (
-                <span aria-hidden="true" className="w-1/2" />
+                <span
+                  aria-hidden="true"
+                  className="w-1/2 any-pointer-coarse:hidden"
+                />
               )}
               <button
                 type="button"
@@ -76,7 +79,7 @@ function StarRatingInput({
                   "{rating}",
                   String(fullValue)
                 )}
-                className="h-full w-1/2 cursor-pointer"
+                className="h-full w-1/2 cursor-pointer focus-visible:outline-2 focus-visible:outline-ring any-pointer-coarse:w-full"
                 onMouseEnter={() => setHoverValue(fullValue)}
                 onClick={() => onChange(fullValue)}
               />

@@ -72,11 +72,11 @@ function YourRating({
   }
 
   return (
-    <div className="mb-3 flex items-center justify-between gap-3 rounded-[12px] bg-am-fill px-5 py-3.5">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-am-fill px-3 py-3.5 sm:px-5">
       <span className="text-[15px] font-semibold text-am-label">
         {text.yourRating}
       </span>
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center gap-3 sm:justify-end">
         {review ? (
           <DeleteReviewButton reviewId={review.id} onDeleted={handleDeleted} />
         ) : null}
