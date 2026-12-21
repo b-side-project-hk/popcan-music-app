@@ -6,6 +6,8 @@ export type SettingsDraft = Pick<
   Me,
   "gender" | "language" | "visibility" | "notificationsEnabled" | "interests"
 > & {
+  // A new picture is a data URL until "Save" uploads it.
+  imageUrl: string | null
   firstName: string
   lastName: string
   description: string
@@ -25,6 +27,7 @@ export type SettingsErrors = Partial<Record<SettingsErrorField, boolean>>
 
 function toDraft(me: Me): SettingsDraft {
   return {
+    imageUrl: me.imageUrl,
     firstName: me.firstName ?? "",
     lastName: me.lastName ?? "",
     description: me.description ?? "",
@@ -49,6 +52,9 @@ function toIsoDate(text: string): string | null {
 function getChanges(me: Me, draft: SettingsDraft): UpdateMe {
   const saved = toDraft(me)
   const changes: UpdateMe = {}
+
+  // A new picture is added by the form after its upload.
+  if (draft.imageUrl === null && saved.imageUrl) changes.imageUrl = null
 
   const firstName = draft.firstName.trim()
   const lastName = draft.lastName.trim()

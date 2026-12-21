@@ -15,12 +15,14 @@ import { SettingsProfilePictureField } from "@/components/settings-profile-pictu
 import { useText } from "@/components/text-provider"
 
 function SettingsProfileTab({
+  hidden,
   userId,
   email,
   draft,
   errors,
   onChange,
 }: {
+  hidden?: boolean
   userId: string
   email: string
   draft: SettingsDraft
@@ -34,12 +36,15 @@ function SettingsProfileTab({
   ] as const
 
   return (
-    <div className="flex flex-col gap-5">
+    <div hidden={hidden} className="flex flex-col gap-5">
       <h3 className="text-[15px] font-semibold text-am-label">
         {text.personalInfo}
       </h3>
 
-      <SettingsProfilePictureField />
+      <SettingsProfilePictureField
+        value={draft.imageUrl}
+        onChange={(imageUrl) => onChange({ imageUrl })}
+      />
 
       <div className="grid grid-cols-2 items-start gap-3">
         {names.map(({ key, label }) => (

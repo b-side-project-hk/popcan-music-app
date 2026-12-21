@@ -2360,3 +2360,70 @@ The local database did not answer: Docker's API returned 500 or hung, and connec
 None
 
 ---
+
+
+## [2026-12-21T16:55:52+01:00] TASK-00038 / Attempt 1
+
+### Execution
+- Task: TASK-00038
+- Attempt: 1
+- Session ID: 9bc495f5-b0fe-4f9f-a775-d32433bb32a8
+- Started: 2026-12-21T16:39:40+01:00
+- Finished: 2026-12-21T16:55:52+01:00
+- Estimated cost: 1.46 USD
+- Review: on
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Users can upload, crop (drag and zoom slider) and remove their profile picture in the settings popup. The file is uploaded only on Save, as a 512 x 512 JPEG, straight to R2.
+- New `POST /api/me/picture` returns a 5-minute upload link that fits only the asked type and size. `PATCH /api/me` accepts only picture links made for that user.
+- Format, lint, typecheck, build and all 401 tests passed. Lint still shows 4 warnings in code this task did not change.
+- Tested in Chromium with R2 mocked: error messages, mouse and emulated touch drag, save, the new photo in the header and on the profile, Remove, and the no-keys error. The real R2 was never called.
+- The review found 4 problems, all fixed: an empty link was accepted, a made-up link in the user's own folder was accepted, the crop was lost on a tab switch, and the picture could be dragged during a save.
+
+### Decisions made (different from the plan)
+- The signing code is in a new folder, `packages/shared/src/storage`, which `docs/003-project-structure.md` does not list yet.
+- Without R2 keys, `POST /api/me/picture` returns 500. The docs list no status code for this.
+- Each file name carries an HMAC made with `R2_SECRET_ACCESS_KEY`, so `PATCH /api/me` can tell we made the link. No database change was needed.
+- Sign-up now ignores an `image` field. Better Auth accepted any link there, which got around the new check.
+- Zoom is a slider. There is no pinch-to-zoom.
+- If the upload fails, nothing is saved. The other changes stay in the form so the user can try again.
+- Replaced or removed pictures are not deleted from R2, and neither are the pictures of deleted accounts. The task did not ask for it, but you may want a follow-up task.
+- I added the other `R2_*` names to `globalEnv` in `turbo.json`.
+- One `community-api` test (401 when not signed in) failed once and passed on the next run. It looks flaky.
+- Your disk is almost full (about 275 MB free at last check). This could break later runs.
+
+### To try by hand with real services
+- Create an R2 bucket with public access (an r2.dev address or your own domain) and an API token that can read and write its objects.
+- In `.env` set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` and `R2_PUBLIC_URL` (the bucket's public address).
+- Add this CORS rule to the bucket, with your real site addresses: [{"AllowedOrigins": ["http://localhost:3000"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"]}]
+- Restart the app (rebuild for production). Open Settings, pick a photo, drag and zoom it, and click Save. The photo should show in the header and on your profile.
+- Click Remove, then Save. The default icon should come back.
+- Try the crop on a real phone, including a portrait photo taken with its camera, to check the direction is right.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00038-profile-picture
+- Commit(s) on the branch: 0b49598 bebeb2a
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
