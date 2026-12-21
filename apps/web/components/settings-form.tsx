@@ -4,15 +4,20 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import type { Me } from "@workspace/shared/types"
-import { Button } from "@workspace/ui/components/button"
-import { DialogClose } from "@workspace/ui/components/dialog"
-import { cn } from "@workspace/ui/lib/utils"
 import {
   getChanges,
   getErrors,
   toDraft,
   type SettingsDraft,
 } from "@/components/settings-draft"
+import { SettingsFooter, type SaveStatus } from "@/components/settings-footer"
+import {
+  changePassword,
+  EMPTY_PASSWORD,
+  getPasswordErrors,
+  type PasswordDraft,
+  type PasswordErrors,
+} from "@/components/settings-password"
 import {
   SettingsLanguageTab,
   SettingsNotificationTab,
@@ -22,23 +27,28 @@ import { SettingsProfileTab } from "@/components/settings-profile-tab"
 import { SettingsSecurityTab } from "@/components/settings-security-tab"
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs"
 import { uploadPicture } from "@/components/settings-upload"
-import { useText } from "@/components/text-provider"
 import { saveLanguageCookie } from "@/lib/language-cookie"
 
-function SettingsForm({ me }: { me: Me }) {
-  const text = useText().settings
+function SettingsForm({
+  me,
+  initialTab = "profile",
+}: {
+  me: Me
+  initialTab?: SettingsTab
+}) {
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<SettingsTab>("profile")
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [saved, setSaved] = useState(me)
   const [draft, setDraft] = useState(() => toDraft(me))
-  const [status, setStatus] = useState<
-    "saving" | "saved" | "failed" | "uploadFailed"
-  >()
+  const [status, setStatus] = useState<SaveStatus>()
   const [checked, setChecked] = useState(false)
+  const [password, setPassword] = useState(EMPTY_PASSWORD)
+  const [passwordErrors, setPasswordErrors] = useState<PasswordErrors>({})
 
   const changes = getChanges(saved, draft)
   const newPicture = draft.imageUrl?.startsWith("data:") ? draft.imageUrl : null
-  const changed = Object.keys(changes).length > 0 || newPicture !== null
+  const profileChanged = Object.keys(changes).length > 0 || newPicture !== null
+  const passwordChanged = Object.values(password).some(Boolean)
   // Errors show after the first try to save, then update while typing.
   const errors = checked ? getErrors(changes) : {}
 
@@ -47,12 +57,27 @@ function SettingsForm({ me }: { me: Me }) {
     setStatus(undefined)
   }
 
+  function changePasswordDraft(values: Partial<PasswordDraft>) {
+    setPassword((prev) => ({ ...prev, ...values }))
+    setPasswordErrors({})
+    setStatus(undefined)
+  }
+
+  function showPasswordErrors(errors: PasswordErrors) {
+    setPasswordErrors(errors)
+    setActiveTab("security")
+    setStatus(undefined)
+  }
+
   async function save() {
     setChecked(true)
-    // Only fields on the profile tab can be wrong.
     if (Object.keys(getErrors(changes)).length > 0) {
       setActiveTab("profile")
       return
+    }
+    if (passwordChanged) {
+      const errors = getPasswordErrors(password)
+      if (Object.keys(errors).length > 0) return showPasswordErrors(errors)
     }
     setStatus("saving")
     let imageUrl: string | undefined
@@ -61,6 +86,14 @@ function SettingsForm({ me }: { me: Me }) {
       if (!uploaded) return setStatus("uploadFailed")
       imageUrl = uploaded
     }
+    if (passwordChanged) {
+      const errors = await changePassword(password)
+      if (errors === "failed") return setStatus("saveFailed")
+      if (errors) return showPasswordErrors(errors)
+      setPassword(EMPTY_PASSWORD)
+      if (!profileChanged) return setStatus("saved")
+    }
+    const failed = passwordChanged ? "passwordSavedOnly" : "saveFailed"
     let next: Me
     try {
       const response = await fetch("/api/me", {
@@ -71,10 +104,10 @@ function SettingsForm({ me }: { me: Me }) {
           imageUrl: imageUrl ?? changes.imageUrl,
         }),
       })
-      if (!response.ok) return setStatus("failed")
+      if (!response.ok) return setStatus(failed)
       next = await response.json()
     } catch {
-      return setStatus("failed")
+      return setStatus(failed)
     }
     setSaved(next)
     setDraft(toDraft(next))
@@ -104,7 +137,20 @@ function SettingsForm({ me }: { me: Me }) {
             errors={errors}
             onChange={change}
           />
-          {activeTab === "security" && <SettingsSecurityTab />}
+          {activeTab === "security" && (
+            <SettingsSecurityTab
+              signInMethods={saved.signInMethods}
+              password={password}
+              errors={passwordErrors}
+              onPasswordChange={changePasswordDraft}
+              onPasswordCreated={() =>
+                setSaved((prev) => ({
+                  ...prev,
+                  signInMethods: ["password", ...prev.signInMethods],
+                }))
+              }
+            />
+          )}
           {activeTab === "preference" && (
             <SettingsLanguageTab draft={draft} onChange={change} />
           )}
@@ -117,31 +163,11 @@ function SettingsForm({ me }: { me: Me }) {
         </fieldset>
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-black/[0.07] px-8 py-4">
-        <p
-          role="status"
-          className={cn(
-            "mr-auto text-[13px] text-am-secondary-label",
-            (status === "failed" || status === "uploadFailed") &&
-              "text-destructive"
-          )}
-        >
-          {status === "saved" && text.saved}
-          {status === "failed" && text.saveFailed}
-          {status === "uploadFailed" && text.uploadFailed}
-        </p>
-        <DialogClose render={<Button type="button" variant="outline" />}>
-          {text.close}
-        </DialogClose>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={!changed || status === "saving"}
-          onClick={save}
-        >
-          {text.save}
-        </Button>
-      </div>
+      <SettingsFooter
+        status={status}
+        canSave={profileChanged || passwordChanged}
+        onSave={save}
+      />
     </>
   )
 }

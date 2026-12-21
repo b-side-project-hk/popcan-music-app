@@ -11,7 +11,7 @@ export function presignUrl({
   expiresSeconds,
   date,
 }: {
-  method: "GET" | "PUT"
+  method: "GET" | "PUT" | "DELETE"
   url: string
   // Headers the caller must send with exactly these values. Names in lower case.
   headers?: Record<string, string>

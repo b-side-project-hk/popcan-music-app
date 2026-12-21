@@ -14,8 +14,22 @@ import {
 
 import {
   accounts,
+  blocks,
+  follows,
+  likes,
+  listens,
+  notifications,
+  playlists,
+  playlistSaves,
+  playlistSongs,
   rateLimits,
+  recentSearches,
+  reviewDrafts,
+  reviewLikes,
+  reviews,
   sessions,
+  songs,
+  userInterests,
   users,
   verifications,
 } from "../db/schema.js"
@@ -32,10 +46,17 @@ vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-test-secret-test-secret-1234")
 vi.stubEnv("BETTER_AUTH_URL", ORIGIN)
 vi.stubEnv("GOOGLE_CLIENT_ID", "test-client-id")
 vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-client-secret")
+vi.stubEnv("R2_ACCOUNT_ID", "account")
+vi.stubEnv("R2_ACCESS_KEY_ID", "key-id")
+vi.stubEnv("R2_SECRET_ACCESS_KEY", "secret")
+vi.stubEnv("R2_BUCKET", "bucket")
+vi.stubEnv("R2_PUBLIC_URL", "https://img.example.com")
 
 const { getCurrentUser, handleAuthRequest } =
   await import("@workspace/shared/auth/auth")
 const { hashPassword } = await import("@workspace/shared/auth/password")
+const { createPictureUpload } =
+  await import("@workspace/shared/storage/picture")
 
 const db = drizzle(process.env.TEST_DATABASE_URL ?? "")
 
@@ -98,6 +119,9 @@ function lastCode(): string {
 }
 
 let googleProfile: Record<string, unknown> = {}
+// The files asked to be removed from R2, and whether R2 answers.
+let removedFiles: string[] = []
+let storageDown = false
 
 function fakeIdToken(): string {
   const part = (value: object) =>
@@ -108,7 +132,12 @@ function fakeIdToken(): string {
 beforeAll(() => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string | URL | Request) => {
+    vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (init?.method === "DELETE") {
+        if (storageDown) throw new Error("R2 is down")
+        removedFiles.push(new URL(String(url)).pathname)
+        return new Response(null, { status: 204 })
+      }
       if (String(url).includes("oauth2.googleapis.com/token")) {
         return Response.json({
           access_token: "fake",
@@ -134,6 +163,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
   sendCodeEmail.mockReset()
+  removedFiles = []
+  storageDown = false
   await db.execute(
     sql`truncate public.users, public.verifications, public.rate_limits cascade`
   )
@@ -466,6 +497,10 @@ describe("rate limits", () => {
     await tooMany("/email-otp/reset-password", body, 5)
   })
 
+  test("deleting an account: 5 tries", async () => {
+    await tooMany("/delete-user", { password: PASSWORD }, 5)
+  })
+
   test("changing a password: 5 tries", async () => {
     const body = {
       currentPassword: PASSWORD,
@@ -671,5 +706,202 @@ describe("google", () => {
   test("link-social needs a signed-in user", async () => {
     const res = await post("/link-social", { provider: "google" })
     expect(res.status).toBe(401)
+  })
+})
+
+describe("delete account", () => {
+  // Gives the user a row of every kind, linked both ways with another member.
+  async function addData(userId: string, otherId: string, songId: number) {
+    await db.insert(userInterests).values({ userId, name: "Jazz" })
+    await db.insert(follows).values([
+      { followerId: userId, followedId: otherId },
+      { followerId: otherId, followedId: userId },
+    ])
+    await db.insert(blocks).values([
+      { blockerId: userId, blockedId: otherId },
+      { blockerId: otherId, blockedId: userId },
+    ])
+    await db.insert(likes).values({ userId, songId })
+    await db.insert(listens).values({ userId, songId })
+    await db.insert(reviewDrafts).values({ userId, songId })
+    const written = await db
+      .insert(reviews)
+      .values(
+        [userId, otherId].map((id) => ({
+          userId: id,
+          songId,
+          rating: "4",
+          text: "Good",
+        }))
+      )
+      .returning()
+    const lists = await db
+      .insert(playlists)
+      .values([userId, otherId].map((id) => ({ userId: id, name: "Mix" })))
+      .returning()
+    const [ownReview, otherReview] = written
+    const [ownList, otherList] = lists
+    await db.insert(reviewLikes).values([
+      { userId, reviewId: otherReview!.id },
+      { userId: otherId, reviewId: ownReview!.id },
+    ])
+    await db
+      .insert(playlistSongs)
+      .values(
+        lists.map((list) => ({ playlistId: list.id, songId, position: 1 }))
+      )
+    await db.insert(playlistSaves).values([
+      { userId, playlistId: otherList!.id },
+      { userId: otherId, playlistId: ownList!.id },
+    ])
+    await db.insert(notifications).values([
+      { userId, actorId: otherId, type: "follow" },
+      { userId: otherId, actorId: userId, type: "follow" },
+    ])
+    await db.insert(recentSearches).values([
+      { userId, songId },
+      { userId: otherId, playlistId: ownList!.id },
+    ])
+  }
+
+  // How many rows of each table still exist.
+  async function countRows() {
+    const tables = {
+      users,
+      accounts,
+      sessions,
+      userInterests,
+      follows,
+      blocks,
+      likes,
+      listens,
+      reviews,
+      reviewDrafts,
+      reviewLikes,
+      playlists,
+      playlistSongs,
+      playlistSaves,
+      notifications,
+      recentSearches,
+    }
+    const counts: Record<string, number> = {}
+    for (const [name, table] of Object.entries(tables)) {
+      counts[name] = await db.$count(table)
+    }
+    return counts
+  }
+
+  async function addPicture(userId: string) {
+    const { imageUrl } = createPictureUpload(userId, {
+      type: "image/png",
+      size: 10,
+    })!
+    await db.update(users).set({ imageUrl }).where(eq(users.id, userId))
+    return new URL(imageUrl).pathname
+  }
+
+  test("removes everything of the user and nothing of others", async () => {
+    const user = await addUser("pw@mail.com", ["password", "google"])
+    const other = await addUser("other@mail.com", [])
+    const [song] = await db
+      .insert(songs)
+      .values({ songName: "Delete test", releaseDate: "2020-01-01" })
+      .returning()
+    const cookie = await signIn("pw@mail.com")
+    await addData(user.id, other.id, song!.id)
+    const picture = await addPicture(user.id)
+
+    const res = await post("/delete-user", { password: PASSWORD }, { cookie })
+
+    expect(res.status).toBe(200)
+    expect(await countRows()).toEqual({
+      users: 1,
+      accounts: 0,
+      sessions: 0,
+      userInterests: 0,
+      follows: 0,
+      blocks: 0,
+      likes: 0,
+      listens: 0,
+      reviews: 1,
+      reviewDrafts: 0,
+      reviewLikes: 0,
+      playlists: 1,
+      playlistSongs: 1,
+      playlistSaves: 0,
+      notifications: 0,
+      recentSearches: 0,
+    })
+    expect(removedFiles).toEqual([`/bucket${picture}`])
+    expect(res.headers.getSetCookie().join()).toContain("session_token=;")
+    expect(await getCurrentUser(new Headers({ cookie }))).toBeNull()
+
+    // The shared song is not part of the test data of other files.
+    await db.execute(sql`truncate public.users cascade`)
+    await db.delete(songs).where(eq(songs.id, song!.id))
+  })
+
+  test("a failed picture removal does not stop the deletion", async () => {
+    const user = await addUser("pw@mail.com", ["password"])
+    const cookie = await signIn("pw@mail.com")
+    await addPicture(user.id)
+    storageDown = true
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+
+    const res = await post("/delete-user", { password: PASSWORD }, { cookie })
+
+    expect(res.status).toBe(200)
+    expect(await db.select().from(users)).toHaveLength(0)
+    expect(log).toHaveBeenCalled()
+    log.mockRestore()
+  })
+
+  test.each([
+    ["no password", {}, "PASSWORD_REQUIRED"],
+    ["an empty password", { password: "" }, "PASSWORD_REQUIRED"],
+    [
+      "a wrong password",
+      { password: "wrong password 1234" },
+      "INVALID_PASSWORD",
+    ],
+  ])("a user with a password gets 400 for %s", async (_name, body, code) => {
+    await addUser("pw@mail.com", ["password", "google"])
+    const cookie = await signIn("pw@mail.com")
+    const res = await post("/delete-user", body, { cookie })
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe(code)
+    expect(await db.select().from(users)).toHaveLength(1)
+  })
+
+  // Signs a Google-only user in, so many days ago.
+  async function signInGoogleOnly(daysAgo: number) {
+    const user = await addUser("g@mail.com", ["password"])
+    const cookie = await signIn("g@mail.com")
+    await db.delete(accounts)
+    await db
+      .insert(accounts)
+      .values({ userId: user.id, providerId: "google", accountId: "g-1" })
+    await db
+      .update(sessions)
+      .set({ createdAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000) })
+    return cookie
+  }
+
+  test("a Google-only user who just signed in deletes without a password", async () => {
+    const cookie = await signInGoogleOnly(0)
+    expect((await post("/delete-user", {}, { cookie })).status).toBe(200)
+    expect(await db.select().from(users)).toHaveLength(0)
+  })
+
+  test("a Google-only user who signed in 2 days ago must sign in again", async () => {
+    const cookie = await signInGoogleOnly(2)
+    const res = await post("/delete-user", {}, { cookie })
+    expect(res.status).toBe(400)
+    expect((await res.json()).code).toBe("SESSION_EXPIRED")
+    expect(await db.select().from(users)).toHaveLength(1)
+  })
+
+  test("needs a signed-in user", async () => {
+    expect((await post("/delete-user", {})).status).toBe(401)
   })
 })

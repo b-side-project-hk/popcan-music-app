@@ -2427,3 +2427,72 @@ None
 None
 
 ---
+
+
+## [2026-12-21T17:09:52+01:00] TASK-00039 / Attempt 1
+
+### Execution
+- Task: TASK-00039
+- Attempt: 1
+- Session ID: f3d31508-d89f-45d7-8192-cdd98c6accdc
+- Started: 2026-12-21T16:55:56+01:00
+- Finished: 2026-12-21T17:09:52+01:00
+- Estimated cost: 1.79 USD
+- Review: on
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The Security and Sign-in tab now changes a password with the popup's Save button. A user without a password can create one.
+- A user with a password can turn on Google. Google sends them back to the same page with the tab open.
+- Account deletion has a warning and a confirm step, then shows home signed out. A test shows the user's rows are gone from the user tables and other members' data stays.
+- The profile picture is removed from R2 after deletion, and a failed removal does not stop it.
+- All new text is in English and 繁體中文.
+- Format, lint, typecheck, tests (321 web, 99 shared) and build pass. Lint has 4 warnings, none an error. The Python checks were not run, as no Python changed.
+- In the browser I checked the length and mismatch errors, a wrong password on delete, a real deletion and a faked Google error link. Password change, password creation, Google linking and the Google-only screens were not tried there.
+- The one review found a wrong error when a password already existed, which is fixed. It also noted that no automated test covers the delete warning and confirm clicks.
+
+### Decisions made (different from the plan)
+- The server refuses deletion without a password for users who have one. Better Auth alone would allow it for a recent sign-in.
+- POST /api/auth/delete-user is now limited to 5 tries in 10 minutes, so it can return 429. docs/005-api-routes.md lists only 200, 400 and 401 for it, so you may want to update it.
+- Google linking returns to the current page with ?settings=security, not to '/' as in the docs example. This reopens the tab and shows any Google error.
+- A Google-only user with an old sign-in gets a 'Sign in again' button, which signs them out and opens the sign-in page.
+- If the password saves but the other changes fail, the popup says exactly that.
+- Short-lived email code and rate limit rows are not removed on deletion. Codes expire after 10 minutes.
+- I removed the Claude co-author line from my two local commits, following your saved preference.
+- The browser check used the dev server already running on port 3000 and left it running. Its temporary test user in the dev database was deleted by the check.
+
+### To try by hand with real services
+- Google linking (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, BETTER_AUTH_URL): sign in with a password, open Settings, Security and Sign-in, click 'Turn on Google sign-in' and pick the Google account with the same email. The tab should reopen and show Google is on.
+- Repeat with a Google account that has a different email. The tab should reopen with an error.
+- Google-only user: check the 'Sign in with Google' line, create a password, then check that email sign-in works.
+- Password change, which calls the real leaked-password service: try a wrong current password, a known leaked password and a good one.
+- Google-only deletion more than a day after sign-in: you should be asked to sign in again.
+- Picture removal (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL, not set in your .env): upload a picture, delete the account, and check the file is gone from the bucket.
+- Your disk is nearly full (about 430 MB free). The repo's .turbo folder is 39 GB, and I did not touch it.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00039-security-settings
+- Commit(s) on the branch: 9e98f68 fde17a3
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

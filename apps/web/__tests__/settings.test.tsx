@@ -13,6 +13,14 @@ import {
 } from "@/components/settings-draft"
 import { SettingsForm } from "@/components/settings-form"
 import {
+  changePassword,
+  EMPTY_PASSWORD,
+  getPasswordErrors,
+  getPasswordMessage,
+  type PasswordErrors,
+} from "@/components/settings-password"
+import { SettingsSecurityTab } from "@/components/settings-security-tab"
+import {
   SettingsLanguageTab,
   SettingsNotificationTab,
   SettingsPrivacyTab,
@@ -21,6 +29,10 @@ import { SettingsProfileTab } from "@/components/settings-profile-tab"
 import { TextProvider } from "@/components/text-provider"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }))
+const changePasswordRequest = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/auth-client", () => ({
+  authClient: { changePassword: changePasswordRequest },
+}))
 
 const ME: Me = {
   id: "u1",
@@ -215,4 +227,116 @@ test("each wrong field gets its own error", () => {
     customGender: true,
     interests: true,
   })
+})
+
+function renderSecurity(
+  language: Language,
+  signInMethods: Me["signInMethods"],
+  errors: PasswordErrors = {}
+) {
+  return render(
+    language,
+    <SettingsSecurityTab
+      signInMethods={signInMethods}
+      password={EMPTY_PASSWORD}
+      errors={errors}
+      onPasswordChange={() => {}}
+      onPasswordCreated={() => {}}
+    />
+  )
+}
+
+test("a user with a password can change it, turn on Google and delete", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language).settings
+    const html = renderSecurity(language, ["password"])
+
+    for (const label of [
+      text.currentPassword,
+      text.newPassword,
+      text.confirmPassword,
+      text.turnOnGoogle,
+      text.deleteAccount,
+    ]) {
+      expect(html).toContain(label)
+    }
+    expect(html).not.toContain(text.signInMethod)
+  }
+})
+
+test("the tab shows that Google is on", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language).settings
+    const html = renderSecurity(language, ["password", "google"])
+    expect(html).toContain(text.googleOn)
+    expect(html).not.toContain(text.turnOnGoogle)
+  }
+})
+
+test("a Google-only user sees the method and can create a password", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language)
+    const html = renderSecurity(language, ["google"])
+    expect(html).toContain(text.settings.signInMethod)
+    expect(html).toContain(text.signIn.createPassword)
+    expect(html).not.toContain(text.settings.currentPassword)
+  }
+})
+
+test("each password error shows in both languages", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language)
+    for (const [field, error] of [
+      ["current", "wrongPassword"],
+      ["current", "tooManyTries"],
+      ["next", "passwordTooShort"],
+      ["next", "passwordTooLong"],
+      ["next", "passwordWeak"],
+      ["confirm", "passwordMismatch"],
+    ] as const) {
+      const html = renderSecurity(language, ["password"], { [field]: error })
+      // The message sits after its own field and before the next one.
+      const labels = [
+        text.settings.currentPassword,
+        text.settings.newPassword,
+        text.settings.confirmPassword,
+      ]
+      const index = ["current", "next", "confirm"].indexOf(field)
+      const message = html.indexOf('role="alert"')
+      expect(message).toBeGreaterThan(html.indexOf(labels[index]!))
+      if (index < 2) {
+        expect(message).toBeLessThan(html.indexOf(labels[index + 1]!))
+      }
+      expect(html).toContain(
+        renderToStaticMarkup(<>{getPasswordMessage(text, error)}</>)
+      )
+    }
+  }
+})
+
+test("the new passwords are checked before saving", () => {
+  const long = "a".repeat(15)
+  const check = (current: string, next: string, confirm: string) =>
+    getPasswordErrors({ current, next, confirm })
+
+  expect(check("old", long, long)).toEqual({})
+  expect(check("", long, long)).toEqual({ current: "wrongPassword" })
+  expect(check("old", "short", "short")).toEqual({ next: "passwordTooShort" })
+  expect(check("old", "a".repeat(129), "a".repeat(129))).toEqual({
+    next: "passwordTooLong",
+  })
+  expect(check("old", long, `${long}b`)).toEqual({
+    confirm: "passwordMismatch",
+  })
+})
+
+test.each([
+  [null, null],
+  [{ status: 429 }, { current: "tooManyTries" }],
+  [{ status: 400, code: "INVALID_PASSWORD" }, { current: "wrongPassword" }],
+  [{ status: 400, code: "PASSWORD_COMPROMISED" }, { next: "passwordWeak" }],
+  [{ status: 500 }, "failed"],
+])("the server answer %j goes to the right field", async (error, expected) => {
+  changePasswordRequest.mockResolvedValue({ error })
+  expect(await changePassword(EMPTY_PASSWORD)).toEqual(expected)
 })
