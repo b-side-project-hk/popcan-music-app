@@ -33,6 +33,7 @@ function BurstToggleButton({
   className,
   fillOnActive = true,
   active: parentActive,
+  disabled,
   onToggle,
 }: {
   icon: ReactElement<SVGProps<SVGSVGElement>>
@@ -45,6 +46,7 @@ function BurstToggleButton({
   // With these two, the parent keeps the state and handles the click.
   // onToggle returns false when it did not change the state.
   active?: boolean
+  disabled?: boolean
   onToggle?: () => boolean
 }) {
   const [ownActive, setOwnActive] = useState(false)
@@ -74,6 +76,7 @@ function BurstToggleButton({
       size="icon"
       aria-label={active ? activeLabel : inactiveLabel}
       aria-pressed={active}
+      disabled={disabled}
       onClick={handleClick}
       className={cn(
         "relative shrink-0 rounded-full",

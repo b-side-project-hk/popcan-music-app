@@ -1,122 +1,86 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Check, Plus, Search } from "lucide-react"
+import { useRef, useState, type ReactElement } from "react"
 
+import { Dialog } from "@workspace/ui/components/dialog"
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuCheckboxItemIndicator,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { Input } from "@workspace/ui/components/input"
-import { cn } from "@workspace/ui/lib/utils"
-import { PLAYLISTS } from "@workspace/shared/mock-data"
-
-const PLAYLIST_ADDED_EVENT = "playlist-item-added"
+import { CreatePlaylistDrawerContent } from "@/components/create-playlist-drawer-content"
+import { useSignInPopup } from "@/components/feedback-provider"
+import { PlaylistMenuItems } from "@/components/playlist-menu-items"
+import { useUser } from "@/components/user-provider"
 
 function AddToPlaylistMenu({
+  songIds,
   trigger,
   align = "start",
 }: {
-  trigger: React.ReactElement
+  songIds: number[]
+  trigger: ReactElement
   align?: "start" | "end"
 }) {
-  const [query, setQuery] = useState("")
-  const [addedPlaylists, setAddedPlaylists] = useState<Set<string>>(new Set())
-  const [justAdded, setJustAdded] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!justAdded) return
-    const timeout = setTimeout(() => setJustAdded(null), 500)
-    return () => clearTimeout(timeout)
-  }, [justAdded])
-
-  function handleCheckedChange(playlistId: string, checked: boolean) {
-    setAddedPlaylists((prev) => {
-      const next = new Set(prev)
-      if (checked) {
-        next.add(playlistId)
-      } else {
-        next.delete(playlistId)
-      }
-      return next
-    })
-
-    if (!checked) return
-    setJustAdded(playlistId)
-    window.dispatchEvent(new Event(PLAYLIST_ADDED_EVENT))
-  }
-
-  const filteredPlaylists = PLAYLISTS.filter((playlist) =>
-    playlist.name.toLowerCase().includes(query.toLowerCase())
-  )
+  const user = useUser()
+  const openSignIn = useSignInPopup()
+  const [open, setOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const pendingWritesRef = useRef(Promise.resolve())
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent align={align} className="w-72">
-        <div className="relative p-1 pb-0">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-4 size-3.5 -translate-y-1/2 text-muted-foreground"
-            strokeWidth={2.2}
+    <>
+      <DropdownMenu
+        open={open}
+        onOpenChange={(next, details) => {
+          if (next && !user) {
+            details.cancel()
+            openSignIn()
+          } else {
+            setOpen(next)
+          }
+        }}
+      >
+        <DropdownMenuTrigger render={trigger} disabled={songIds.length === 0} />
+        <DropdownMenuContent
+          align={align}
+          className="max-h-[var(--available-height)] w-72 overflow-y-auto"
+        >
+          {open ? (
+            <PlaylistMenuItems
+              songIds={songIds}
+              pendingWritesRef={pendingWritesRef}
+              onUnauthorized={() => {
+                setOpen(false)
+                openSignIn()
+              }}
+              onNew={() => {
+                setOpen(false)
+                setCreateOpen(true)
+              }}
+            />
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog
+        open={createOpen}
+        onOpenChange={(next, details) => {
+          if (!next && creating) details.cancel()
+          else setCreateOpen(next)
+        }}
+      >
+        {createOpen ? (
+          <CreatePlaylistDrawerContent
+            songIds={songIds}
+            onCreatingChange={setCreating}
+            onClose={() => setCreateOpen(false)}
           />
-          <Input
-            value={query}
-            onValueChange={setQuery}
-            onKeyDown={(event) => event.stopPropagation()}
-            placeholder="Find a playlist"
-            aria-label="Find a playlist"
-            className="h-8 border-0 bg-muted pl-8 text-[13px] shadow-none focus-visible:ring-0"
-          />
-        </div>
-
-        <DropdownMenuItem className="gap-2 py-1.5 font-medium">
-          <Plus className="size-4" strokeWidth={2.2} />
-          New playlist
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
-
-        {filteredPlaylists.length > 0 ? (
-          filteredPlaylists.map((playlist) => {
-            const checked = addedPlaylists.has(playlist.id)
-            return (
-              <DropdownMenuCheckboxItem
-                key={playlist.id}
-                checked={checked}
-                onCheckedChange={(next) =>
-                  handleCheckedChange(playlist.id, next)
-                }
-                className="py-1.5"
-              >
-                <span className="flex size-4 shrink-0 items-center justify-center">
-                  <DropdownMenuCheckboxItemIndicator>
-                    <Check
-                      className={cn(
-                        "size-3.5 text-am-red",
-                        justAdded === playlist.id &&
-                          "animate-playlist-check-pop"
-                      )}
-                      strokeWidth={2.75}
-                    />
-                  </DropdownMenuCheckboxItemIndicator>
-                </span>
-                {playlist.name}
-              </DropdownMenuCheckboxItem>
-            )
-          })
-        ) : (
-          <div className="px-1.5 py-2 text-sm text-muted-foreground">
-            No playlists found
-          </div>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        ) : null}
+      </Dialog>
+    </>
   )
 }
 
-export { AddToPlaylistMenu, PLAYLIST_ADDED_EVENT }
+export { AddToPlaylistMenu }

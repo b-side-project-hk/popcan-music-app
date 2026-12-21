@@ -1,10 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { Plus } from "lucide-react"
 
 import type { PlaylistDetail } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
+import { AddSongsToPlaylistDialog } from "@/components/add-songs-to-playlist-dialog"
 import { DrawerShell } from "@/components/drawer-shell"
 import { PlaylistArtwork } from "@/components/playlist-artwork"
 import { PlaylistDetailsBody } from "@/components/playlist-details-body"
@@ -51,6 +53,8 @@ function PlaylistDetailsDrawerContent({
     return () => controller.abort()
   }, [open, playlistId])
 
+  const cover = playlist ? (playlist.songs[0]?.imageUrl ?? null) : imageUrl
+
   return (
     <Dialog
       open={open}
@@ -76,12 +80,28 @@ function PlaylistDetailsDrawerContent({
       </DialogTrigger>
       <DrawerShell
         title={playlist?.name ?? title}
-        leading={
-          <PlaylistArtwork
-            imageUrl={
-              playlist ? (playlist.songs[0]?.imageUrl ?? null) : imageUrl
-            }
-          />
+        leading={<PlaylistArtwork imageUrl={cover} />}
+        footer={
+          open && playlist && canEdit ? (
+            <AddSongsToPlaylistDialog
+              playlistId={playlistId}
+              title={playlist.name}
+              imageUrl={cover}
+              pendingWritesRef={pendingWritesRef}
+              onSongsChange={(songs) =>
+                setPlaylist(
+                  (current) =>
+                    current && { ...current, songs, songCount: songs.length }
+                )
+              }
+              trigger={
+                <Button type="button" className="rounded-full">
+                  <Plus />
+                  {text.playlists.addSongs}
+                </Button>
+              }
+            />
+          ) : null
         }
       >
         {open && playlist ? (

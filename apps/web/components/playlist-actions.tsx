@@ -1,8 +1,7 @@
 import { Plus } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
-import { AddSongsToPlaylistDrawerContent } from "@/components/add-songs-to-playlist-drawer-content"
+import { AddSongsToPlaylistDialog } from "@/components/add-songs-to-playlist-dialog"
 import { PlaylistDetailsDrawerContent } from "@/components/playlist-details-drawer-content"
 import { SaveButton } from "@/components/save-button"
 import { useText } from "@/components/text-provider"
@@ -40,21 +39,21 @@ function PlaylistActions({
         />
       ) : null}
       {showAddButton ? (
-        <Dialog>
-          <DialogTrigger
-            render={
-              <Button
-                type="button"
-                aria-label={text.addSongsTo.replace("{title}", title)}
-                className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
-              />
-            }
-          >
-            <Plus className="size-3.5" strokeWidth={2.5} />
-            {media.add}
-          </DialogTrigger>
-          <AddSongsToPlaylistDrawerContent title={title} imageUrl={imageUrl} />
-        </Dialog>
+        <AddSongsToPlaylistDialog
+          playlistId={playlistId}
+          title={title}
+          imageUrl={imageUrl}
+          trigger={
+            <Button
+              type="button"
+              aria-label={text.addSongsTo.replace("{title}", title)}
+              className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
+            >
+              <Plus className="size-3.5" strokeWidth={2.5} />
+              {media.add}
+            </Button>
+          }
+        />
       ) : null}
       <PlaylistDetailsDrawerContent
         playlistId={playlistId}

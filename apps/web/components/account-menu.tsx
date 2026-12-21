@@ -25,10 +25,10 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
-import { PLAYLIST_ADDED_EVENT } from "@/components/add-to-playlist-menu"
 import { SettingsDialogContent } from "@/components/settings-dialog"
 import { useText } from "@/components/text-provider"
 import type { SessionUser } from "@/components/user-provider"
+import { PLAYLIST_ADDED_EVENT } from "@/lib/playlist-songs"
 
 function AccountMenu({
   user,

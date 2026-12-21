@@ -155,17 +155,6 @@ export type Artist = ArtistRef & {
   crossoverArtists: ArtistRef[]
 }
 
-export type Playlist = {
-  id: string
-  name: string
-  description: string
-  visibility: "public" | "private"
-  user: { id: string; name: string }
-  songCount: number
-  isSaved: boolean
-  songs: SongSummary[]
-}
-
 // A playlist in a card or list row.
 export type ListedPlaylist = PlaylistsResponse["playlists"][number]
 

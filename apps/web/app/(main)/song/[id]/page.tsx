@@ -44,6 +44,7 @@ export default async function SongPage({
         rating={song.rating}
         ratingCount={song.ratingCount}
         target={{ songId: song.id }}
+        songIds={[song.id]}
         isLiked={song.isLiked}
         isListened={song.isListened}
       />

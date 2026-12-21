@@ -68,6 +68,7 @@ function FeedbackProvider({ children }: { children: React.ReactNode }) {
       </Dialog>
       <div
         role="status"
+        aria-live="polite"
         className={
           toast
             ? "fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-lg bg-foreground px-4 py-2.5 text-[13px] font-medium text-background shadow-lg"

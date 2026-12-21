@@ -5,7 +5,6 @@ import type {
   Credit,
   MediaRef,
   NotificationItem,
-  Playlist,
   ProfileReview,
   Song,
   SongSummary,
@@ -479,51 +478,6 @@ export const WRITTEN_REVIEWS: ProfileReview[] = [
     "Perfect summer single, the hook is impossible to get out of your head.",
     5
   ),
-]
-
-export const PLAYLISTS: Playlist[] = [
-  {
-    id: "late-night-drive",
-    name: "Late Night Drive",
-    description:
-      "Slow-burning synths and low-key basslines for empty highways after midnight.",
-    visibility: "public",
-    user: { id: CURRENT_USER.id, name: CURRENT_USER.name },
-    songCount: 24,
-    isSaved: false,
-    songs: ALL_SONGS.slice(0, 6),
-  },
-  {
-    id: "workout-mix",
-    name: "Workout Mix",
-    description: "High-tempo tracks to keep the energy up through every set.",
-    visibility: "public",
-    user: { id: "alex-rivera", name: "Alex Rivera" },
-    songCount: 32,
-    isSaved: false,
-    songs: ALL_SONGS.slice(6, 12),
-  },
-  {
-    id: "chill-study-session",
-    name: "Chill Study Session",
-    description:
-      "Mellow, unobtrusive tracks built for long stretches of focus.",
-    visibility: "public",
-    user: { id: "maya-chen", name: "Maya Chen" },
-    songCount: 18,
-    isSaved: false,
-    songs: ALL_SONGS.slice(12, 18),
-  },
-  {
-    id: "sunday-morning",
-    name: "Sunday Morning",
-    description: "Easygoing tracks for slow starts and second cups of coffee.",
-    visibility: "private",
-    user: { id: CURRENT_USER.id, name: CURRENT_USER.name },
-    songCount: 12,
-    isSaved: false,
-    songs: ALL_SONGS.slice(24, 26),
-  },
 ]
 
 const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] =

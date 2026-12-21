@@ -45,6 +45,7 @@ export default async function AlbumPage({
         rating={album.rating}
         ratingCount={album.ratingCount}
         target={{ albumId: album.id }}
+        songIds={album.tracks.map((track) => track.id)}
         isLiked={album.isLiked}
         isListened={album.isListened}
       />

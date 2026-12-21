@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
+import { CreatePlaylistDrawerContent } from "@/components/create-playlist-drawer-content"
 import { useText } from "@/components/text-provider"
 import type { WriteReviewHandle } from "@/components/write-review-drawer-content"
 
@@ -12,7 +13,6 @@ import { AddDrawerContent } from "./add-drawer-content"
 import { FollowMemberDrawerContent } from "./community/follow-member-drawer-content"
 import { LikedSongsDrawerContent } from "./liked-songs/liked-songs-drawer-content"
 import { ListenedSongsDrawerContent } from "./listened-songs/listened-songs-drawer-content"
-import { CreatePlaylistDrawerContent } from "./playlists/create-playlist-drawer-content"
 import { SelectSongDrawerContent } from "./reviews/select-song-drawer-content"
 
 function AddIcon() {

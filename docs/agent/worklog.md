@@ -2213,3 +2213,14 @@ You've hit your 5-hour limit · resets 3pm (Europe/Berlin)
 - Squash-merged `codex/task-31-edit-playlists` into local `agent/build`.
 
 ---
+
+
+## TASK-00032 / Manual run
+
+- Listeners can add or remove songs and album tracks from their own playlists, create a playlist with the selected tracks, and manage songs from either playlist picker.
+- Format, lint, type checking, 351 tests, and the production build passed. Lint reported four existing warnings.
+- Browser checks covered existing and partial album membership, track menus, both song pickers, failed saves, retrying creation, menu scrolling, the account animation, and sign-in prompts in English and Traditional Chinese.
+- The review fixes preserve feedback during saves and prompt for sign-in when a session expires.
+- Squash-merged `codex/task-32-add-songs-to-playlists` into local `agent/build`.
+
+---

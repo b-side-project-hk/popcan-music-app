@@ -31,6 +31,7 @@ function MediaHero({
   rating,
   ratingCount,
   target,
+  songIds,
   isLiked,
   isListened,
 }: {
@@ -43,6 +44,7 @@ function MediaHero({
   rating: number | null
   ratingCount: number
   target: MarkTarget
+  songIds: number[]
   isLiked: boolean
   isListened: boolean
 }) {
@@ -123,7 +125,7 @@ function MediaHero({
             appleMusicUrl={appleMusicUrl}
           />
 
-          <AddToListButton />
+          <AddToListButton songIds={songIds} />
 
           <ShareButton />
         </div>
