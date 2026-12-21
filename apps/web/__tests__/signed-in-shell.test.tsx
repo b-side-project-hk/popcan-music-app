@@ -8,6 +8,7 @@ import { UserProvider } from "@/components/user-provider"
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: () => {}, refresh: () => {} }),
 }))
 

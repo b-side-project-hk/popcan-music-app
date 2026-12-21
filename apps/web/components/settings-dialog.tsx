@@ -10,10 +10,11 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { SettingsForm } from "@/components/settings-form"
+import type { SettingsTab } from "@/components/settings-tabs"
 import { useText } from "@/components/text-provider"
 
 // Mounted only while the popup is open, so each opening starts from the server.
-function SettingsLoader() {
+function SettingsLoader({ initialTab }: { initialTab?: SettingsTab }) {
   const text = useText().settings
   const [me, setMe] = useState<Me>()
   const [failed, setFailed] = useState(false)
@@ -31,7 +32,7 @@ function SettingsLoader() {
     load()
   }, [])
 
-  if (me) return <SettingsForm me={me} />
+  if (me) return <SettingsForm me={me} initialTab={initialTab} />
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -45,7 +46,7 @@ function SettingsLoader() {
   )
 }
 
-function SettingsDialogContent() {
+function SettingsDialogContent({ initialTab }: { initialTab?: SettingsTab }) {
   const text = useText().settings
 
   return (
@@ -53,7 +54,7 @@ function SettingsDialogContent() {
       <div className="border-b border-black/[0.07] px-8 py-6">
         <DialogTitle>{text.title}</DialogTitle>
       </div>
-      <SettingsLoader />
+      <SettingsLoader initialTab={initialTab} />
     </DialogContent>
   )
 }

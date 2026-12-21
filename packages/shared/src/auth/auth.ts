@@ -1,5 +1,9 @@
 import { betterAuth } from "better-auth"
-import { APIError, createAuthMiddleware } from "better-auth/api"
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { emailOTP } from "better-auth/plugins/email-otp"
 import {
@@ -24,6 +28,7 @@ import {
 } from "@workspace/shared/db/schema"
 import { sendCodeEmail } from "@workspace/shared/email/send-code-email"
 import { getLanguage, LANGUAGE_COOKIE } from "@workspace/shared/i18n"
+import { deletePicture } from "@workspace/shared/storage/picture"
 
 const CODE_MINUTES = 10
 const CODE_TRIES = 5
@@ -39,13 +44,13 @@ const RATE_LIMITS = {
   "/change-password": { window: 10 * 60, max: 5 },
   "/sign-in/social": { window: 5 * 60, max: 10 },
   "/link-social": { window: 5 * 60, max: 10 },
+  "/delete-user": { window: 10 * 60, max: 5 },
 }
 
 // Other Better Auth endpoints stay closed.
 const OPEN_PATHS = [
   ...Object.keys(RATE_LIMITS),
   "/sign-out",
-  "/delete-user",
   "/callback/google",
 ]
 
@@ -69,7 +74,13 @@ function createAuth() {
         firstName: { type: "string", required: false },
         lastName: { type: "string", required: false },
       },
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        // The database removes the user's rows. The picture is in R2.
+        afterDelete: async (user) => {
+          if (user.image) await deletePicture(user.id, user.image)
+        },
+      },
     },
     emailAndPassword: {
       enabled: true,
@@ -116,8 +127,23 @@ function createAuth() {
       },
     },
     hooks: {
-      // A password change always ends the other sessions.
       before: createAuthMiddleware(async (ctx) => {
+        // Better Auth alone lets a fresh session delete without the password.
+        if (ctx.path === "/delete-user" && !ctx.body?.password) {
+          const session = await getSessionFromCtx(ctx)
+          const account =
+            session &&
+            (await ctx.context.internalAdapter.findCredentialAccount(
+              session.user.id
+            ))
+          if (account?.password) {
+            throw new APIError("BAD_REQUEST", {
+              code: "PASSWORD_REQUIRED",
+              message: "Password is required",
+            })
+          }
+        }
+        // A password change always ends the other sessions.
         if (ctx.path !== "/change-password") return
         return {
           context: { ...ctx, body: { ...ctx.body, revokeOtherSessions: true } },

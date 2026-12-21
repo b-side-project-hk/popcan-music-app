@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   Heart,
   History,
@@ -39,7 +40,18 @@ function AccountMenu({
 }) {
   const text = useText().header
   const [bumpId, setBumpId] = useState(0)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  // Google sends the user back with this, to reopen the tab they left.
+  const returned = useSearchParams().get("settings") === "security"
+  const [settingsOpen, setSettingsOpen] = useState(returned)
+
+  function changeSettingsOpen(open: boolean) {
+    setSettingsOpen(open)
+    if (open || !returned) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete("settings")
+    url.searchParams.delete("error")
+    window.history.replaceState(null, "", url)
+  }
 
   useEffect(() => {
     function handlePlaylistAdded() {
@@ -154,8 +166,8 @@ function AccountMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <SettingsDialogContent />
+      <Dialog open={settingsOpen} onOpenChange={changeSettingsOpen}>
+        <SettingsDialogContent initialTab={returned ? "security" : "profile"} />
       </Dialog>
     </>
   )
