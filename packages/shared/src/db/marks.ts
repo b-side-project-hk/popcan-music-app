@@ -23,13 +23,7 @@ export function hasMark(
   )`
 }
 
-// Returns false when there is no such song or album.
-export async function addMark(
-  db: Db,
-  kind: MarkKind,
-  userId: string,
-  target: MarkTarget
-): Promise<boolean> {
+export async function hasTarget(db: Db, target: MarkTarget): Promise<boolean> {
   const found =
     "songId" in target
       ? await db
@@ -40,7 +34,17 @@ export async function addMark(
           .select({ id: albums.id })
           .from(albums)
           .where(eq(albums.id, target.albumId))
-  if (found.length === 0) return false
+  return found.length > 0
+}
+
+// Returns false when there is no such song or album.
+export async function addMark(
+  db: Db,
+  kind: MarkKind,
+  userId: string,
+  target: MarkTarget
+): Promise<boolean> {
+  if (!(await hasTarget(db, target))) return false
 
   await db
     .insert(TABLES[kind])

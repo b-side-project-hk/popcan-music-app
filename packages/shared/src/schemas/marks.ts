@@ -7,13 +7,13 @@ export const MARK_TYPES = ["all", "songs", "albums"] as const
 
 const MAX_ID = 2147483647
 
-const id = z.number().int().min(1).max(MAX_ID)
-const queryId = z.string().regex(/^\d+$/).transform(Number).pipe(id)
+export const idSchema = z.number().int().min(1).max(MAX_ID)
+const queryId = z.string().regex(/^\d+$/).transform(Number).pipe(idSchema)
 
 // Strict objects, so sending both IDs fails.
 export const markBodySchema = z.union([
-  z.strictObject({ songId: id }),
-  z.strictObject({ albumId: id }),
+  z.strictObject({ songId: idSchema }),
+  z.strictObject({ albumId: idSchema }),
 ])
 
 export const markQuerySchema = z.union([
