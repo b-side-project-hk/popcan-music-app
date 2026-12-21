@@ -1471,3 +1471,65 @@ None
 None
 
 ---
+
+
+## [2026-12-21T10:36:11+01:00] TASK-00023 / Attempt 1
+
+### Execution
+- Task: TASK-00023
+- Attempt: 1
+- Session ID: 8aab96e2-3746-4c00-a134-ef671d9b57cc
+- Started: 2026-12-21T10:28:46+01:00
+- Finished: 2026-12-21T10:36:11+01:00
+- Estimated cost: 0.86 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET and POST /api/me/recent-searches. A signed-in user's opened result is saved once, moves to the top when opened again, and the last 8 show newest first.
+- The empty search box now shows "Recently Searched" for signed-in users. Playlists they may no longer see are left out.
+- Pressing Enter opens /search?q=words, and adds &type= when a filter is chosen. The page works from a direct link and shows a hint without search words.
+- Each group on the results page shows 12 results and has its own "Load more" button. It uses the same rows as the header search.
+- Added English and 繁體中文 text.
+- pnpm format, lint, typecheck, test (88 shared, 135 web) and build passed. Lint has 3 warnings about Google keys in auth.ts, a file this task did not change. apps/etl has no pyproject.toml, so no Python checks ran. Review was skipped (review=off).
+
+### Decisions made (different from the plan)
+- "The same filter as in the header" was read two ways and both are done: the header filter carries into the link, and the results page has its own filter.
+- The results page searches each group separately, because hasMore in GET /api/search covers all groups together. The endpoint is unchanged.
+- A user may see a playlist if it is public, their own, or followers-only and they follow the owner. POST returns 404 for a playlist they cannot see.
+- Clicking an item in Recently Searched also moves it to the top.
+- The recently-searched design has a "Clear" button and a favourite star. Both were left out because the docs and task do not ask for them.
+
+### To try by hand with real services
+- No new .env keys and no external services.
+- Browser checks covered signed-out, saving, reordering, Enter with a filter, load more, the filter and direct links. They used a production build and the demo1 account, which now has a few recent searches in the dev database.
+- Not tried in the browser: a playlist result or a recent playlist (the API tests cover visibility), and the English text on a signed-in account, because demo1 is set to 繁體中文.
+- Try typing Chinese with an input method: Enter to pick a word should not open the results page.
+- At 400px width the header search box is squeezed, so Recently Searched is unreadable. TASK-00040 (phones and touch) should cover this.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00023-search-history-and-results
+- Commit(s) on the branch: ecfa217
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
