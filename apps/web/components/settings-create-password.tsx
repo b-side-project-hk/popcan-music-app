@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { MIN_PASSWORD_LENGTH } from "@workspace/shared/schemas/limits"
+import type { Me } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import {
   getLengthError,
@@ -28,6 +29,11 @@ function SettingsCreatePassword({ onCreated }: { onCreated: () => void }) {
         body: JSON.stringify({ newPassword: password }),
       })
       if (response.ok) return onCreated()
+      // A 400 can also mean another tab or device already created one.
+      if (response.status === 400) {
+        const me: Me = await (await fetch("/api/me")).json()
+        if (me.signInMethods.includes("password")) return onCreated()
+      }
       setError(response.status === 400 ? "passwordWeak" : "failed")
     } catch {
       setError("failed")

@@ -13,6 +13,7 @@ import {
 } from "@/components/settings-draft"
 import { SettingsForm } from "@/components/settings-form"
 import {
+  changePassword,
   EMPTY_PASSWORD,
   getPasswordErrors,
   getPasswordMessage,
@@ -28,6 +29,10 @@ import { SettingsProfileTab } from "@/components/settings-profile-tab"
 import { TextProvider } from "@/components/text-provider"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }))
+const changePasswordRequest = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/auth-client", () => ({
+  authClient: { changePassword: changePasswordRequest },
+}))
 
 const ME: Me = {
   id: "u1",
@@ -323,4 +328,15 @@ test("the new passwords are checked before saving", () => {
   expect(check("old", long, `${long}b`)).toEqual({
     confirm: "passwordMismatch",
   })
+})
+
+test.each([
+  [null, null],
+  [{ status: 429 }, { current: "tooManyTries" }],
+  [{ status: 400, code: "INVALID_PASSWORD" }, { current: "wrongPassword" }],
+  [{ status: 400, code: "PASSWORD_COMPROMISED" }, { next: "passwordWeak" }],
+  [{ status: 500 }, "failed"],
+])("the server answer %j goes to the right field", async (error, expected) => {
+  changePasswordRequest.mockResolvedValue({ error })
+  expect(await changePassword(EMPTY_PASSWORD)).toEqual(expected)
 })
