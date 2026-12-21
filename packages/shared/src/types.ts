@@ -235,14 +235,23 @@ export type UserProfile = UserRef & {
   )
 
 export type FeedItem = {
-  id: string
-  member: UserRef
-  time: string
+  user: UserRef
+  createdAt: string
 } & (
-  | { kind: "review"; review: ProfileReview }
-  | { kind: "like" | "listen"; media: MediaRef }
-  | { kind: "follow"; followed: UserRef }
+  | {
+      type: "review"
+      media: MediaItem
+      review: Pick<Review, "id" | "rating" | "text" | "likeCount" | "isLiked">
+    }
+  | { type: "like" | "listen"; media: MediaItem }
+  | { type: "follow"; followed: UserRef }
+  | { type: "playlist"; playlist: SearchPlaylist }
 )
+
+export type FeedResponse = {
+  items: FeedItem[]
+  hasMore: boolean
+}
 
 export type NotificationItem = {
   id: string

@@ -202,6 +202,22 @@ export const en = {
     liked: "Liked",
     reviewed: "Reviewed",
   },
+  social: {
+    reviewed: "reviewed",
+    liked: "liked",
+    listened: "listened to",
+    followed: "started following",
+    created: "created",
+    empty: "Nothing here yet. Follow members to see what they do.",
+    signedOut: "Sign in to see what the people you follow are doing.",
+  },
+  timeAgo: {
+    now: "now",
+    minutes: "{count}m",
+    hours: "{count}h",
+    days: "{count}d",
+    weeks: "{count}w",
+  },
   community: {
     tabs: {
       following: "Following",

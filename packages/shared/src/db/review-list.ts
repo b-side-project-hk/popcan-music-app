@@ -20,10 +20,10 @@ import type {
 } from "@workspace/shared/types"
 
 // The queries here call public.reviews "r".
-const likeCount = sql`(select count(*)::int from public.review_likes l where l.review_id = r.id)`
+export const likeCount = sql`(select count(*)::int from public.review_likes l where l.review_id = r.id)`
 
 // The "media" column of a review or draft. Needs "joinMedia".
-const media = sql`case when r.song_id is not null then json_build_object(
+export const media = sql`case when r.song_id is not null then json_build_object(
     'type', 'song', 'id', curated.songs.id, 'title', curated.songs.song_name,
     'artist', ${artistNames}, 'imageUrl', curated.songs.image_url
   ) else json_build_object(
@@ -31,7 +31,7 @@ const media = sql`case when r.song_id is not null then json_build_object(
     'artist', ${albumArtistNames}, 'imageUrl', al.image_url
   ) end as media`
 
-const joinMedia = sql`left join curated.songs on curated.songs.id = r.song_id
+export const joinMedia = sql`left join curated.songs on curated.songs.id = r.song_id
   left join curated.albums al on al.id = r.album_id`
 
 // The ID settles ties, so pages never repeat a review.
@@ -40,7 +40,7 @@ const ORDERS: Record<ReviewPage["sort"], SQL> = {
   newest: sql`r.created_at desc, r.id`,
 }
 
-function likedBy(userId: string): SQL {
+export function likedBy(userId: string): SQL {
   return sql`exists (
     select 1 from public.review_likes mine
     where mine.review_id = r.id and mine.user_id = ${userId}
