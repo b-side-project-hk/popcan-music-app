@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Star } from "lucide-react"
 
+import type { MarkTarget } from "@workspace/shared/schemas/marks"
 import { AddToListButton } from "@/components/add-to-list-button"
 import { Artwork } from "@/components/artwork"
 import { FavoriteButton } from "@/components/favorite-button"
@@ -29,6 +30,9 @@ function MediaHero({
   appleMusicUrl,
   rating,
   ratingCount,
+  target,
+  isLiked,
+  isListened,
 }: {
   title: string
   artists: { id: number; name: string }[]
@@ -38,6 +42,9 @@ function MediaHero({
   appleMusicUrl: string | null
   rating: number | null
   ratingCount: number
+  target: MarkTarget
+  isLiked: boolean
+  isListened: boolean
 }) {
   const text = useText().song
   const artistNames = artists.map((artist) => artist.name).join(", ")
@@ -104,8 +111,8 @@ function MediaHero({
             </div>
           </div>
 
-          <FavoriteButton size="lg" />
-          <ListenedButton size="lg" />
+          <FavoriteButton target={target} isLiked={isLiked} size="lg" />
+          <ListenedButton target={target} isListened={isListened} size="lg" />
         </div>
 
         <div className="flex items-center gap-3">

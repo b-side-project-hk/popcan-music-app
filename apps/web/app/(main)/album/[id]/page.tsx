@@ -5,6 +5,7 @@ import { getDb } from "@workspace/shared/db/client"
 import { getAlbum } from "@workspace/shared/db/albums"
 import { parseAlbumId } from "@workspace/shared/schemas/albums"
 import { MediaHero } from "@/components/media-hero"
+import { getSessionUser } from "@/lib/session"
 import { Reviews } from "@/components/reviews"
 import { TrackActions } from "@/components/track-actions"
 
@@ -15,7 +16,9 @@ export default async function AlbumPage({
 }) {
   const { id } = await params
   const albumId = parseAlbumId(id)
-  const album = albumId === null ? null : await getAlbum(getDb(), albumId)
+  const user = await getSessionUser()
+  const album =
+    albumId === null ? null : await getAlbum(getDb(), albumId, user?.id)
 
   if (!album) {
     notFound()
@@ -32,6 +35,9 @@ export default async function AlbumPage({
         appleMusicUrl={album.appleMusicUrl}
         rating={album.rating}
         ratingCount={album.ratingCount}
+        target={{ albumId: album.id }}
+        isLiked={album.isLiked}
+        isListened={album.isListened}
       />
 
       <ul className="flex flex-col pt-10">
@@ -50,7 +56,11 @@ export default async function AlbumPage({
               >
                 {track.title}
               </Link>
-              <TrackActions trackTitle={track.title} />
+              <TrackActions
+                trackTitle={track.title}
+                songId={track.id}
+                isLiked={track.isLiked}
+              />
             </div>
           </li>
         ))}

@@ -1347,3 +1347,65 @@ None
 You've hit your 5-hour limit · resets 2:20am (Europe/Berlin)
 
 ---
+
+
+## [2026-12-21T10:17:43+01:00] TASK-00021 / Attempt 2
+
+### Execution
+- Task: TASK-00021
+- Attempt: 2
+- Session ID: 51982080-1735-491b-a150-31236e905ace
+- Started: 2026-12-21T10:08:14+01:00
+- Finished: 2026-12-21T10:17:43+01:00
+- Estimated cost: 1.15 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added POST and DELETE on /api/me/likes and /api/me/listens for songs and albums. Repeating a request gives the same result.
+- The song and album pages and GET /api/songs, /api/songs/:id, /api/albums/:id and /api/search now show the signed-in user's own likes and listened marks.
+- The hearts, headphones and album track hearts save on click. They send one request at a time, turn back with a message on failure, and use 'like' text in English and 繁體中文.
+- pnpm format, lint, typecheck, test (88 shared and 109 web tests) and build pass. Lint shows 3 warnings in auth.ts, which I did not change. The Python checks were skipped because apps/etl/pyproject.toml does not exist.
+- Checked in a browser: signed-out popup, saved state after reload, 7 fast clicks, a failed save, and Back and Forward. The track popup, search results and other cards were not checked by hand.
+- I committed on the task branch and did not push. Step 5 (review) was skipped because of review=off.
+
+### Decisions made (different from the plan)
+- BurstToggleButton takes optional `active` and `onToggle`. The playlist, follow and side panel buttons still keep their own state, so they did not need changes.
+- After a save the page calls router.refresh(). Without it, going Back showed the old heart from Next.js's page cache.
+- If the session has ended, a click shows the sign-in popup instead of the error message.
+- Hearts on mock playlist songs still toggle without saving (TASK-00029).
+- The commit has no Co-Authored-By line, following your saved preference.
+
+### To try by hand with real services
+- No external services or new .env keys are needed.
+- Run `pnpm db:seed`, then `pnpm dev`, and sign in as demo1@example.com with the password 'popcan demo password'. The seed also restores demo1's marks: my browser test removed any like or listened mark on album 1.
+- Like and unlike a song, an album and an album track. Reload, and also use Back, to see that the state stays.
+- On a phone or touch screen, check that the track hearts are visible and work.
+- Start the app through pnpm so it runs on Node 26. Your shell's `node` is v23, and password sign-in fails on it.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00021-likes-and-listens-attempt-2
+- Commit(s) on the branch: f3b6f8e
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

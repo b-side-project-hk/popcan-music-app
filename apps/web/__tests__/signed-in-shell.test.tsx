@@ -42,5 +42,5 @@ test("FeedbackProvider renders a status region for the toast", () => {
   )
 
   expect(html).toContain('role="status"')
-  expect(html).toContain('aria-label="Add to favourites"')
+  expect(html).toContain('aria-label="Like"')
 })

@@ -17,6 +17,7 @@ import {
 } from "@workspace/shared/schemas/songs"
 import type { Credit, Song, SongsResponse } from "@workspace/shared/types"
 import type { Db } from "@workspace/shared/db/client"
+import { hasMark } from "@workspace/shared/db/marks"
 import { reviews, songs } from "@workspace/shared/db/schema"
 
 const NEW_DAYS = 7
@@ -32,6 +33,14 @@ export const artistNames = sql<string>`coalesce((
   where sar.song_id = curated.songs.id
     and r.role_name in ('singer', 'featuring')
 ), '')`
+
+// The liked and listened columns of a song list or page.
+export function songMarks(userId: string | undefined) {
+  return {
+    isLiked: hasMark("likes", "song_id", userId, sql`curated.songs.id`),
+    isListened: hasMark("listens", "song_id", userId, sql`curated.songs.id`),
+  }
+}
 
 export const likeCount = sql<number>`(select count(*) from public.likes l where l.song_id = curated.songs.id)`
 
@@ -77,7 +86,8 @@ function getOrder(sort: SongsQuery["sort"]): SQL[] {
 
 export async function getSongs(
   db: Db,
-  query: SongsQuery
+  query: SongsQuery,
+  userId?: string
 ): Promise<SongsResponse> {
   const rows = await db
     .select({
@@ -86,6 +96,7 @@ export async function getSongs(
       artist: artistNames,
       imageUrl: songs.imageUrl,
       releaseDate: songs.releaseDate,
+      ...songMarks(userId),
     })
     .from(songs)
     .where(and(...getFilters(query)))
@@ -94,9 +105,7 @@ export async function getSongs(
     .offset((query.page - 1) * SONGS_PAGE_SIZE)
 
   return {
-    songs: rows
-      .slice(0, SONGS_PAGE_SIZE)
-      .map((row) => ({ ...row, isLiked: false, isListened: false })),
+    songs: rows.slice(0, SONGS_PAGE_SIZE),
     hasMore: rows.length > SONGS_PAGE_SIZE,
   }
 }
@@ -108,7 +117,11 @@ function getCreditRole(roleName: string): string | undefined {
   return CREDIT_ROLES.find((role) => role.toLowerCase() === name)
 }
 
-export async function getSong(db: Db, id: number): Promise<Song | null> {
+export async function getSong(
+  db: Db,
+  id: number,
+  userId?: string
+): Promise<Song | null> {
   const [song] = await db
     .select({
       id: songs.id,
@@ -117,6 +130,7 @@ export async function getSong(db: Db, id: number): Promise<Song | null> {
       releaseDate: songs.releaseDate,
       spotifyUrl: songs.spotifyUrl,
       appleMusicUrl: songs.appleMusicUrl,
+      ...songMarks(userId),
     })
     .from(songs)
     .where(eq(songs.id, id))
@@ -183,8 +197,6 @@ export async function getSong(db: Db, id: number): Promise<Song | null> {
         ? Number(Number(stats.average).toFixed(1))
         : null,
     ratingCount: stats?.count ?? 0,
-    isLiked: false,
-    isListened: false,
     credits,
     myReview: null,
     myDraft: null,

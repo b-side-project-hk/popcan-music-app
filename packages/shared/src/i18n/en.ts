@@ -80,6 +80,11 @@ export const en = {
     scrollRight: "Scroll right",
   },
   song: {
+    like: "Like",
+    unlike: "Unlike",
+    markListened: "Mark as listened",
+    unmarkListened: "Unmark as listened",
+    saveFailed: "Couldn't save. Please try again.",
     dateLocale: "en-GB",
     noRatings: "No ratings yet",
     ratings: "{count} Ratings",
