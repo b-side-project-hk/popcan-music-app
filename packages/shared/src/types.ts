@@ -217,17 +217,22 @@ export type ProfileReview = MediaRef & {
   likes: number
 }
 
+// `isFollowing` is only there for signed-in visitors.
 export type UserProfile = UserRef & {
   description: string
-  isFollowing: boolean
-  isPrivate: boolean
-  followerCount: number
-  followingCount: number
-  interests: string[]
-  listened: MediaItem[]
-  liked: MediaItem[]
-  reviewed: (MediaItem & { rating: number })[]
-}
+  isFollowing?: boolean
+} & (
+    | { isPrivate: true }
+    | {
+        isPrivate: false
+        followerCount: number
+        followingCount: number
+        interests: string[]
+        listened: MediaItem[]
+        liked: MediaItem[]
+        reviewed: (MediaItem & { rating: number })[]
+      }
+  )
 
 export type FeedItem = {
   id: string

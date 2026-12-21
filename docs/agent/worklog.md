@@ -2027,3 +2027,64 @@ Failed checks: Tests. Logs are in .agent/runs/TASK-00030-attempt-1.
 None
 
 ---
+
+
+## [2026-12-21T12:12:59+01:00] TASK-00034 / Attempt 1
+
+### Execution
+- Task: TASK-00034
+- Attempt: 1
+- Session ID: 8cb90555-7bb4-48ec-bd92-acc2c517b180
+- Started: 2026-12-21T12:04:52+01:00
+- Finished: 2026-12-21T12:12:59+01:00
+- Estimated cost: 0.95 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Built `GET /api/users/:id` and the public profile page at `/user/<id>`. Both read the database through one query and return 404 for an unknown user.
+- A visitor who may not see a profile gets only the name, photo and description. The page says the profile is private, and the hidden data is not in the HTML.
+- The page has interests, follower and following numbers, the 'Listened', 'Liked' and 'Reviewed' rows (20 newest, stars on reviews), 'Follow'/'Following' and 'Share', in both languages.
+- Tests cover all three visibility choices for the owner, a follower, another user and a signed-out user.
+- Format, lint, typecheck, tests and build pass. Lint still shows warnings, none from this task's code.
+- Checked in the browser on the dev database: the sign-in popup, follow and unfollow, the follower number changing at once, the blocked message, empty rows and 'Share'. The temporary test account was deleted afterwards.
+
+### Decisions made (different from the plan)
+- A private profile shows no follower or following numbers, because `docs/005-api-routes.md` says they are left out. So 'the follower number changes right away' applies only where the number is visible.
+- `isFollowing` is left out of the response for signed-out visitors.
+- Removed the mock user profile, mock reviews and other mock data that nothing uses now.
+- `getMarkList` now takes an optional page size, so the profile rows can hold 20 items.
+- The Python checks were skipped because `apps/etl/pyproject.toml` does not exist.
+- The commit has no Co-Authored-By line, following your saved preference.
+- Review was skipped (`review=off`).
+
+### To try by hand with real services
+- No real external services or new `.env` keys are involved.
+- Optional: open `/user/<id>` of a real member on a phone-sized screen and in 繁體中文. I did not check either in the browser; the Chinese text is only covered by a test.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00034-user-profile
+- Commit(s) on the branch: e2270b6
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

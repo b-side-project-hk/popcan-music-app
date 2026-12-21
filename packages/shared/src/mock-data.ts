@@ -4,15 +4,12 @@ import type {
   ArtistRef,
   Credit,
   FeedItem,
-  MediaItem,
   MediaRef,
   NotificationItem,
   Playlist,
   ProfileReview,
-  Review,
   Song,
   SongSummary,
-  UserProfile,
   UserRef,
 } from "./types.js"
 
@@ -142,36 +139,6 @@ export const ALL_SONGS: SongSummary[] = ALL_SONG_TITLES.map((title, index) => ({
   releaseDate: dateOf(index, 7),
 }))
 
-const ALBUM_ROWS: [string, string][] = [
-  ["Paper Moons", "Nova Ray"],
-  ["Static & Gold", "Kai Sutton"],
-  ["Midnight Ferry", "Wren Ashby"],
-  ["Sundowner", "Marlowe"],
-]
-
-const ALBUM_ITEMS: MediaItem[] = ALBUM_ROWS.map(([title, artist], index) => ({
-  type: "album",
-  id: 21 + index,
-  title,
-  artist,
-  imageUrl: imageOf(80 + index),
-  releaseDate: dateOf(index, 9),
-}))
-
-function songItemsOf(songs: SongSummary[]): MediaItem[] {
-  return songs.map((song) => ({ ...song, type: "song" }))
-}
-
-const LISTENED_MEDIA: MediaItem[] = [
-  ...songItemsOf(ALL_SONGS.slice(0, 20)),
-  ...ALBUM_ITEMS,
-]
-
-const LIKED_MEDIA: MediaItem[] = [
-  ...songItemsOf(ALL_SONGS.slice(20, 34)),
-  ...ALBUM_ITEMS,
-]
-
 export const FOLLOWING: UserRef[] = [
   { id: "yingyangman", name: "yingyangman", imageUrl: null },
   { id: "waveridr", name: "waveridr", imageUrl: imageOf(120) },
@@ -200,12 +167,6 @@ export const SUGGESTED_GENRES: string[] = [
   "Country",
   "K-Pop",
 ]
-
-const MEMBERS = [...FOLLOWING, ...FOLLOWERS]
-
-function memberOf(name: string): UserRef {
-  return MEMBERS.find((member) => member.name === name)!
-}
 
 function creditOf(name: string, roles: string[]): Credit {
   const artist = artistRefOf(name)
@@ -354,111 +315,6 @@ export const ALBUMS: Album[] = [
 
 export function getAlbumById(id: number): Album | undefined {
   return ALBUMS.find((album) => album.id === id)
-}
-
-function reviewOf(
-  id: string,
-  userName: string,
-  rating: number,
-  text: string,
-  likeCount: number
-): Review {
-  return {
-    id,
-    user: memberOf(userName),
-    rating,
-    text,
-    likeCount,
-    isLiked: false,
-    createdAt: "2026-12-19T08:00:00Z",
-  }
-}
-
-const REVIEWS: Record<string, Review[]> = {
-  "song-100": [
-    reviewOf(
-      "r1",
-      "yingyangman",
-      2.5,
-      "I kind of liked parts of this song, but other parts felt really a mess. The bridge took up like half the runtime before the song decided what it actually wants to be about and when it did it felt off. And the production obviously doesn't need to be explained in like actual detail but what was going on in the mix felt disjointed I guess? Where the verses were really stripped back but then would drop into a wall of synths just randomly?",
-      0
-    ),
-    reviewOf(
-      "r2",
-      "Ansherina Torres",
-      3,
-      '"There are some things, though, I know for certain. Always throw spilled salt over your left shoulder, keep rosemary by your garden gate, plant lavender for luck, and fall in love [with life] whenever you can."',
-      0
-    ),
-  ],
-  "song-101": [
-    reviewOf(
-      "r3",
-      "waveridr",
-      4.5,
-      "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
-      12
-    ),
-    reviewOf(
-      "r4",
-      "kai.codes",
-      4,
-      "Solid production, love the vocal layering in the bridge.",
-      3
-    ),
-  ],
-  "song-102": [
-    reviewOf(
-      "r5",
-      "sundeckstereo",
-      5,
-      "This is the song of the summer, no debate.",
-      27
-    ),
-    reviewOf(
-      "r6",
-      "reeve.b",
-      3.5,
-      "Catchy hook but the outro drags a bit longer than it needs to.",
-      0
-    ),
-  ],
-  "song-103": [
-    reviewOf(
-      "r7",
-      "nightowlfm",
-      4,
-      "Underrated. The bassline alone deserves more attention.",
-      5
-    ),
-    reviewOf(
-      "r8",
-      "static.hearts",
-      2.5,
-      "Not bad but feels like a b-side compared to their earlier work.",
-      1
-    ),
-  ],
-  "album-20": [
-    reviewOf(
-      "r9",
-      "porchlightradio",
-      4,
-      'Front to back this is the most cohesive thing she\'s put out. "comedown" alone is worth the price of admission.',
-      34
-    ),
-    reviewOf(
-      "r10",
-      "meadow.tapes",
-      3.5,
-      "Some real highs here but the back half sags a little. Still, a solid step forward production-wise.",
-      6
-    ),
-  ],
-}
-
-export function getReviews(type: "song" | "album", id: number): Review[] {
-  return REVIEWS[`${type}-${id}`] ?? []
 }
 
 function songRefsOf(...titles: string[]): SongSummary[] {
@@ -768,78 +624,3 @@ export const NOTIFICATIONS: NotificationItem[] = [
     review: WRITTEN_REVIEWS[2]!,
   },
 ]
-
-const USER_DESCRIPTIONS: Record<string, string> = {
-  yingyangman:
-    "Long-form opinions about short songs. Always listening to the bridge.",
-  waveridr:
-    "Night drives and synth pads. Building the perfect after-midnight playlist.",
-  "kai-codes": "Writes code by day, picks apart vocal layering by night.",
-  sundeckstereo: "Chasing the song of the summer, all year round.",
-  nightowlfm: "Basslines over everything. Mostly awake after 1am.",
-  "ansherina-torres": "Lyrics first. Keeps a notebook of favourite lines.",
-  "reeve-b": "Here for the hooks. Skips long outros.",
-  "static-hearts": "B-sides, deep cuts and early demos.",
-  porchlightradio: "Albums front to back, never on shuffle.",
-  "meadow-tapes": "Cassette collector with a soft spot for warm production.",
-  "reeve-landry":
-    "Singer-songwriter sharing what's on repeat between sessions.",
-}
-
-const USER_INTERESTS: Record<string, string[]> = {
-  waveridr: ["Electronic", "Pop", "Indie"],
-  "kai-codes": ["R&B", "Hip-Hop"],
-  sundeckstereo: ["Pop", "K-Pop"],
-  nightowlfm: ["Jazz", "Electronic"],
-  porchlightradio: ["Rock", "Country", "Indie"],
-  "reeve-landry": ["Indie"],
-}
-
-export function getUserById(id: string): UserProfile | undefined {
-  const index = MEMBERS.findIndex((member) => member.id === id)
-  const isOwnProfile = id === CURRENT_USER.id
-  const user = isOwnProfile ? CURRENT_USER : MEMBERS[index]
-  if (!user) return undefined
-
-  const reviewed = [...SONGS, ...ALBUMS].flatMap((media) => {
-    const type = "tracks" in media ? "album" : "song"
-    return getReviews(type, media.id)
-      .filter((review) => review.user.id === id)
-      .map((review) => ({
-        type: type as "song" | "album",
-        id: media.id,
-        title: media.title,
-        artist: media.artists[0]!.name,
-        imageUrl: media.imageUrl,
-        rating: review.rating,
-      }))
-  })
-
-  return {
-    ...user,
-    description: isOwnProfile
-      ? "Collecting songs worth a second listen."
-      : (USER_DESCRIPTIONS[id] ?? ""),
-    isFollowing: FOLLOWING.some((member) => member.id === id),
-    isPrivate: false,
-    followerCount: FOLLOWERS.length,
-    followingCount: FOLLOWING.length,
-    interests: USER_INTERESTS[id] ?? [],
-    listened: isOwnProfile
-      ? LISTENED_MEDIA
-      : songItemsOf(ALL_SONGS.slice(index, index + 8)),
-    liked: isOwnProfile
-      ? LIKED_MEDIA
-      : songItemsOf(ALL_SONGS.slice(index + 20, index + 26)),
-    reviewed: isOwnProfile
-      ? WRITTEN_REVIEWS.map((review) => ({
-          type: review.mediaType === "Album" ? "album" : "song",
-          id: review.mediaId,
-          title: review.mediaTitle,
-          artist: review.mediaArtist,
-          imageUrl: review.imageUrl,
-          rating: review.rating,
-        }))
-      : reviewed,
-  }
-}
