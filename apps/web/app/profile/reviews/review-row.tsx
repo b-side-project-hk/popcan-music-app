@@ -2,7 +2,7 @@ import { Heart } from "lucide-react"
 
 import type { LikedReview, ProfileReview } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
-import { ReviewStars } from "@/components/reviews"
+import { ReviewStars } from "@/components/review-stars"
 
 function ReviewRow({
   index,

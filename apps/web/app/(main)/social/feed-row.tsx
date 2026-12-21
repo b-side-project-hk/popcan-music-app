@@ -3,7 +3,8 @@ import Link from "next/link"
 import type { FeedItem, MediaRef } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
 import { MemberAvatar } from "@/components/member-avatar"
-import { ReviewLikeButton, ReviewStars } from "@/components/reviews"
+import { ReviewLikeButton } from "@/components/review-like-button"
+import { ReviewStars } from "@/components/review-stars"
 
 function MediaLink({ media }: { media: MediaRef }) {
   return (
@@ -79,7 +80,7 @@ function FeedRow({ item }: { item: FeedItem }) {
               {item.review.text}
             </p>
             <div className="pt-3">
-              <ReviewLikeButton likes={item.review.likes} />
+              <ReviewLikeButton likeCount={item.review.likes} />
             </div>
           </>
         ) : null}

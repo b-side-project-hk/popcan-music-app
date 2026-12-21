@@ -124,6 +124,19 @@ export const en = {
     urlCopied: "URL copied to clipboard",
     reviews: "Reviews",
     noReviews: "No reviews yet.",
+    starsOutOfFive: "{rating} out of 5 stars",
+    rateStars: "Rate {rating} stars",
+    yourRating: "Your rating",
+    reviewBy: "Review by {name}",
+    more: "more",
+    likeReview: "Like review",
+    unlikeReview: "Unlike review",
+    deleteReview: "Delete review",
+    deleteTitle: "Delete your review?",
+    deleteBody:
+      "Your rating and review will be removed. This cannot be undone.",
+    cancel: "Cancel",
+    deleteFailed: "Couldn't delete. Please try again.",
   },
   artist: {
     roles: {

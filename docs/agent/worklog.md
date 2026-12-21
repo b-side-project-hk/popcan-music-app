@@ -1596,3 +1596,66 @@ None
 None
 
 ---
+
+
+## [2026-12-21T10:49:16+01:00] TASK-00025 / Attempt 1
+
+### Execution
+- Task: TASK-00025
+- Attempt: 1
+- Session ID: d10ab76a-511c-4572-bfd6-c5cde942853d
+- Started: 2026-12-21T10:41:10+01:00
+- Finished: 2026-12-21T10:49:16+01:00
+- Estimated cost: 0.99 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The song and album pages show real reviews with photo, name, stars, text and like count. The first page comes from the server.
+- Users can sort by Popularity or Newest, more reviews load on scroll, and long texts are cut after 3 lines with a "more" button.
+- Likes change at once and go back with an error message if saving fails. Signed-out users get the sign-in popup.
+- "Your rating" shows the user's stars and can delete the review after confirming. The average and number of ratings then update.
+- I split `reviews.tsx` into smaller files in `apps/web/components`, added a few tests, and added the new text in English and 繁體中文.
+- Format, lint, typecheck, tests and build passed. Lint shows 3 older warnings about Google variables in `turbo.json`.
+- Browser check on the dev database covered paging, sorting, "more", liking, a failed like, delete, the reviewer link and the sign-in popup. The album page was only checked for showing reviews.
+
+### Decisions made (different from the plan)
+- A reviewer links to `/user/:id`, but that page still reads mock data. It shows "not found" for real users until TASK-00034 builds it, so clicking a reviewer does not show a real profile yet.
+- "Load more" is scroll loading, the same as other lists in the app.
+- "Your rating" shows only the published rating. A clicked star goes to the write review panel and no longer stays on the page.
+- After a delete, the list starts again from page 1.
+- The like button on the social page now also asks signed-out users to sign in. Its likes are still not saved, because that feed is mock data.
+- The write review panel is unchanged (TASK-00026).
+
+### To try by hand with real services
+- No real external services or new `.env` keys are needed.
+- Run `pnpm db:seed`, sign in as `demo1@example.com` with password `popcan demo password`, and open `/song/1`. Like a review, sort by Newest, scroll to load more and click "more".
+- On `/album/1`, delete your review and check the average and number of ratings change. Run `pnpm db:seed` again to bring it back.
+- Check the reviews on a narrow phone-sized window. I did not test that.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00025-reviews-on-pages
+- Commit(s) on the branch: 3511230
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

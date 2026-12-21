@@ -1,178 +1,91 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { Heart, Star } from "lucide-react"
+import { useRef, useState } from "react"
 
-import { Dialog } from "@workspace/ui/components/dialog"
-import { cn } from "@workspace/ui/lib/utils"
-import type { Review } from "@workspace/shared/types"
-import { MemberAvatar } from "@/components/member-avatar"
+import type { MarkTarget } from "@workspace/shared/schemas/marks"
+import {
+  REVIEW_SORTS,
+  type ReviewPage,
+} from "@workspace/shared/schemas/reviews"
+import type { MyReview, ReviewsResponse } from "@workspace/shared/types"
+import { MediaGridMore } from "@/components/media-grid-more"
+import { ReviewCard } from "@/components/review-card"
 import { SortByButton } from "@/components/sort-by-button"
 import { useText } from "@/components/text-provider"
-import { StarRatingInput } from "@/components/star-rating-input"
-import { WriteReviewDrawerContent } from "@/components/write-review-drawer-content"
+import { YourRating } from "@/components/your-rating"
 
-const SORT_OPTIONS = ["Popularity", "Newest"] as const
-type SortOption = (typeof SORT_OPTIONS)[number]
-
-const LIKE_PARTICLE_ANGLES = [0, 60, 120, 180, 240, 300]
-
-function ReviewLikeButton({ likes: initialLikes }: { likes: number }) {
-  const [liked, setLiked] = useState(false)
-  const [burstId, setBurstId] = useState(0)
-
-  useEffect(() => {
-    if (burstId === 0) return
-    const timeout = setTimeout(() => setBurstId(0), 600)
-    return () => clearTimeout(timeout)
-  }, [burstId])
-
-  function handleClick() {
-    setLiked((prev) => {
-      const next = !prev
-      if (next) setBurstId((id) => id + 1)
-      return next
-    })
-  }
-
-  const likes = initialLikes + (liked ? 1 : 0)
-
-  return (
-    <button
-      type="button"
-      aria-label={liked ? "Unlike review" : "Like review"}
-      aria-pressed={liked}
-      onClick={handleClick}
-      className={cn(
-        "flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-red",
-        liked && "text-am-red"
-      )}
-    >
-      <span className="relative flex size-4 shrink-0 items-center justify-center">
-        <Heart
-          key={burstId}
-          className={cn("size-4", burstId > 0 && "animate-heart-pop")}
-          fill={liked ? "currentColor" : "none"}
-          strokeWidth={2}
-        />
-        {burstId > 0
-          ? LIKE_PARTICLE_ANGLES.map((angle) => {
-              const radians = (angle * Math.PI) / 180
-              const tx = Math.cos(radians) * 16
-              const ty = Math.sin(radians) * 16
-              return (
-                <Heart
-                  key={`${burstId}-${angle}`}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-1/2 size-2.5 animate-heart-particle text-am-red"
-                  style={
-                    {
-                      "--tx": `${tx}px`,
-                      "--ty": `${ty}px`,
-                    } as React.CSSProperties
-                  }
-                  fill="currentColor"
-                  strokeWidth={0}
-                />
-              )
-            })
-          : null}
-      </span>
-      {likes > 0 ? <span className="tabular-nums">{likes}</span> : null}
-    </button>
-  )
-}
-
-function ReviewStars({ rating }: { rating: number }) {
-  return (
-    <div
-      className="flex items-center gap-0.5"
-      aria-label={`${rating} out of 5 stars`}
-    >
-      {[1, 2, 3, 4, 5].map((position) => {
-        const fill = Math.max(0, Math.min(1, rating - (position - 1))) * 100
-
-        return (
-          <span
-            key={position}
-            className="relative inline-block size-[15px] shrink-0"
-          >
-            <Star
-              className="absolute inset-0 size-[15px] text-black/15"
-              fill="currentColor"
-              strokeWidth={0}
-            />
-            <span
-              className="absolute inset-0 overflow-hidden"
-              style={{ width: `${fill}%` }}
-            >
-              <Star
-                className="size-[15px] text-am-red"
-                fill="currentColor"
-                strokeWidth={0}
-              />
-            </span>
-          </span>
-        )
-      })}
-    </div>
-  )
-}
-
-function ReviewCard({ user, rating, text, likeCount }: Review) {
-  return (
-    <div className="flex gap-3.5 border-b border-black/[0.06] py-5 last:border-0">
-      <MemberAvatar
-        name={user.name}
-        imageUrl={user.imageUrl}
-        className="size-9 text-[12px]"
-      />
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13.5px] text-am-secondary-label">
-            Review by{" "}
-            <span className="font-semibold text-am-label">{user.name}</span>
-          </span>
-          <ReviewStars rating={rating} />
-        </div>
-
-        <p className="pt-2.5 text-[13.5px] leading-[1.6] text-am-label/80">
-          {text}
-        </p>
-
-        <div className="pt-3">
-          <ReviewLikeButton likes={likeCount} />
-        </div>
-      </div>
-    </div>
-  )
-}
+type Sort = ReviewPage["sort"]
 
 function Reviews({
-  reviews,
+  target,
+  first,
+  myReview,
   media,
 }: {
-  reviews: Review[]
+  target: MarkTarget
+  // The first page by popularity, read on the server.
+  first: ReviewsResponse
+  myReview: MyReview | null
   media: { title: string; imageUrl: string | null }
 }) {
-  const text = useText().song
-  const [sortBy, setSortBy] = useState<SortOption>("Popularity")
-  const [yourRating, setYourRating] = useState(0)
-  const [isRatingDrawerOpen, setIsRatingDrawerOpen] = useState(false)
-  const [ratingDrawerKey, setRatingDrawerKey] = useState(0)
+  const text = useText()
+  const [sort, setSort] = useState<Sort>("popularity")
+  const [reviews, setReviews] = useState(first.reviews)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(first.hasMore)
+  const [loading, setLoading] = useState(false)
+  const [failedPage, setFailedPage] = useState<number | null>(null)
+  const controllerRef = useRef<AbortController | null>(null)
 
-  const sortedReviews = useMemo(() => {
-    if (sortBy === "Popularity") {
-      return [...reviews].sort((a, b) => b.likeCount - a.likeCount)
+  const sortLabels: Record<Sort, string> = {
+    popularity: text.songs.popularity,
+    newest: text.songs.newest,
+  }
+
+  async function load(nextSort: Sort, nextPage: number) {
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+    setLoading(true)
+    setFailedPage(null)
+
+    const params = new URLSearchParams({
+      ...("songId" in target
+        ? { songId: String(target.songId) }
+        : { albumId: String(target.albumId) }),
+      sort: nextSort,
+      page: String(nextPage),
+    })
+    try {
+      const response = await fetch(`/api/reviews?${params}`, {
+        signal: controller.signal,
+      })
+      if (!response.ok) throw new Error("Request failed")
+      const data: ReviewsResponse = await response.json()
+      if (controller.signal.aborted) return
+
+      // New likes can move a review to the next page, so skip repeats.
+      setReviews((current) => {
+        if (nextPage === 1) return data.reviews
+        const shown = new Set(current.map((review) => review.id))
+        return [...current, ...data.reviews.filter((r) => !shown.has(r.id))]
+      })
+      setPage(nextPage)
+      setHasMore(data.hasMore)
+      setLoading(false)
+    } catch {
+      if (controller.signal.aborted) return
+      setFailedPage(nextPage)
+      setLoading(false)
     }
-    return reviews
-  }, [reviews, sortBy])
+  }
 
-  function handleRate(value: number) {
-    setYourRating(value)
-    setRatingDrawerKey((key) => key + 1)
-    setIsRatingDrawerOpen(true)
+  // Starts again from page 1.
+  function reload(nextSort: Sort) {
+    setSort(nextSort)
+    setReviews([])
+    setHasMore(false)
+    load(nextSort, 1)
   }
 
   return (
@@ -186,43 +99,44 @@ function Reviews({
           id="reviews-heading"
           className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label"
         >
-          {text.reviews}
+          {text.song.reviews}
         </h2>
 
         <SortByButton
-          options={SORT_OPTIONS}
-          onSelect={(option) => setSortBy(option as SortOption)}
+          options={REVIEW_SORTS.map((option) => sortLabels[option])}
+          onSelect={(label) =>
+            reload(REVIEW_SORTS.find((option) => sortLabels[option] === label)!)
+          }
         />
       </div>
 
-      <div className="mb-3 flex items-center justify-between rounded-[12px] bg-am-fill px-5 py-3.5">
-        <span className="text-[15px] font-semibold text-am-label">
-          Your rating
-        </span>
-        <StarRatingInput rating={yourRating} onChange={handleRate} />
-      </div>
+      <YourRating
+        review={myReview}
+        media={media}
+        onDeleted={() => reload(sort)}
+      />
 
-      <Dialog open={isRatingDrawerOpen} onOpenChange={setIsRatingDrawerOpen}>
-        <WriteReviewDrawerContent
-          key={ratingDrawerKey}
-          song={media}
-          initialRating={yourRating}
-        />
-      </Dialog>
-
-      <div className="rounded-[12px] bg-am-fill px-5">
-        {sortedReviews.length === 0 ? (
-          <p className="py-5 text-[14px] text-am-secondary-label">
-            {text.noReviews}
-          </p>
-        ) : (
-          sortedReviews.map((review) => (
+      {reviews.length > 0 ? (
+        <div className="rounded-[12px] bg-am-fill px-5">
+          {reviews.map((review) => (
             <ReviewCard key={review.id} {...review} />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      ) : !loading && failedPage === null ? (
+        <p className="rounded-[12px] bg-am-fill px-5 py-5 text-[14px] text-am-secondary-label">
+          {text.song.noReviews}
+        </p>
+      ) : null}
+
+      <MediaGridMore
+        hasMore={hasMore}
+        loading={loading}
+        failed={failedPage !== null}
+        onLoadMore={() => load(sort, page + 1)}
+        onRetry={() => load(sort, failedPage ?? 1)}
+      />
     </section>
   )
 }
 
-export { ReviewLikeButton, Reviews, ReviewStars }
+export { Reviews }
