@@ -15,9 +15,10 @@ const dateOfBirth = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
     const date = new Date(`${value}T00:00:00Z`)
-    return (
-      date.toISOString().slice(0, 10) === value && date.getTime() < Date.now()
-    )
+    // An impossible month or day gives an invalid date. Postgres has no year 0.
+    if (Number.isNaN(date.getTime()) || value.startsWith("0000")) return false
+    const today = new Date().toISOString().slice(0, 10)
+    return date.toISOString().slice(0, 10) === value && value < today
   })
 
 const interests = z

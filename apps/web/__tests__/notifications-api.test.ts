@@ -11,6 +11,7 @@ import {
 } from "@workspace/shared/db/schema"
 import type { NotificationsResponse } from "@workspace/shared/types"
 import { GET } from "@/app/api/me/notifications/route"
+import { PATCH as patchMe } from "@/app/api/me/route"
 import { POST as markRead } from "@/app/api/me/notifications/read/route"
 import * as likeRoute from "@/app/api/reviews/[id]/like/route"
 import * as blockRoute from "@/app/api/users/[id]/block/route"
@@ -196,6 +197,19 @@ describe("making notifications", () => {
     await follow(ben, amy)
     await like(ben, await addReview(amy))
     expect(await stored()).toEqual([])
+  })
+
+  test("none after the user turns notifications off in settings", async () => {
+    const cat = await addUser("Cat")
+    await follow(ben, amy)
+
+    signIn(amy)
+    const body = JSON.stringify({ notificationsEnabled: false })
+    expect((await patchMe(request("PATCH", body))).status).toBe(200)
+    await like(ben, await addReview(amy))
+    await follow(cat, amy)
+
+    expect((await stored()).map((row) => row.type)).toEqual(["follow"])
   })
 
   test("none when users like their own review", async () => {

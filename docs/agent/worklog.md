@@ -2297,3 +2297,66 @@ The local database did not answer: Docker's API returned 500 or hung, and connec
 - The notifications endpoint includes the same `media` object as `GET /api/me/reviews` for review likes so the menu can name the song or album.
 
 ---
+
+
+## [2026-12-21T16:39:35+01:00] TASK-00037 / Attempt 1
+
+### Execution
+- Task: TASK-00037
+- Attempt: 1
+- Session ID: 6f2d799e-acc0-4a1f-bf4b-4d3470621531
+- Started: 2026-12-21T16:20:35+01:00
+- Finished: 2026-12-21T16:39:35+01:00
+- Estimated cost: 1.69 USD
+- Review: on
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The settings popup now loads the saved values on each opening and saves the changes of all five tabs together with PATCH /api/me.
+- Fields are checked with the server's Zod schema, errors show next to the field, and all popup text is in English and 繁體中文.
+- Saving refreshes the pages and sets the language cookie. The interests provider and the mock user data the popup used are gone.
+- Fixed a bug in the date of birth check: an impossible month such as 13 crashed it instead of refusing it.
+- Format, lint (0 errors; a few warnings in files or lines I did not write), typecheck, tests and build pass. Python checks were not run, because apps/etl was not changed.
+- Checked in a browser: opening from the account menu and the sidebar, Close, errors, interest limits, Save in Chinese, the cookie and the public profile. A final short check covered Escape.
+- The review found two small bugs, and both are fixed. Escape was retested in the browser; the cookie failure case was not tested.
+
+### Decisions made (different from the plan)
+- Errors show after the first click on Save and then update while typing, so a half-typed date is not marked wrong.
+- Today no longer counts as a date in the past. "Today" is the UTC date.
+- Escape in the interests box no longer clears every interest. It still closes the popup.
+- The Security and Sign-in fields and the picture field were only translated. They still save nothing (TASK-00039 and TASK-00038).
+- The suggested interests now live in settings-interests-field.tsx, and the language cookie helper moved to apps/web/lib/language-cookie.ts so both places use it.
+- Click flows such as Save and Close have no automated test, because the current setup only renders static markup. I checked them by hand in the browser.
+- The commits have no Claude co-author line, following your saved preference.
+
+### To try by hand with real services
+- Sign in with your own account (no new .env keys), open Settings, change your name, language and interests, and click Save. Then open "Preview my profile".
+- After switching to 繁體中文 and saving, sign out. The sign-in pages should stay in Chinese.
+- Your `next dev` on port 3000 was left running. I used port 3100 with the test database, and removed the test user afterwards.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00037-settings
+- Commit(s) on the branch: 3d8ec2f 26bc00f
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

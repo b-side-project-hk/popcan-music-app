@@ -26,14 +26,6 @@ function dateOf(index: number, step: number): string {
   return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10)
 }
 
-export const CURRENT_USER: UserRef = {
-  id: "robin-hale",
-  name: "Robin Hale",
-  imageUrl: null,
-}
-
-export const CURRENT_USER_EMAIL = "robin.hale@example.com"
-
 export const POPULAR_ARTISTS: ArtistRef[] = [
   { id: 1, name: "Nova Ray", imageUrl: imageOf(200) },
   { id: 2, name: "Kai Sutton", imageUrl: imageOf(201) },
@@ -150,19 +142,6 @@ export const FOLLOWERS: UserRef[] = [
   { id: "static-hearts", name: "static.hearts", imageUrl: null },
   { id: "porchlightradio", name: "porchlightradio", imageUrl: null },
   { id: "meadow-tapes", name: "meadow.tapes", imageUrl: null },
-]
-
-export const SUGGESTED_GENRES: string[] = [
-  "Pop",
-  "Hip-Hop",
-  "R&B",
-  "Rock",
-  "Indie",
-  "Electronic",
-  "Jazz",
-  "Classical",
-  "Country",
-  "K-Pop",
 ]
 
 function creditOf(name: string, roles: string[]): Credit {

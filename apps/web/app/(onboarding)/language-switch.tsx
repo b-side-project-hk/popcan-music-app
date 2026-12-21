@@ -2,25 +2,15 @@
 
 import { useRouter } from "next/navigation"
 
-import { LANGUAGE_COOKIE, type Language } from "@workspace/shared/i18n"
+import type { Language } from "@workspace/shared/i18n"
 import { cn } from "@workspace/ui/lib/utils"
 import { useText } from "@/components/text-provider"
-
-const COOKIE_SECONDS = 60 * 60 * 24 * 365
+import { saveLanguageCookie } from "@/lib/language-cookie"
 
 const OPTIONS: { value: Language; label: string }[] = [
   { value: "en", label: "English" },
   { value: "zh-Hant", label: "繁體中文" },
 ]
-
-function saveLanguageCookie(language: Language) {
-  return cookieStore.set({
-    name: LANGUAGE_COOKIE,
-    value: language,
-    path: "/",
-    expires: Date.now() + COOKIE_SECONDS * 1000,
-  })
-}
 
 export function LanguageSwitch({ current }: { current: Language }) {
   const router = useRouter()
