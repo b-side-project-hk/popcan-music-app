@@ -2,6 +2,7 @@ import { and, asc, eq, ne, sql } from "drizzle-orm"
 
 import type { Album } from "@workspace/shared/types"
 import type { Db } from "@workspace/shared/db/client"
+import { hasMark } from "@workspace/shared/db/marks"
 import {
   albums,
   albumsArtists,
@@ -11,7 +12,11 @@ import {
   songs,
 } from "@workspace/shared/db/schema"
 
-export async function getAlbum(db: Db, id: number): Promise<Album | null> {
+export async function getAlbum(
+  db: Db,
+  id: number,
+  userId?: string
+): Promise<Album | null> {
   const [album] = await db
     .select({
       id: albums.id,
@@ -20,6 +25,13 @@ export async function getAlbum(db: Db, id: number): Promise<Album | null> {
       releaseDate: albums.releaseDate,
       spotifyUrl: albums.spotifyUrl,
       appleMusicUrl: albums.appleMusicUrl,
+      isLiked: hasMark("likes", "album_id", userId, sql`curated.albums.id`),
+      isListened: hasMark(
+        "listens",
+        "album_id",
+        userId,
+        sql`curated.albums.id`
+      ),
     })
     .from(albums)
     .where(eq(albums.id, id))
@@ -37,6 +49,7 @@ export async function getAlbum(db: Db, id: number): Promise<Album | null> {
       id: songs.id,
       number: albumsSongs.trackNumber,
       title: songs.songName,
+      isLiked: hasMark("likes", "song_id", userId, sql`curated.songs.id`),
     })
     .from(albumsSongs)
     .innerJoin(songs, eq(songs.id, albumsSongs.songId))
@@ -59,9 +72,7 @@ export async function getAlbum(db: Db, id: number): Promise<Album | null> {
         ? Number(Number(stats.average).toFixed(1))
         : null,
     ratingCount: stats?.count ?? 0,
-    isLiked: false,
-    isListened: false,
-    tracks: tracks.map((track) => ({ ...track, isLiked: false })),
+    tracks,
     myReview: null,
     myDraft: null,
   }

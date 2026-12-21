@@ -28,10 +28,22 @@ function AddToPlaylistButton({ trackTitle }: { trackTitle: string }) {
   )
 }
 
-function TrackActions({ trackTitle }: { trackTitle: string }) {
+function TrackActions({
+  trackTitle,
+  songId,
+  isLiked,
+}: {
+  trackTitle: string
+  // Without a song ID the heart is not saved, e.g. on mock playlists.
+  songId?: number
+  isLiked?: boolean
+}) {
   return (
     <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
-      <FavoriteButton />
+      <FavoriteButton
+        target={songId === undefined ? undefined : { songId }}
+        isLiked={isLiked}
+      />
       <AddToPlaylistButton trackTitle={trackTitle} />
     </div>
   )

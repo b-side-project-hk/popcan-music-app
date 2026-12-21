@@ -1,3 +1,4 @@
+import { getCurrentUser } from "@workspace/shared/auth/auth"
 import { getDb } from "@workspace/shared/db/client"
 import { getSongs } from "@workspace/shared/db/songs"
 import { songsQuerySchema } from "@workspace/shared/schemas/songs"
@@ -8,5 +9,6 @@ export async function GET(request: Request) {
   if (!query.success) {
     return Response.json({ error: "Invalid filter" }, { status: 400 })
   }
-  return Response.json(await getSongs(getDb(), query.data))
+  const user = await getCurrentUser(request.headers)
+  return Response.json(await getSongs(getDb(), query.data, user?.id))
 }

@@ -2,12 +2,14 @@ import { desc, sql } from "drizzle-orm"
 
 import type { Db } from "@workspace/shared/db/client"
 import { ROLE_NAMES, ROLE_ORDER } from "@workspace/shared/db/artist"
+import { hasMark } from "@workspace/shared/db/marks"
 import { songs } from "@workspace/shared/db/schema"
 import {
   artistNames,
   escapeLike,
   likeCount,
   matchSong,
+  songMarks,
 } from "@workspace/shared/db/songs"
 import type { SearchQuery } from "@workspace/shared/schemas/search"
 import type {
@@ -22,7 +24,8 @@ type Page = { limit: number; offset: number }
 async function findSongs(
   db: Db,
   pattern: string,
-  { limit, offset }: Page
+  { limit, offset }: Page,
+  userId: string | undefined
 ): Promise<SongListItem[]> {
   const rows = await db
     .select({
@@ -31,24 +34,28 @@ async function findSongs(
       artist: artistNames,
       imageUrl: songs.imageUrl,
       releaseDate: songs.releaseDate,
+      ...songMarks(userId),
     })
     .from(songs)
     .where(matchSong(pattern))
     .orderBy(desc(likeCount), desc(songs.releaseDate), desc(songs.id))
     .limit(limit + 1)
     .offset(offset)
-  return rows.map((row) => ({ ...row, isLiked: false, isListened: false }))
+  return rows
 }
 
 async function findAlbums(
   db: Db,
   pattern: string,
-  { limit, offset }: Page
+  { limit, offset }: Page,
+  userId: string | undefined
 ): Promise<SongListItem[]> {
-  const result = await db.execute<Omit<SongListItem, "isLiked" | "isListened">>(
+  const result = await db.execute<SongListItem>(
     sql`
       select al.id, al.album_name as title, al.image_url as "imageUrl",
         al.release_date::text as "releaseDate",
+        ${hasMark("likes", "album_id", userId, sql`al.id`)} as "isLiked",
+        ${hasMark("listens", "album_id", userId, sql`al.id`)} as "isListened",
         coalesce((
           select string_agg(a.name, ', ' order by aa.position, a.id)
           from curated.albums_artists aa
@@ -70,11 +77,7 @@ async function findAlbums(
       limit ${limit + 1} offset ${offset}
     `
   )
-  return result.rows.map((row) => ({
-    ...row,
-    isLiked: false,
-    isListened: false,
-  }))
+  return result.rows
 }
 
 async function findArtists(
@@ -125,13 +128,14 @@ async function findPlaylists(
 
 export async function searchAll(
   db: Db,
-  query: SearchQuery
+  query: SearchQuery,
+  userId?: string
 ): Promise<SearchResponse> {
   const pattern = `%${escapeLike(query.q)}%`
   const page = { limit: query.limit, offset: (query.page - 1) * query.limit }
   const [songRows, albumRows, artistRows, playlistRows] = await Promise.all([
-    query.types.includes("songs") ? findSongs(db, pattern, page) : [],
-    query.types.includes("albums") ? findAlbums(db, pattern, page) : [],
+    query.types.includes("songs") ? findSongs(db, pattern, page, userId) : [],
+    query.types.includes("albums") ? findAlbums(db, pattern, page, userId) : [],
     query.types.includes("artists") ? findArtists(db, pattern, page) : [],
     query.types.includes("playlists") ? findPlaylists(db, pattern, page) : [],
   ])

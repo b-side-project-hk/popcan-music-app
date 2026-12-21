@@ -4,6 +4,7 @@ import { getDb } from "@workspace/shared/db/client"
 import { getSong } from "@workspace/shared/db/songs"
 import { parseSongId } from "@workspace/shared/schemas/songs"
 import { MediaHero } from "@/components/media-hero"
+import { getSessionUser } from "@/lib/session"
 import { Reviews } from "@/components/reviews"
 
 import { Credits } from "./credits"
@@ -15,7 +16,8 @@ export default async function SongPage({
 }) {
   const { id } = await params
   const songId = parseSongId(id)
-  const song = songId === null ? null : await getSong(getDb(), songId)
+  const user = await getSessionUser()
+  const song = songId === null ? null : await getSong(getDb(), songId, user?.id)
 
   if (!song) {
     notFound()
@@ -32,6 +34,9 @@ export default async function SongPage({
         appleMusicUrl={song.appleMusicUrl}
         rating={song.rating}
         ratingCount={song.ratingCount}
+        target={{ songId: song.id }}
+        isLiked={song.isLiked}
+        isListened={song.isListened}
       />
 
       <Credits credits={song.credits} />

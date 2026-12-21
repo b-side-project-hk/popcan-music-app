@@ -82,6 +82,11 @@ export const zhHant: Text = {
     scrollRight: "向右捲動",
   },
   song: {
+    like: "喜歡",
+    unlike: "取消喜歡",
+    markListened: "標記為已聽",
+    unmarkListened: "取消已聽標記",
+    saveFailed: "儲存失敗，請再試一次。",
     dateLocale: "zh-TW",
     noRatings: "尚無評分",
     ratings: "{count} 個評分",

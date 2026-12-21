@@ -1,3 +1,4 @@
+import { getCurrentUser } from "@workspace/shared/auth/auth"
 import { getDb } from "@workspace/shared/db/client"
 import { searchAll } from "@workspace/shared/db/search"
 import { searchQuerySchema } from "@workspace/shared/schemas/search"
@@ -8,5 +9,6 @@ export async function GET(request: Request) {
   if (!query.success) {
     return Response.json({ error: "Invalid search" }, { status: 400 })
   }
-  return Response.json(await searchAll(getDb(), query.data))
+  const user = await getCurrentUser(request.headers)
+  return Response.json(await searchAll(getDb(), query.data, user?.id))
 }
