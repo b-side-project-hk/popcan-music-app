@@ -4,7 +4,6 @@ import type {
   ArtistRef,
   Credit,
   MediaRef,
-  NotificationItem,
   ProfileReview,
   Song,
   SongSummary,
@@ -478,58 +477,4 @@ export const WRITTEN_REVIEWS: ProfileReview[] = [
     "Perfect summer single, the hook is impossible to get out of your head.",
     5
   ),
-]
-
-const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] =
-  FOLLOWING as [UserRef, UserRef, UserRef, UserRef, UserRef]
-
-export const NOTIFICATIONS: NotificationItem[] = [
-  { id: "1", member: FOLLOWERS[0]!, time: "5m", isNew: true, kind: "follow" },
-  {
-    id: "2",
-    member: waveridr,
-    time: "20m",
-    isNew: true,
-    kind: "like",
-    review: WRITTEN_REVIEWS[0]!,
-  },
-  {
-    id: "3",
-    member: FOLLOWERS[1]!,
-    time: "1h",
-    isNew: true,
-    kind: "like",
-    review: WRITTEN_REVIEWS[1]!,
-  },
-  {
-    id: "4",
-    member: kaiCodes,
-    time: "4h",
-    kind: "like",
-    review: WRITTEN_REVIEWS[0]!,
-  },
-  { id: "5", member: FOLLOWERS[2]!, time: "9h", kind: "follow" },
-  {
-    id: "6",
-    member: sundeckstereo,
-    time: "1d",
-    kind: "like",
-    review: WRITTEN_REVIEWS[2]!,
-  },
-  { id: "7", member: FOLLOWERS[3]!, time: "2d", kind: "follow" },
-  {
-    id: "8",
-    member: nightowlfm,
-    time: "3d",
-    kind: "like",
-    review: WRITTEN_REVIEWS[1]!,
-  },
-  { id: "9", member: FOLLOWERS[4]!, time: "5d", kind: "follow" },
-  {
-    id: "10",
-    member: yingyangman,
-    time: "1w",
-    kind: "like",
-    review: WRITTEN_REVIEWS[2]!,
-  },
 ]

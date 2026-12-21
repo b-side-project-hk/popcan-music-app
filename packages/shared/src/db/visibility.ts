@@ -16,3 +16,12 @@ export function isVisible(
     ))
   )`
 }
+
+// True when neither of the two users blocked the other.
+export function notBlocked(memberId: SQL, userId: string): SQL {
+  return sql`not exists (
+    select 1 from public.blocks b
+    where (b.blocker_id = ${userId} and b.blocked_id = ${memberId})
+      or (b.blocker_id = ${memberId} and b.blocked_id = ${userId})
+  )`
+}

@@ -240,6 +240,14 @@ export const en = {
     empty: "Nothing here yet. Follow members to see what they do.",
     signedOut: "Sign in to see what the people you follow are doing.",
   },
+  notifications: {
+    title: "Notifications",
+    bellNew: "Notifications, new",
+    new: "New",
+    followed: "started following you",
+    liked: "liked your review of",
+    empty: "No notifications yet.",
+  },
   timeAgo: {
     now: "now",
     minutes: "{count}m",

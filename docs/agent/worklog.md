@@ -2283,3 +2283,17 @@ You've hit your 5-hour limit · resets 3pm (Europe/Berlin)
 The local database did not answer: Docker's API returned 500 or hung, and connections to port 5434 timed out. Restart Docker Desktop (I did not, since I did not start it), then run `pnpm test`, `pnpm build` and the browser check on this branch.
 
 ---
+
+## TASK-00036 / Manual run
+
+- Cherry-picked `072597e` onto `codex/task-36-notifications` from `agent/build` at `7d287cd`.
+- Follow and review-like notifications now appear in the signed-in header. Closing the menu saves the IDs it displayed. A failed save keeps the unread indicators visible so closing again can retry.
+- Format, lint, type checking, all 364 tests, and the production build passed. Lint reported four existing warnings.
+- The browser check covered notification order and scrolling, both destination links, the Traditional Chinese empty state, and retry after a failed save. A notification that arrived while the menu was open appeared unread after reload.
+- Squash-merged `codex/task-36-notifications` into local `agent/build`. It replaces attempt 2 above, which was not merged.
+
+### Decisions
+
+- The notifications endpoint includes the same `media` object as `GET /api/me/reviews` for review likes so the menu can name the song or album.
+
+---

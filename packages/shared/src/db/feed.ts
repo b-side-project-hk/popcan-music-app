@@ -7,7 +7,7 @@ import {
   likedBy,
   media,
 } from "@workspace/shared/db/review-list"
-import { isVisible } from "@workspace/shared/db/visibility"
+import { isVisible, notBlocked } from "@workspace/shared/db/visibility"
 import { FEED_PAGE_SIZE } from "@workspace/shared/schemas/feed"
 import type {
   FeedItem,
@@ -36,15 +36,10 @@ function toMillis(column: SQL): SQL {
 // Everything the followed people did that the viewer may see. "id" is the
 // review ID, so the review queries can be reused.
 function events(viewerId: string): SQL {
-  const notBlocked = (memberId: SQL) => sql`not exists (
-    select 1 from public.blocks b
-    where (b.blocker_id = ${viewerId} and b.blocked_id = ${memberId})
-      or (b.blocker_id = ${memberId} and b.blocked_id = ${viewerId})
-  )`
   const followedByViewer = (memberId: SQL) => sql`exists (
     select 1 from public.follows mine
     where mine.follower_id = ${viewerId} and mine.followed_id = ${memberId}
-  ) and ${notBlocked(memberId)}`
+  ) and ${notBlocked(memberId, viewerId)}`
   const canSeeProfile = isVisible(sql`u.id`, sql`u.visibility`, viewerId)
 
   const marks = (type: "like" | "listen", table: SQL) => sql`
@@ -72,7 +67,7 @@ function events(viewerId: string): SQL {
     from public.follows f
     join public.users u on u.id = f.follower_id
     where ${followedByViewer(sql`f.follower_id`)} and ${canSeeProfile}
-      and ${notBlocked(sql`f.followed_id`)}
+      and ${notBlocked(sql`f.followed_id`, viewerId)}
     union all
     select 'playlist', p.user_id, ${toMillis(sql`p.created_at`)},
       null, null, null, null, p.id

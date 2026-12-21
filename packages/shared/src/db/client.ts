@@ -17,3 +17,4 @@ export function getDb() {
 }
 
 export type Db = ReturnType<typeof getDb>
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]

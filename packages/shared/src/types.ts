@@ -242,10 +242,14 @@ export type FeedResponse = {
 
 export type NotificationItem = {
   id: string
-  member: UserRef
-  time: string
-  isNew?: boolean
-} & ({ kind: "follow" } | { kind: "like"; review: MediaRef })
+  user: UserRef
+  isRead: boolean
+  createdAt: string
+} & ({ type: "follow" } | { type: "review_like"; media: MediaItem })
+
+export type NotificationsResponse = {
+  notifications: NotificationItem[]
+}
 
 export type SongListItem = SongSummary & {
   releaseDate: string

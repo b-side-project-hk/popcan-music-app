@@ -1,7 +1,11 @@
 import { and, eq, sql } from "drizzle-orm"
 
-import type { Db } from "@workspace/shared/db/client"
+import type { Db, Tx } from "@workspace/shared/db/client"
 import { hasTarget } from "@workspace/shared/db/marks"
+import {
+  addNotification,
+  removeNotification,
+} from "@workspace/shared/db/notifications"
 import { reviewDrafts, reviewLikes, reviews } from "@workspace/shared/db/schema"
 import { isVisible } from "@workspace/shared/db/visibility"
 import type { MarkTarget } from "@workspace/shared/schemas/marks"
@@ -71,7 +75,7 @@ export async function createReview(
 
 // A review the user may not see counts as missing.
 async function findWriterId(
-  db: Db,
+  db: Db | Tx,
   reviewId: string,
   viewerId: string
 ): Promise<string | null> {
@@ -128,13 +132,25 @@ export async function likeReview(
   reviewId: string,
   userId: string
 ): Promise<boolean> {
-  if (!(await findWriterId(db, reviewId, userId))) return false
+  return db.transaction(async (tx) => {
+    const writerId = await findWriterId(tx, reviewId, userId)
+    if (!writerId) return false
 
-  await db
-    .insert(reviewLikes)
-    .values({ userId, reviewId })
-    .onConflictDoNothing()
-  return true
+    const [like] = await tx
+      .insert(reviewLikes)
+      .values({ userId, reviewId })
+      .onConflictDoNothing()
+      .returning({ reviewId: reviewLikes.reviewId })
+    if (like) {
+      await addNotification(tx, {
+        type: "review_like",
+        actorId: userId,
+        userId: writerId,
+        reviewId,
+      })
+    }
+    return true
+  })
 }
 
 export async function unlikeReview(
@@ -142,9 +158,26 @@ export async function unlikeReview(
   reviewId: string,
   userId: string
 ): Promise<void> {
-  await db
-    .delete(reviewLikes)
-    .where(
-      and(eq(reviewLikes.userId, userId), eq(reviewLikes.reviewId, reviewId))
-    )
+  await db.transaction(async (tx) => {
+    const [like] = await tx
+      .delete(reviewLikes)
+      .where(
+        and(eq(reviewLikes.userId, userId), eq(reviewLikes.reviewId, reviewId))
+      )
+      .returning({ reviewId: reviewLikes.reviewId })
+    if (!like) return
+
+    const [review] = await tx
+      .select({ userId: reviews.userId })
+      .from(reviews)
+      .where(eq(reviews.id, like.reviewId))
+    if (review) {
+      await removeNotification(tx, {
+        type: "review_like",
+        actorId: userId,
+        userId: review.userId,
+        reviewId,
+      })
+    }
+  })
 }

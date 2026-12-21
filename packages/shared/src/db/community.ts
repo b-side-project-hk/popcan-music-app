@@ -1,8 +1,13 @@
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm"
 
-import type { Db } from "@workspace/shared/db/client"
+import type { Db, Tx } from "@workspace/shared/db/client"
+import {
+  addNotification,
+  removeNotification,
+} from "@workspace/shared/db/notifications"
 import { blocks, follows, users } from "@workspace/shared/db/schema"
 import { escapeLike } from "@workspace/shared/db/songs"
+import { notBlocked } from "@workspace/shared/db/visibility"
 import {
   MEMBERS_PAGE_SIZE,
   type CommunityQuery,
@@ -14,8 +19,6 @@ import type {
   MembersResponse,
   UserRef,
 } from "@workspace/shared/types"
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]
 
 // The queries here call public.users "u". The email must never be selected.
 const memberColumns = sql`u.id, u.name, u.image_url as "imageUrl"`
@@ -85,11 +88,7 @@ export async function getMembers(
   const filters = [
     sql`u.id <> ${userId}`,
     sql`u.name <> ''`,
-    sql`not exists (
-      select 1 from public.blocks b
-      where (b.blocker_id = ${userId} and b.blocked_id = u.id)
-        or (b.blocker_id = u.id and b.blocked_id = ${userId})
-    )`,
+    notBlocked(sql`u.id`, userId),
     q ? sql`u.name ilike ${`%${escapeLike(q)}%`}` : sql`not ${isFollowing}`,
   ]
   const order = q
@@ -144,10 +143,18 @@ export async function followMember(
       .where(blockBetween(userId, otherId))
       .limit(1)
     if (block) return "blocked"
-    await tx
+    const [follow] = await tx
       .insert(follows)
       .values({ followerId: userId, followedId: otherId })
       .onConflictDoNothing()
+      .returning({ followedId: follows.followedId })
+    if (follow) {
+      await addNotification(tx, {
+        type: "follow",
+        actorId: userId,
+        userId: otherId,
+      })
+    }
     return "followed"
   })
 }
@@ -157,9 +164,21 @@ export async function unfollowMember(
   userId: string,
   otherId: string
 ): Promise<void> {
-  await db
-    .delete(follows)
-    .where(and(eq(follows.followerId, userId), eq(follows.followedId, otherId)))
+  await db.transaction(async (tx) => {
+    const [follow] = await tx
+      .delete(follows)
+      .where(
+        and(eq(follows.followerId, userId), eq(follows.followedId, otherId))
+      )
+      .returning({ followedId: follows.followedId })
+    if (follow) {
+      await removeNotification(tx, {
+        type: "follow",
+        actorId: userId,
+        userId: follow.followedId,
+      })
+    }
+  })
 }
 
 // Blocking also removes the follows in both directions.
@@ -183,6 +202,16 @@ export async function blockMember(
           and(eq(follows.followerId, otherId), eq(follows.followedId, userId))
         )
       )
+    await removeNotification(tx, {
+      type: "follow",
+      actorId: userId,
+      userId: otherId,
+    })
+    await removeNotification(tx, {
+      type: "follow",
+      actorId: otherId,
+      userId,
+    })
     return "blocked"
   })
 }

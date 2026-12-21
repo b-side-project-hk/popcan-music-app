@@ -239,6 +239,14 @@ export const zhHant: Text = {
     empty: "這裡還沒有內容。追蹤其他會員，看看他們的動態。",
     signedOut: "登入後即可查看你追蹤的人的動態。",
   },
+  notifications: {
+    title: "通知",
+    bellNew: "通知，有新消息",
+    new: "新",
+    followed: "開始追蹤你",
+    liked: "喜歡了你的評論：",
+    empty: "暫時沒有通知。",
+  },
   timeAgo: {
     now: "剛剛",
     minutes: "{count}分鐘",
