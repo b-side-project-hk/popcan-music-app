@@ -10,7 +10,7 @@ import {
 } from "@workspace/ui/components/avatar"
 import { Button } from "@workspace/ui/components/button"
 import { MAX_PICTURE_BYTES, PICTURE_TYPES } from "@workspace/shared/schemas/me"
-import { drawCrop } from "@/components/settings-crop"
+import { drawCrop, encodeCrop } from "@/components/settings-crop"
 import { SettingsError } from "@/components/settings-field"
 import { SettingsPictureCropper } from "@/components/settings-picture-cropper"
 import { useText } from "@/components/text-provider"
@@ -51,9 +51,9 @@ function SettingsProfilePictureField({
     setError(undefined)
     setImage(next)
     const centre = { x: next.naturalWidth / 2, y: next.naturalHeight / 2 }
-    onChange(
-      drawCrop(document.createElement("canvas"), next, { ...centre, zoom: 1 })
-    )
+    const canvas = document.createElement("canvas")
+    drawCrop(canvas, next, { ...centre, zoom: 1 })
+    onChange(encodeCrop(canvas))
   }
 
   return (
@@ -61,17 +61,25 @@ function SettingsProfilePictureField({
       <span className="text-[14px] font-medium text-am-label">
         {text.picture}
       </span>
-      <div className="flex items-center justify-between gap-4">
-        <Avatar className="size-16">
-          {value ? (
-            <AvatarImage src={value} alt="" />
-          ) : (
-            <AvatarFallback className="bg-am-red text-white">
-              <User className="size-7" strokeWidth={0} fill="currentColor" />
-            </AvatarFallback>
-          )}
-        </Avatar>
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-4">
+        {image && value?.startsWith("data:") ? (
+          <SettingsPictureCropper
+            key={image.src}
+            image={image}
+            onChange={onChange}
+          />
+        ) : (
+          <Avatar className="size-16">
+            {value ? (
+              <AvatarImage src={value} alt="" />
+            ) : (
+              <AvatarFallback className="bg-am-red text-white">
+                <User className="size-7" strokeWidth={0} fill="currentColor" />
+              </AvatarFallback>
+            )}
+          </Avatar>
+        )}
+        <div className="ml-auto flex gap-2">
           <Button
             type="button"
             variant="outline"
@@ -88,6 +96,7 @@ function SettingsProfilePictureField({
             disabled={!value}
             onClick={() => {
               setError(undefined)
+              setImage(undefined)
               onChange(null)
             }}
             className="h-9 rounded-full px-4 text-[13.5px] font-semibold text-destructive hover:bg-destructive/10"
@@ -105,14 +114,6 @@ function SettingsProfilePictureField({
         />
       </div>
       <SettingsError message={error} />
-      {/* Only a picture that is not saved yet can be cropped. */}
-      {image && value?.startsWith("data:") && (
-        <SettingsPictureCropper
-          key={image.src}
-          image={image}
-          onChange={onChange}
-        />
-      )}
     </div>
   )
 }

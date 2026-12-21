@@ -12,13 +12,15 @@ function getSquare(width: number, height: number, crop: Crop) {
   return { x: clamp(crop.x, width), y: clamp(crop.y, height), size }
 }
 
-// Draws the square on the canvas and returns it as a JPEG data URL.
+// Draws the square on the canvas.
 function drawCrop(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   crop: Crop
-): string {
-  canvas.width = canvas.height = OUTPUT_PIXELS
+) {
+  if (canvas.width !== OUTPUT_PIXELS || canvas.height !== OUTPUT_PIXELS) {
+    canvas.width = canvas.height = OUTPUT_PIXELS
+  }
   const context = canvas.getContext("2d")!
   const { x, y, size } = getSquare(
     image.naturalWidth,
@@ -29,7 +31,10 @@ function drawCrop(
   context.fillStyle = "white"
   context.fillRect(0, 0, OUTPUT_PIXELS, OUTPUT_PIXELS)
   context.drawImage(image, x, y, size, size, 0, 0, OUTPUT_PIXELS, OUTPUT_PIXELS)
+}
+
+function encodeCrop(canvas: HTMLCanvasElement) {
   return canvas.toDataURL("image/jpeg", JPEG_QUALITY)
 }
 
-export { drawCrop, getSquare }
+export { drawCrop, encodeCrop, getSquare }
