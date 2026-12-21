@@ -51,6 +51,7 @@ function SettingsForm({ me }: { me: Me }) {
       return
     }
     setStatus("saving")
+    let next: Me
     try {
       const response = await fetch("/api/me", {
         method: "PATCH",
@@ -58,17 +59,18 @@ function SettingsForm({ me }: { me: Me }) {
         body: JSON.stringify(changes),
       })
       if (!response.ok) return setStatus("failed")
-      const next: Me = await response.json()
-      setSaved(next)
-      setDraft(toDraft(next))
-      setChecked(false)
-      setStatus("saved")
-      if (changes.language) await saveLanguageCookie(next.language)
-      // Reloads the server data, so every page shows the new values.
-      router.refresh()
+      next = await response.json()
     } catch {
-      setStatus("failed")
+      return setStatus("failed")
     }
+    setSaved(next)
+    setDraft(toDraft(next))
+    setChecked(false)
+    setStatus("saved")
+    // Reloads the server data, so every page shows the new values.
+    router.refresh()
+    // Last, because the changes are saved even if the cookie cannot be set.
+    if (changes.language) await saveLanguageCookie(next.language)
   }
 
   return (

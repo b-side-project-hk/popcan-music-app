@@ -9,6 +9,7 @@ import {
   getErrors,
   toDraft,
   type SettingsDraft,
+  type SettingsErrors,
 } from "@/components/settings-draft"
 import { SettingsForm } from "@/components/settings-form"
 import {
@@ -16,6 +17,7 @@ import {
   SettingsNotificationTab,
   SettingsPrivacyTab,
 } from "@/components/settings-preference-tabs"
+import { SettingsProfileTab } from "@/components/settings-profile-tab"
 import { TextProvider } from "@/components/text-provider"
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }))
@@ -87,6 +89,38 @@ test("the other tabs show the saved values in both languages", () => {
     )
     expect(notification).toContain(text.settings.notifications)
     expect(notification).toContain('checked=""')
+  }
+})
+
+test("the preview button opens the user's own profile", () => {
+  expect(render("en", <SettingsForm me={ME} />)).toContain('href="/user/u1"')
+})
+
+test("a wrong field shows its error in both languages", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language).settings
+    const tab = (errors: SettingsErrors) =>
+      render(
+        language,
+        <SettingsProfileTab
+          userId={ME.id}
+          email={ME.email}
+          draft={toDraft(ME)}
+          errors={errors}
+          onChange={() => {}}
+        />
+      )
+
+    expect(tab({})).not.toContain('role="alert"')
+    expect(tab({ firstName: true })).toContain(
+      text.nameError.replace("{max}", "50")
+    )
+    expect(tab({ customGender: true })).toContain(
+      text.customGenderError.replace("{max}", "50")
+    )
+    expect(tab({ dateOfBirth: true })).toContain(text.dateError)
+    expect(tab({ description: true })).toContain(text.descriptionError)
+    expect(tab({ interests: true })).toContain(text.interestsError)
   }
 })
 

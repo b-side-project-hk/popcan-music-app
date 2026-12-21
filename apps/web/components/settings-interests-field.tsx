@@ -96,8 +96,11 @@ function SettingsInterestsField({
         multiple
         value={selectedGenres}
         onValueChange={(value, details) => {
-          // Escape would otherwise remove every interest at once.
-          if (details.reason === "escape-key") return details.cancel()
+          // Escape would remove every interest. It still closes the popup.
+          if (details.reason === "escape-key") {
+            details.allowPropagation()
+            return details.cancel()
+          }
           changeGenres(value)
           setOpen(false)
         }}
