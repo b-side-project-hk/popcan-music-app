@@ -10,6 +10,7 @@ const pictureHost = process.env.R2_PUBLIC_URL
   : null
 
 const nextConfig: NextConfig = {
+  distDir: process.env.E2E_DATABASE_URL ? ".next/e2e" : ".next",
   transpilePackages: ["@workspace/ui"],
   images: { remotePatterns: pictureHost ? [pictureHost] : [] },
 }

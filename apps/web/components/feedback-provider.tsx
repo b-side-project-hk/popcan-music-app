@@ -62,7 +62,9 @@ function FeedbackProvider({ children }: { children: React.ReactNode }) {
             <DialogClose render={<Button variant="ghost" />}>
               {text.close}
             </DialogClose>
-            <Button render={<Link href="/sign-in" />}>{text.button}</Button>
+            <Button nativeButton={false} render={<Link href="/sign-in" />}>
+              {text.button}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

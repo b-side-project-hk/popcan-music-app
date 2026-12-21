@@ -59,3 +59,10 @@ next-env.d.ts
 mock_data/
 # Link to mock_data, made by pnpm db:seed
 apps/web/public/mock-images
+
+# Playwright test results
+playwright-report/
+test-results/
+
+# Browser test server output may contain email codes
+e2e/.server.log

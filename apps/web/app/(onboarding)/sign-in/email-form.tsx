@@ -62,6 +62,7 @@ export function EmailForm({ initialError }: { initialError: string }) {
       )
     }
     router.push("/")
+    router.refresh()
   }
 
   async function forgotPassword() {
