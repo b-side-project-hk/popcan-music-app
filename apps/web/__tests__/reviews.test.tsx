@@ -36,6 +36,7 @@ function render(
         target={{ songId: 1 }}
         first={{ reviews, hasMore: false }}
         myReview={myReview}
+        myDraft={null}
         media={{ title: "Sky", imageUrl: null }}
       />
     </TextProvider>

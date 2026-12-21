@@ -2,7 +2,7 @@ import { getCurrentUser } from "@workspace/shared/auth/auth"
 import { getDb } from "@workspace/shared/db/client"
 import { deleteReview, updateReview } from "@workspace/shared/db/reviews"
 import {
-  parseReviewId,
+  parseUuid,
   updateReviewSchema,
 } from "@workspace/shared/schemas/reviews"
 
@@ -19,7 +19,7 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!body.success) {
     return Response.json({ error: "Invalid review" }, { status: 400 })
   }
-  const reviewId = parseReviewId((await params).id)
+  const reviewId = parseUuid((await params).id)
   const review =
     reviewId === null
       ? "not_found"
@@ -38,7 +38,7 @@ export async function DELETE(request: Request, { params }: Context) {
   if (!user) {
     return Response.json({ error: "Not signed in" }, { status: 401 })
   }
-  const reviewId = parseReviewId((await params).id)
+  const reviewId = parseUuid((await params).id)
   const result =
     reviewId === null
       ? "not_found"

@@ -17,6 +17,7 @@ import type {
   Album,
   ReviewsResponse,
   Song,
+  UserDraft,
   UserReviewsResponse,
   Visibility,
 } from "@workspace/shared/types"
@@ -34,6 +35,8 @@ const reviewsRoute = await import("@/app/api/reviews/route")
 const reviewRoute = await import("@/app/api/reviews/[id]/route")
 const likeRoute = await import("@/app/api/reviews/[id]/like/route")
 const myReviewsRoute = await import("@/app/api/me/reviews/route")
+const draftsRoute = await import("@/app/api/me/drafts/route")
+const draftRoute = await import("@/app/api/me/drafts/[id]/route")
 const songRoute = await import("@/app/api/songs/[id]/route")
 const albumRoute = await import("@/app/api/albums/[id]/route")
 
@@ -108,6 +111,18 @@ const like = (cookie: string, id: string) =>
 
 const unlike = (cookie: string, id: string) =>
   likeRoute.DELETE(request(cookie, "/", "DELETE"), params(id))
+
+const putDraft = (cookie: string, body: unknown) =>
+  draftsRoute.PUT(request(cookie, "/api/me/drafts", "PUT", body))
+
+const removeDraft = (cookie: string, id: string) =>
+  draftRoute.DELETE(request(cookie, "/", "DELETE"), params(id))
+
+async function myDrafts(cookie: string) {
+  const res = await draftsRoute.GET(request(cookie, "/api/me/drafts"))
+  expect(res.status).toBe(200)
+  return ((await res.json()) as { drafts: UserDraft[] }).drafts
+}
 
 async function list(cookie: string, query = "songId=1") {
   const res = await reviewsRoute.GET(request(cookie, `/api/reviews?${query}`))
@@ -545,5 +560,105 @@ describe("myReview", () => {
     ])
     expect(await read(bob.cookie)).toEqual([null, null])
     expect(await read("")).toEqual([null, null])
+  })
+})
+
+describe("drafts", () => {
+  test("PUT keeps one draft per song or album and GET lists them", async () => {
+    const { cookie } = await signIn("amy")
+
+    const first = await putDraft(cookie, { songId: 1, text: "  Nice  " })
+    expect(first.status).toBe(200)
+    const saved = (await first.json()) as { id: string; updatedAt: string }
+    expect(Date.parse(saved.updatedAt)).not.toBeNaN()
+    await putDraft(cookie, { albumId: 1, rating: 3.5, text: null })
+    const again = await putDraft(cookie, {
+      songId: 1,
+      rating: 4.5,
+      text: "",
+      visibility: "only_me",
+    })
+    expect(((await again.json()) as { id: string }).id).toBe(saved.id)
+
+    expect(await myDrafts(cookie)).toEqual([
+      {
+        id: saved.id,
+        media: {
+          type: "song",
+          id: 1,
+          title: "Sky",
+          artist: "",
+          imageUrl: null,
+        },
+        rating: 4.5,
+        text: null,
+        visibility: "only_me",
+        updatedAt: expect.any(String),
+      },
+      expect.objectContaining({
+        media: expect.objectContaining({ type: "album", title: "Blue" }),
+        rating: 3.5,
+        visibility: "public",
+      }),
+    ])
+  })
+
+  test("PUT returns 400, 401 and 404", async () => {
+    const { cookie } = await signIn("amy")
+
+    for (const body of [
+      null,
+      { songId: 1 },
+      { songId: 1, rating: null, text: "  " },
+      { songId: 1, rating: 4.2 },
+      { songId: 1, text: "a".repeat(2001) },
+      { songId: 1, albumId: 1, rating: 4 },
+    ]) {
+      expect((await putDraft(cookie, body)).status).toBe(400)
+    }
+    expect((await putDraft("", { songId: 1, rating: 4 })).status).toBe(401)
+    expect((await putDraft(cookie, { songId: 9, rating: 4 })).status).toBe(404)
+    expect((await putDraft(cookie, { albumId: 9, rating: 4 })).status).toBe(404)
+  })
+
+  test("only the writer can see or delete a draft", async () => {
+    const amy = await signIn("amy")
+    const bob = await signIn("bob")
+    const res = await putDraft(amy.cookie, { songId: 1, rating: 4 })
+    const { id } = (await res.json()) as { id: string }
+
+    expect(await myDrafts(bob.cookie)).toEqual([])
+    expect((await removeDraft(bob.cookie, id)).status).toBe(404)
+    expect((await removeDraft("", id)).status).toBe(401)
+    expect((await draftsRoute.GET(request("", "/api/me/drafts"))).status).toBe(
+      401
+    )
+    expect((await removeDraft(amy.cookie, "nope")).status).toBe(404)
+    expect((await removeDraft(amy.cookie, id)).status).toBe(204)
+    expect((await removeDraft(amy.cookie, id)).status).toBe(404)
+  })
+
+  test("the song and album return only the user's draft", async () => {
+    const amy = await signIn("amy")
+    const bob = await signIn("bob")
+    for (const [route, target] of [
+      [songRoute, { songId: 1 }],
+      [albumRoute, { albumId: 1 }],
+    ] as const) {
+      await putDraft(amy.cookie, { ...target, text: "Nice" })
+      const draftOf = async (cookie: string) => {
+        const res = await route.GET(request(cookie, "/"), params("1"))
+        return ((await res.json()) as { myDraft: unknown }).myDraft
+      }
+
+      expect(await draftOf(amy.cookie)).toEqual({
+        id: expect.any(String),
+        rating: null,
+        text: "Nice",
+        visibility: "public",
+      })
+      expect(await draftOf(bob.cookie)).toBeNull()
+      expect(await draftOf("")).toBeNull()
+    }
   })
 })

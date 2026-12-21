@@ -13,12 +13,25 @@ import {
 import type {
   Review,
   ReviewsResponse,
+  UserDraft,
   UserReview,
   UserReviewsResponse,
 } from "@workspace/shared/types"
 
 // The queries here call public.reviews "r".
 const likeCount = sql`(select count(*)::int from public.review_likes l where l.review_id = r.id)`
+
+// The "media" column of a review or draft. Needs "joinMedia".
+const media = sql`case when r.song_id is not null then json_build_object(
+    'type', 'song', 'id', curated.songs.id, 'title', curated.songs.song_name,
+    'artist', ${artistNames}, 'imageUrl', curated.songs.image_url
+  ) else json_build_object(
+    'type', 'album', 'id', al.id, 'title', al.album_name,
+    'artist', ${albumArtistNames}, 'imageUrl', al.image_url
+  ) end as media`
+
+const joinMedia = sql`left join curated.songs on curated.songs.id = r.song_id
+  left join curated.albums al on al.id = r.album_id`
 
 // The ID settles ties, so pages never repeat a review.
 const ORDERS: Record<ReviewPage["sort"], SQL> = {
@@ -85,20 +98,13 @@ export async function getUserReviews(
 
   const result = await db.execute<UserReview>(sql`
     select r.id,
-      case when r.song_id is not null then json_build_object(
-        'type', 'song', 'id', curated.songs.id, 'title', curated.songs.song_name,
-        'artist', ${artistNames}, 'imageUrl', curated.songs.image_url
-      ) else json_build_object(
-        'type', 'album', 'id', al.id, 'title', al.album_name,
-        'artist', ${albumArtistNames}, 'imageUrl', al.image_url
-      ) end as media,
+      ${media},
       json_build_object('id', u.id, 'name', u.name) as "user",
       r.rating::float as rating, r.text, r.visibility,
       ${likeCount} as "likeCount"
     from public.reviews r
     join public.users u on u.id = r.user_id
-    left join curated.songs on curated.songs.id = r.song_id
-    left join curated.albums al on al.id = r.album_id
+    ${joinMedia}
     where ${ofType}
     ${paginate(query)}
   `)
@@ -106,4 +112,20 @@ export async function getUserReviews(
     reviews: result.rows.slice(0, REVIEWS_PAGE_SIZE),
     hasMore: result.rows.length > REVIEWS_PAGE_SIZE,
   }
+}
+
+// All the user's drafts, the last saved first.
+export async function getDrafts(db: Db, userId: string): Promise<UserDraft[]> {
+  const result = await db.execute<UserDraft>(sql`
+    select r.id, ${media}, r.rating::float as rating, r.text, r.visibility,
+      r.updated_at as "updatedAt"
+    from public.review_drafts r
+    ${joinMedia}
+    where r.user_id = ${userId}
+    order by r.updated_at desc, r.id
+  `)
+  return result.rows.map((row) => ({
+    ...row,
+    updatedAt: new Date(row.updatedAt).toISOString(),
+  }))
 }

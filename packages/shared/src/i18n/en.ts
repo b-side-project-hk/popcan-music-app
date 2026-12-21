@@ -138,6 +138,26 @@ export const en = {
     cancel: "Cancel",
     deleteFailed: "Couldn't delete. Please try again.",
   },
+  writeReview: {
+    rate: "Rate",
+    decrease: "Decrease rating",
+    increase: "Increase rating",
+    review: "Review",
+    placeholder: "Share your thoughts",
+    expand: "Make the text box bigger",
+    shrink: "Make the text box smaller",
+    chooseVisibility: "Choose visibility",
+    saveDraft: "Save as draft",
+    publish: "Publish",
+    saveFailed: "Couldn't save. Please try again.",
+    closeFailed:
+      "Couldn't save your draft. Close again to discard your changes.",
+  },
+  visibility: {
+    public: "Public",
+    followers: "My followers",
+    only_me: "Only me",
+  },
   artist: {
     roles: {
       Vocal: "Vocal",

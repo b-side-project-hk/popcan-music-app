@@ -54,6 +54,7 @@ export default async function SongPage({
         target={{ songId: song.id }}
         first={reviews}
         myReview={song.myReview}
+        myDraft={song.myDraft}
         media={{ title: song.title, imageUrl: song.imageUrl }}
       />
     </main>

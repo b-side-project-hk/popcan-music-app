@@ -7,9 +7,9 @@ export const REVIEWS_PAGE_SIZE = 12
 export const REVIEW_SORTS = ["popularity", "newest"] as const
 export const REVIEW_LIST_TYPES = ["written", "liked"] as const
 export const MAX_REVIEW_LENGTH = 2000
-const MIN_RATING = 1
-const MAX_RATING = 5
-const RATING_STEP = 0.5
+export const MIN_RATING = 1
+export const MAX_RATING = 5
+export const RATING_STEP = 0.5
 
 const content = {
   rating: z.number().min(MIN_RATING).max(MAX_RATING).multipleOf(RATING_STEP),
@@ -31,6 +31,26 @@ export const createReviewSchema = z.union([
   }),
 ])
 
+// A draft may miss the rating or the text, but not both.
+const draftContent = {
+  rating: content.rating.nullable().default(null),
+  text: z
+    .string()
+    .trim()
+    .max(MAX_REVIEW_LENGTH)
+    .nullable()
+    .default(null)
+    .transform((value) => value || null),
+  visibility: visibility.default("public"),
+}
+
+export const saveDraftSchema = z
+  .union([
+    z.strictObject({ songId: idSchema, ...draftContent }),
+    z.strictObject({ albumId: idSchema, ...draftContent }),
+  ])
+  .refine((data) => data.rating !== null || data.text !== null)
+
 export const updateReviewSchema = z
   .strictObject({ ...content, visibility })
   .partial()
@@ -46,10 +66,12 @@ export const myReviewsQuerySchema = reviewPageSchema.extend({
 })
 
 export type CreateReview = z.infer<typeof createReviewSchema>
+export type SaveDraft = z.infer<typeof saveDraftSchema>
 export type UpdateReview = z.infer<typeof updateReviewSchema>
 export type ReviewPage = z.infer<typeof reviewPageSchema>
 export type MyReviewsQuery = z.infer<typeof myReviewsQuerySchema>
 
-export function parseReviewId(id: string): string | null {
+// Review and draft IDs.
+export function parseUuid(id: string): string | null {
   return z.guid().safeParse(id).success ? id : null
 }
