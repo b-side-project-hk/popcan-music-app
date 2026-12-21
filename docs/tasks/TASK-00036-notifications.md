@@ -1,6 +1,6 @@
 ---
 id: TASK-00036
-status: ready
+status: blocked
 depends_on: [TASK-00025, TASK-00035]
 ---
 

@@ -2224,3 +2224,62 @@ You've hit your 5-hour limit · resets 3pm (Europe/Berlin)
 - Squash-merged `codex/task-32-add-songs-to-playlists` into local `agent/build`.
 
 ---
+
+
+## [2026-12-21T15:57:14+01:00] TASK-00036 / Attempt 2
+
+### Execution
+- Task: TASK-00036
+- Attempt: 2
+- Session ID: e83d7b4a-dad2-4658-a937-6e9c05812f55
+- Started: 2026-12-21T15:22:15+01:00
+- Finished: 2026-12-21T15:57:14+01:00
+- Estimated cost: 1.01 USD
+- Review: off
+
+### Result
+- Status: BLOCKED
+- Reason: The local database did not answer: Docker's API returned 500 or hung, and connections to port 5434 timed out. Restart Docker Desktop (I did not, since I did not start it), then run `pnpm test`, `pnpm build` and the browser check on this branch.
+
+### Implementation summary
+- Notifications are written and committed on the task branch (a418093), but not fully verified.
+- Following and liking a review save one notification in the same transaction. Unfollow, unlike and block remove it.
+- No notification is made when the user turned them off, when either side blocked the other, or for your own review.
+- Added GET /api/me/notifications and POST /api/me/notifications/read.
+- The header bell now shows real data, a red dot, loading, failed and empty states, and marks the shown items as read on close. Text is in English and 繁體中文. The mock notifications are removed.
+- Passed: format, lint (only warnings in files or lines this task did not add) and typecheck.
+- Passed without a database: 18 web tests (including the new notification row tests) and 6 shared i18n and mock-data tests.
+- Not run: the new endpoint tests in notifications-api.test.ts, the rest of pnpm test, and the browser check. So the new SQL has never run against a database.
+- pnpm build failed: /songs reads the database during the build and timed out.
+
+### Decisions made (different from the plan)
+- A like notification also has `media` (type, id, title, artist, imageUrl), as the task asks. docs/005-api-routes.md does not show it, so please add it there.
+- Blocking deletes the follow notifications between the two users, because the block removes the follows. Like notifications are kept but hidden while the block exists.
+- addNotification is in db/notifications.ts, and the list and read queries are in db/notification-list.ts. One file caused a circular import that broke the build.
+- Moved the block check into isBlockedBetween in db/visibility.ts and the Tx type into db/client.ts, so the existing copies are now shared.
+- The bell loads the list once from the browser when the header mounts, so new notifications show after a reload.
+- If marking as read fails, the red dots come back. No message is shown.
+- The design-system folder has no notification list design, so the existing menu style is kept.
+
+### To try by hand with real services
+- Restart Docker Desktop, then run `pnpm test` and `pnpm build`. No new .env keys are needed.
+- With two accounts, have one follow the other and like their review. Reload as the second account and check the bell dot, names, song title and times.
+- Close the list and check the dots go away and stay away after a reload.
+- Click a follow item (opens the profile) and a like item (opens the Reviews page). Check the list closes and the items are marked as read.
+- Check a long list scrolls, an empty list shows its message, and both languages look right.
+
+### Verification
+| Check | Result |
+|---|---|
+| All checks | NOT RUN |
+
+### Git
+- Branch: feat/TASK-00036-notifications-attempt-2
+- Commit(s) on the branch: a418093
+- Pull request: None
+- Merge: No
+
+### Blockers
+The local database did not answer: Docker's API returned 500 or hung, and connections to port 5434 timed out. Restart Docker Desktop (I did not, since I did not start it), then run `pnpm test`, `pnpm build` and the browser check on this branch.
+
+---
