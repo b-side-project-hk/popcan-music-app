@@ -2088,3 +2088,68 @@ None
 None
 
 ---
+
+
+## [2026-12-21T12:22:23+01:00] TASK-00035 / Attempt 1
+
+### Execution
+- Task: TASK-00035
+- Attempt: 1
+- Session ID: c2d46496-5896-4ebf-8927-6e80e2fc5085
+- Started: 2026-12-21T12:13:04+01:00
+- Finished: 2026-12-21T12:22:23+01:00
+- Estimated cost: 0.98 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- The Social page now shows real reviews, likes, listens, follows and new playlists from the people you follow, newest first.
+- GET /api/me/feed and the page use the same query. The page loads 20 more on scroll, and items with the same time stay in one answer.
+- Reviews and playlists follow their own visibility. Likes, listens and follows follow the person's profile visibility. Blocked people are filtered out.
+- Signed-out users see a short text and a Sign in button. All new text is in English and 繁體中文.
+- Format, lint, typecheck, tests and build passed. Lint still shows 4 warnings in files or lines this task did not change.
+- The Python checks were not needed because apps/etl has no pyproject.toml.
+- In the browser with seed data, I checked the signed-out view, scroll loading (155 items with no repeated rows, in order) and like then unlike on a review. The signed-in view was in 繁體中文; the English text is covered by tests.
+- Review was skipped (review=off).
+
+### Decisions made (different from the plan)
+- One answer can hold more than 20 items when the 20th shares its time with others, as the task asks.
+- An item made less than a minute ago shows "now" (剛剛), which the task does not cover.
+- A follow item is also hidden when the followed person is blocked in either direction.
+- A playlist item shows a placeholder picture, because the response only has the playlist's id and name.
+- The short time text is in apps/web/lib/time-ago.ts so that notifications can use it too.
+- I removed the mock feed data, which is no longer used.
+
+### To try by hand with real services
+- Run pnpm db:seed if the dev database is empty, then pnpm dev. No new .env keys are needed.
+- Sign in as demo1@example.com with the password "popcan demo password", open /social and scroll down. Switch to English and check the wording.
+- Open /user/<id> from a name, then a song, album and playlist from the list.
+- Your disk is almost full (about 2 GB free), and one command warned "No space left on device". Free some space before the next run.
+- The browser console shows a Base UI nativeButton error from the Header on signed-out pages. This task did not change the Header.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00035-social-feed
+- Commit(s) on the branch: 0b5c593
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

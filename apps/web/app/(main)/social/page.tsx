@@ -1,19 +1,36 @@
-import { FEED_ITEMS } from "@workspace/shared/mock-data"
+import Link from "next/link"
 
-import { FeedRow } from "./feed-row"
+import { getDb } from "@workspace/shared/db/client"
+import { getFeed } from "@workspace/shared/db/feed"
+import { getText } from "@workspace/shared/i18n"
+import { Button } from "@workspace/ui/components/button"
+import { getRequestLanguage } from "@/lib/language"
+import { getSessionUser } from "@/lib/session"
 
-export default function SocialPage() {
+import { Feed } from "./feed"
+
+export default async function SocialPage() {
+  const user = await getSessionUser()
+  const text = getText(await getRequestLanguage())
+
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-6">
       <h1 className="pb-4 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
-        Social
+        {text.sidebar.social}
       </h1>
 
-      <ul>
-        {FEED_ITEMS.map((item) => (
-          <FeedRow key={item.id} item={item} />
-        ))}
-      </ul>
+      {user ? (
+        <Feed first={await getFeed(getDb(), user.id)} />
+      ) : (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-[14px] text-am-secondary-label">
+            {text.social.signedOut}
+          </p>
+          <Button nativeButton={false} render={<Link href="/sign-in" />}>
+            {text.header.signIn}
+          </Button>
+        </div>
+      )}
     </main>
   )
 }

@@ -202,6 +202,22 @@ export const zhHant: Text = {
     liked: "喜歡",
     reviewed: "已評論",
   },
+  social: {
+    reviewed: "評論了",
+    liked: "喜歡了",
+    listened: "聽了",
+    followed: "開始追蹤",
+    created: "建立了",
+    empty: "這裡還沒有內容。追蹤其他會員，看看他們的動態。",
+    signedOut: "登入後即可查看你追蹤的人的動態。",
+  },
+  timeAgo: {
+    now: "剛剛",
+    minutes: "{count}分鐘",
+    hours: "{count}小時",
+    days: "{count}天",
+    weeks: "{count}週",
+  },
   community: {
     tabs: {
       following: "追蹤中",

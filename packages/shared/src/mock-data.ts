@@ -3,7 +3,6 @@ import type {
   Artist,
   ArtistRef,
   Credit,
-  FeedItem,
   MediaRef,
   NotificationItem,
   Playlist,
@@ -456,7 +455,6 @@ function profileReviewOf(
 
 const midnightGlowSong = getSongById(101)!
 const electricBloomSong = getSongById(102)!
-const neonTideSong = getSongById(103)!
 const dandelionAlbum = getAlbumById(20)!
 
 export const WRITTEN_REVIEWS: ProfileReview[] = [
@@ -530,49 +528,6 @@ export const PLAYLISTS: Playlist[] = [
 
 const [yingyangman, waveridr, kaiCodes, sundeckstereo, nightowlfm] =
   FOLLOWING as [UserRef, UserRef, UserRef, UserRef, UserRef]
-
-export const FEED_ITEMS: FeedItem[] = [
-  {
-    id: "1",
-    member: waveridr,
-    time: "2h",
-    kind: "review",
-    review: profileReviewOf(
-      midnightGlowSong,
-      "Song",
-      4.5,
-      "The synth pads on this one are so lush, this is easily going in my late night driving playlist.",
-      12
-    ),
-  },
-  {
-    id: "2",
-    member: kaiCodes,
-    time: "3h",
-    kind: "review",
-    review: profileReviewOf(
-      midnightGlowSong,
-      "Song",
-      4,
-      "Solid production, love the vocal layering in the bridge.",
-      3
-    ),
-  },
-  {
-    id: "3",
-    member: sundeckstereo,
-    time: "5h",
-    kind: "like",
-    media: mediaRefOf(neonTideSong, "Song"),
-  },
-  {
-    id: "4",
-    member: waveridr,
-    time: "3d",
-    kind: "like",
-    media: mediaRefOf(dandelionAlbum, "Album"),
-  },
-]
 
 export const NOTIFICATIONS: NotificationItem[] = [
   { id: "1", member: FOLLOWERS[0]!, time: "5m", isNew: true, kind: "follow" },
