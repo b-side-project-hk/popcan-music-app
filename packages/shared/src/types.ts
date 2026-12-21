@@ -156,6 +156,38 @@ export type Playlist = {
   songs: SongSummary[]
 }
 
+type PlaylistSummary = {
+  id: string
+  name: string
+  user: { id: string; name: string }
+  songCount: number
+}
+
+export type PlaylistsResponse = {
+  playlists: (PlaylistSummary & { isSaved: boolean; songs: SongSummary[] })[]
+  hasMore: boolean
+}
+
+export type MyPlaylist = PlaylistSummary & {
+  hasSongs: boolean
+  songs: SongSummary[]
+}
+
+export type MyPlaylistsResponse = { playlists: MyPlaylist[] }
+
+export type PlaylistSettings = {
+  id: string
+  name: string
+  description: string | null
+  visibility: Visibility
+}
+
+export type PlaylistDetail = PlaylistSettings &
+  PlaylistSummary & {
+    isSaved: boolean
+    songs: (SongSummary & { isLiked: boolean })[]
+  }
+
 export type MediaRef = {
   mediaId: number
   mediaType: "Song" | "Album"

@@ -1784,3 +1784,61 @@ None
 None
 
 ---
+
+
+## [2026-12-21T11:21:24+01:00] TASK-00028 / Attempt 1
+
+### Execution
+- Task: TASK-00028
+- Attempt: 1
+- Session ID: ef158405-25f7-4529-8092-be184df33724
+- Started: 2026-12-21T11:14:32+01:00
+- Finished: 2026-12-21T11:21:24+01:00
+- Estimated cost: 0.75 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Built the eleven playlist endpoints under /api/playlists and /api/me/playlists, with their input checks, queries and shared response types.
+- Opening and saving use the visibility rule from TASK-00024. A playlist the user may not see returns 404.
+- Changes to a playlist or its songs lock its row, so requests at the same time do not break the order.
+- Added endpoint tests for the status codes, the visibility cases and requests at the same time.
+- Format, lint, typecheck, test and build passed. No page changed, so nothing was checked in a browser.
+
+### Decisions made (different from the plan)
+- The old `Playlist` type in types.ts is still there, because the mock playlist pages use it. It says `public` or `private`, which does not match the docs. The new response types sit next to it, so TASK-00029 to TASK-00032 should remove it.
+- GET /api/me/playlists defaults to `type=created` and `sort=popularity`. Without `songIds`, `hasSongs` is `false`.
+- An empty description is saved and returned as `null`.
+- PATCH, DELETE and the song endpoints return 404, not 403, when the user cannot see the playlist. This matches the review endpoints.
+- POST /api/playlists/:id/songs returns 400 for an empty song list. Neither it nor PUT limits how many IDs can be sent, because the docs give no limit.
+- I left the Claude co-author line out of the commit, as your saved preference says.
+
+### To try by hand with real services
+- None
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00028-playlist-endpoints
+- Commit(s) on the branch: cbe398c
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
