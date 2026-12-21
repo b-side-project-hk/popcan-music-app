@@ -173,6 +173,11 @@ export type SongsResponse = {
   hasMore: boolean
 }
 
+export type MarksResponse = {
+  items: MediaItem[]
+  hasMore: boolean
+}
+
 export type ArtistsResponse = {
   artists: ArtistRef[]
 }

@@ -12,6 +12,14 @@ import {
   songs,
 } from "@workspace/shared/db/schema"
 
+// For raw queries that call curated.albums "al".
+export const albumArtistNames = sql<string>`coalesce((
+  select string_agg(a.name, ', ' order by aa.position, a.id)
+  from curated.albums_artists aa
+  join curated.artists a on a.id = aa.artist_id
+  where aa.album_id = al.id
+), '')`
+
 export async function getAlbum(
   db: Db,
   id: number,

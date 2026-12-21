@@ -1,42 +1,99 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 
-import type { MediaItem } from "@workspace/shared/types"
+import type { MarkKind } from "@workspace/shared/db/marks"
+import { MARK_TYPES, type MarkListQuery } from "@workspace/shared/schemas/marks"
+import { SONG_SORTS } from "@workspace/shared/schemas/songs"
+import type { MarksResponse, MediaItem } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
+import { MediaGridMore } from "@/components/media-grid-more"
 import { SongCard } from "@/components/song-card"
 import { SortByButton } from "@/components/sort-by-button"
+import { useText } from "@/components/text-provider"
 
-const SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
-type SortOption = (typeof SORT_OPTIONS)[number]
-const TYPE_FILTERS = ["All", "Songs", "Albums"] as const
-type TypeFilter = (typeof TYPE_FILTERS)[number]
+type Type = MarkListQuery["type"]
+type Sort = MarkListQuery["sort"]
 
-function matchesTypeFilter(type: MediaItem["type"], filter: TypeFilter) {
-  if (filter === "Songs") return type === "song"
-  if (filter === "Albums") return type === "album"
-  return true
-}
+function MediaGrid({
+  kind,
+  firstItems,
+  firstHasMore,
+}: {
+  kind: MarkKind
+  firstItems: MediaItem[]
+  firstHasMore: boolean
+}) {
+  const text = useText()
+  const [type, setType] = useState<Type>("all")
+  const [sort, setSort] = useState<Sort>("popularity")
+  const [items, setItems] = useState(firstItems)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(firstHasMore)
+  const [loading, setLoading] = useState(false)
+  const [failedPage, setFailedPage] = useState<number | null>(null)
+  const controllerRef = useRef<AbortController | null>(null)
+  const shownFirstItems = useRef(firstItems)
 
-function MediaGrid({ title, media }: { title: string; media: MediaItem[] }) {
-  const [sortBy, setSortBy] = useState<SortOption>("Popularity")
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("All")
+  const likes = kind === "likes"
+  const title = likes
+    ? text.profileSidebar.likedSongs
+    : text.profileSidebar.listenedSongs
+  const typeLabels: Record<Type, string> = text.search.filters
+  const sortLabels: Record<Sort, string> = {
+    popularity: text.songs.popularity,
+    newest: text.songs.newest,
+    oldest: text.songs.oldest,
+  }
 
-  const sortedMedia = useMemo(() => {
-    const filtered = media.filter((item) =>
-      matchesTypeFilter(item.type, typeFilter)
-    )
+  async function load(nextType: Type, nextSort: Sort, nextPage: number) {
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+    setLoading(true)
+    setFailedPage(null)
 
-    if (sortBy === "Popularity") return filtered
-    if (sortBy === "Oldest") {
-      return [...filtered].sort((a, b) =>
-        (a.releaseDate ?? "").localeCompare(b.releaseDate ?? "")
+    const params = new URLSearchParams({
+      type: nextType,
+      sort: nextSort,
+      page: String(nextPage),
+    })
+    try {
+      const response = await fetch(`/api/me/${kind}?${params}`, {
+        signal: controller.signal,
+      })
+      if (!response.ok) throw new Error("Request failed")
+      const data: MarksResponse = await response.json()
+      if (controller.signal.aborted) return
+
+      setItems((current) =>
+        nextPage === 1 ? data.items : [...current, ...data.items]
       )
+      setPage(nextPage)
+      setHasMore(data.hasMore)
+      setLoading(false)
+    } catch {
+      if (controller.signal.aborted) return
+      setFailedPage(nextPage)
+      setLoading(false)
     }
-    return [...filtered].sort((a, b) =>
-      (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "")
-    )
-  }, [media, sortBy, typeFilter])
+  }
+
+  function changeChoice(nextType: Type, nextSort: Sort) {
+    setType(nextType)
+    setSort(nextSort)
+    setItems([])
+    setHasMore(false)
+    load(nextType, nextSort, 1)
+  }
+
+  // A save in the side panel refreshes the page, which sends new first items.
+  const reload = useEffectEvent(() => load(type, sort, 1))
+  useEffect(() => {
+    if (shownFirstItems.current === firstItems) return
+    shownFirstItems.current = firstItems
+    reload()
+  }, [firstItems])
 
   return (
     <>
@@ -46,22 +103,46 @@ function MediaGrid({ title, media }: { title: string; media: MediaItem[] }) {
 
       <div className="sticky top-[62px] z-30 flex items-center justify-between pt-3 pb-[18px]">
         <FilterDropdown
-          value={typeFilter}
-          options={TYPE_FILTERS}
-          onChange={(option) => setTypeFilter(option as TypeFilter)}
-          ariaLabel={`Filter ${title.toLowerCase()} by type`}
+          value={typeLabels[type]}
+          options={MARK_TYPES.map((option) => typeLabels[option])}
+          onChange={(label) =>
+            changeChoice(
+              MARK_TYPES.find((option) => typeLabels[option] === label)!,
+              sort
+            )
+          }
+          ariaLabel={text.media.filterByType}
         />
         <SortByButton
-          options={SORT_OPTIONS}
-          onSelect={(option) => setSortBy(option as SortOption)}
+          options={SONG_SORTS.map((option) => sortLabels[option])}
+          onSelect={(label) =>
+            changeChoice(
+              type,
+              SONG_SORTS.find((option) => sortLabels[option] === label)!
+            )
+          }
         />
       </div>
 
       <div className="flex flex-wrap gap-x-5 gap-y-6">
-        {sortedMedia.map((item) => (
+        {items.map((item) => (
           <SongCard key={`${item.type}-${item.id}`} {...item} />
         ))}
       </div>
+
+      {!loading && failedPage === null && items.length === 0 ? (
+        <p className="text-[14px] text-am-secondary-label">
+          {likes ? text.media.noLikes : text.media.noListens}
+        </p>
+      ) : null}
+
+      <MediaGridMore
+        hasMore={hasMore}
+        loading={loading}
+        failed={failedPage !== null}
+        onLoadMore={() => load(type, sort, page + 1)}
+        onRetry={() => load(type, sort, failedPage ?? 1)}
+      />
     </>
   )
 }

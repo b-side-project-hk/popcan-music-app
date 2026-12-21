@@ -9,6 +9,8 @@ function PickerDrawerContent<T>({
   items,
   getKey,
   matchesQuery,
+  query,
+  onQueryChange,
   renderItem,
   emptyMessage,
   filters,
@@ -18,7 +20,9 @@ function PickerDrawerContent<T>({
   leading?: ReactNode
   items: T[]
   getKey: (item: T) => string
-  matchesQuery: (item: T, query: string) => boolean
+  matchesQuery?: (item: T, query: string) => boolean
+  query?: string
+  onQueryChange?: (query: string) => void
   renderItem: (item: T) => ReactNode
   emptyMessage: string
   filters?: ReactNode
@@ -30,6 +34,8 @@ function PickerDrawerContent<T>({
         items={items}
         getKey={getKey}
         matchesQuery={matchesQuery}
+        query={query}
+        onQueryChange={onQueryChange}
         renderItem={renderItem}
         emptyMessage={emptyMessage}
         filters={filters}

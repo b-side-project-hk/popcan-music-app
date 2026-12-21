@@ -1,112 +1,113 @@
 "use client"
 
-import {
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type SVGProps,
-} from "react"
+import { useEffect, useState, type ReactNode } from "react"
 
-import { NEW_HITS, POPULAR_HITS } from "@workspace/shared/mock-data"
-import type { SongSummary } from "@workspace/shared/types"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 import { Artwork } from "@/components/artwork"
-import { BurstToggleButton } from "@/components/burst-toggle-button"
 import { PickerDrawerContent } from "@/components/picker-drawer-content"
+import {
+  loadPickerItems,
+  PICKER_TABS,
+  type PickerItem,
+  type PickerTab,
+} from "@/components/song-picker-items"
+import { useText } from "@/components/text-provider"
 
-const TABS = ["New songs", "Popular songs"] as const
-type Tab = (typeof TABS)[number]
-
-const SONGS_BY_TAB: Record<Tab, SongSummary[]> = {
-  "New songs": NEW_HITS,
-  "Popular songs": POPULAR_HITS,
-}
+const SEARCH_DELAY_MS = 250
 
 function SongPickerDrawerContent({
   title,
   leading,
-  icon,
-  fillOnActive,
-  getToggleLabels,
   action,
   footer,
+  songsOnly = false,
 }: {
   title: string
   leading?: ReactNode
-  icon?: ReactElement<SVGProps<SVGSVGElement>>
-  fillOnActive?: boolean
-  getToggleLabels?: (song: SongSummary) => {
-    activeLabel: string
-    inactiveLabel: string
-  }
-  action?: (song: SongSummary) => ReactNode
+  action: (item: PickerItem) => ReactNode
   footer?: ReactNode
+  songsOnly?: boolean
 }) {
-  const [selectedTab, setSelectedTab] = useState<Tab | null>(null)
+  const text = useText().media
+  const [query, setQuery] = useState("")
+  const [tab, setTab] = useState<PickerTab | null>(null)
+  // items is null when the request failed.
+  const [result, setResult] = useState<{
+    key: string
+    items: PickerItem[] | null
+  } | null>(null)
 
-  const activeTabs = selectedTab ? [selectedTab] : TABS
-  const songsById = new Map<string, SongSummary>()
-  for (const tab of activeTabs) {
-    for (const song of SONGS_BY_TAB[tab]) {
-      songsById.set(`${song.title}-${song.artist}`, song)
-    }
+  const term = query.trim()
+  const key = JSON.stringify([term, tab])
+  const loading = result?.key !== key
+  const failed = !loading && result?.items === null
+  const tabLabels: Record<PickerTab, string> = {
+    new: text.newSongs,
+    popular: text.popularSongs,
   }
-  const songs = Array.from(songsById.values())
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = setTimeout(
+      async () => {
+        const items = await loadPickerItems(
+          term,
+          tab,
+          songsOnly,
+          controller.signal
+        ).catch(() => null)
+        if (!controller.signal.aborted) setResult({ key, items })
+      },
+      term ? SEARCH_DELAY_MS : 0
+    )
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [key, term, tab, songsOnly])
 
   return (
     <PickerDrawerContent
       title={title}
       leading={leading}
-      items={songs}
-      getKey={(song) => `${song.title}-${song.artist}`}
-      matchesQuery={(song, q) =>
-        song.title.toLowerCase().includes(q) ||
-        song.artist.toLowerCase().includes(q)
+      items={loading ? [] : (result?.items ?? [])}
+      getKey={(item) => `${item.type}-${item.id}`}
+      query={query}
+      onQueryChange={setQuery}
+      emptyMessage={
+        loading ? text.loading : failed ? text.loadFailed : text.noSongs
       }
-      emptyMessage="No songs found."
       footer={footer}
       filters={
         <ToggleGroup
-          value={selectedTab ? [selectedTab] : []}
+          value={tab ? [tab] : []}
           onValueChange={(value) =>
-            setSelectedTab((value[0] as Tab | undefined) ?? null)
+            setTab((value[0] as PickerTab | undefined) ?? null)
           }
           className="flex flex-wrap gap-2 px-8 py-4"
         >
-          {TABS.map((tab) => (
-            <ToggleGroupItem key={tab} value={tab}>
-              {tab}
+          {PICKER_TABS.map((name) => (
+            <ToggleGroupItem key={name} value={name}>
+              {tabLabels[name]}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       }
-      renderItem={(song) => (
+      renderItem={(item) => (
         <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
-          <Artwork imageUrl={song.imageUrl} className="size-12 rounded-[8px]" />
+          <Artwork imageUrl={item.imageUrl} className="size-12 rounded-[8px]" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
-              {song.title}
+              {item.title}
             </p>
             <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
-              {song.artist}
+              {item.artist}
             </p>
           </div>
-          {action ? (
-            action(song)
-          ) : icon && getToggleLabels ? (
-            <BurstToggleButton
-              icon={icon}
-              activeLabel={getToggleLabels(song).activeLabel}
-              inactiveLabel={getToggleLabels(song).inactiveLabel}
-              fillOnActive={fillOnActive}
-              size="sm"
-              variant="ghost"
-              className="text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
-            />
-          ) : null}
+          {action(item)}
         </div>
       )}
     />

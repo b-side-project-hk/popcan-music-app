@@ -1,5 +1,6 @@
 import { desc, sql } from "drizzle-orm"
 
+import { albumArtistNames } from "@workspace/shared/db/albums"
 import type { Db } from "@workspace/shared/db/client"
 import { ROLE_NAMES, ROLE_ORDER } from "@workspace/shared/db/artist"
 import { hasMark } from "@workspace/shared/db/marks"
@@ -56,12 +57,7 @@ async function findAlbums(
         al.release_date::text as "releaseDate",
         ${hasMark("likes", "album_id", userId, sql`al.id`)} as "isLiked",
         ${hasMark("listens", "album_id", userId, sql`al.id`)} as "isListened",
-        coalesce((
-          select string_agg(a.name, ', ' order by aa.position, a.id)
-          from curated.albums_artists aa
-          join curated.artists a on a.id = aa.artist_id
-          where aa.album_id = al.id
-        ), '') as artist
+        ${albumArtistNames} as artist
       from curated.albums al
       where al.album_name ilike ${pattern}
         or exists (

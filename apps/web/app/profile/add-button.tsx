@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
+import { useText } from "@/components/text-provider"
 
 import { AddDrawerContent } from "./add-drawer-content"
 import { FollowMemberDrawerContent } from "./community/follow-member-drawer-content"
@@ -62,6 +63,7 @@ function AddIcon() {
 }
 
 function AddButton() {
+  const text = useText().media
   const pathname = usePathname()
   const [instanceKey, setInstanceKey] = useState(0)
   const isLikedSongs = pathname.startsWith("/profile/liked-songs")
@@ -78,13 +80,13 @@ function AddButton() {
         render={
           <Button
             type="button"
-            aria-label="Add"
+            aria-label={text.add}
             className="fixed right-6 bottom-6 z-40 h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90"
           />
         }
       >
         <AddIcon />
-        Add
+        {text.add}
       </DialogTrigger>
       {isLikedSongs ? (
         <LikedSongsDrawerContent key={instanceKey} />

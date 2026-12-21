@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { useText } from "@/components/text-provider"
 
 function DrawerShell({
   title,
@@ -18,6 +19,8 @@ function DrawerShell({
   footer?: ReactNode
   children: ReactNode
 }) {
+  const text = useText().media
+
   return (
     <DialogContent side="right">
       <div className="flex items-center justify-between gap-3 px-8 pt-6 pb-3">
@@ -31,7 +34,7 @@ function DrawerShell({
           render={
             <button
               type="button"
-              aria-label="Close"
+              aria-label={text.close}
               className="flex size-8 shrink-0 items-center justify-center rounded-full text-am-label transition-colors hover:bg-black/[0.045]"
             />
           }

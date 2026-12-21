@@ -1,24 +1,27 @@
-import { LISTENED_MEDIA } from "@workspace/shared/mock-data"
-
+import { getDb } from "@workspace/shared/db/client"
+import { getMarkList } from "@workspace/shared/db/mark-list"
+import { markListQuerySchema } from "@workspace/shared/schemas/marks"
 import { MediaGrid } from "@/components/media-grid"
+import { getSessionUser } from "@/lib/session"
 
-export default function ListenedSongsPage() {
-  if (LISTENED_MEDIA.length === 0) {
-    return (
-      <main className="flex min-w-0 flex-1 flex-col gap-2 px-5 py-6">
-        <h1 className="text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
-          Listened Songs
-        </h1>
-        <p className="text-[14px] text-am-secondary-label">
-          Songs you listen to will show up here.
-        </p>
-      </main>
-    )
-  }
+export default async function ListenedSongsPage() {
+  // The layout redirects signed-out users.
+  const user = await getSessionUser()
+  if (!user) return null
+  const first = await getMarkList(
+    getDb(),
+    "listens",
+    user.id,
+    markListQuerySchema.parse({})
+  )
 
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-6">
-      <MediaGrid title="Listened Songs" media={LISTENED_MEDIA} />
+      <MediaGrid
+        kind="listens"
+        firstItems={first.items}
+        firstHasMore={first.hasMore}
+      />
     </main>
   )
 }
