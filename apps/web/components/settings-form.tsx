@@ -95,15 +95,15 @@ function SettingsForm({ me }: { me: Me }) {
           disabled={status === "saving"}
           className="min-w-0 flex-1 overflow-y-auto px-8 py-6"
         >
-          {activeTab === "profile" && (
-            <SettingsProfileTab
-              userId={saved.id}
-              email={saved.email}
-              draft={draft}
-              errors={errors}
-              onChange={change}
-            />
-          )}
+          {/* Stays mounted, so the crop is kept when the user switches tabs. */}
+          <SettingsProfileTab
+            hidden={activeTab !== "profile"}
+            userId={saved.id}
+            email={saved.email}
+            draft={draft}
+            errors={errors}
+            onChange={change}
+          />
           {activeTab === "security" && <SettingsSecurityTab />}
           {activeTab === "preference" && (
             <SettingsLanguageTab draft={draft} onChange={change} />

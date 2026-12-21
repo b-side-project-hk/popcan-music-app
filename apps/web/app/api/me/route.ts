@@ -20,7 +20,8 @@ export async function PATCH(request: Request) {
   const body = updateMeSchema.safeParse(await request.json().catch(() => null))
   if (
     !body.success ||
-    (body.data.imageUrl && !isOwnPictureUrl(user.id, body.data.imageUrl))
+    (typeof body.data.imageUrl === "string" &&
+      !isOwnPictureUrl(user.id, body.data.imageUrl))
   ) {
     return Response.json({ error: "Invalid input" }, { status: 400 })
   }

@@ -230,6 +230,7 @@ describe("PATCH /api/me", () => {
         imageUrl: `${PICTURES}/someone/00000000-0000-0000-0000-000000000000.jpg`,
       },
     ],
+    ["empty image link", { imageUrl: "" }],
     ["unknown field", { email: "x@example.com" }],
   ])("returns 400 and changes nothing for %s", async (_name, body) => {
     const cookie = await signIn(true)
@@ -338,6 +339,14 @@ describe("POST /api/me/picture", () => {
   ])("returns 400 when the file is %s", async (_name, body) => {
     const cookie = await signIn(true)
     expect((await postPicture(call("POST", cookie, body))).status).toBe(400)
+  })
+
+  test("returns 400 for a made-up link in the user's own folder", async () => {
+    const cookie = await signIn(true)
+    const [user] = await db.select().from(users)
+    const id = "00000000-0000-0000-0000-000000000000"
+    const imageUrl = `${PICTURES}/${user!.id}/${id}-${"0".repeat(32)}.jpg`
+    expect((await patch(cookie, { imageUrl })).status).toBe(400)
   })
 
   test("fails without the R2 keys", async () => {

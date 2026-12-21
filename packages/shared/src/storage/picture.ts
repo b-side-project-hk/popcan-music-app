@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto"
+import { createHmac, randomUUID } from "node:crypto"
 
 import type { PictureUpload } from "@workspace/shared/schemas/me"
 import { presignUrl } from "@workspace/shared/storage/presign"
@@ -9,7 +9,16 @@ const EXTENSIONS = {
   "image/png": "png",
   "image/webp": "webp",
 }
-const FILE_NAME = /^[0-9a-f-]{36}\.(jpg|png|webp)$/
+// A random ID, then our signature of it.
+const FILE_NAME = /^([0-9a-f-]{36})-([0-9a-f]{32})\.(jpg|png|webp)$/
+
+// Proves later that we made the name for this user.
+function signName(secret: string, userId: string, id: string): string {
+  return createHmac("sha256", secret)
+    .update(`${userId}/${id}`)
+    .digest("hex")
+    .slice(0, 32)
+}
 
 function publicFolder(userId: string): string | null {
   const base = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "")
@@ -35,7 +44,8 @@ export function createPictureUpload(
   }
 
   // A new name each time, so browsers do not show the old picture.
-  const name = `${randomUUID()}.${EXTENSIONS[type]}`
+  const id = randomUUID()
+  const name = `${id}-${signName(R2_SECRET_ACCESS_KEY, userId, id)}.${EXTENSIONS[type]}`
   const uploadUrl = presignUrl({
     method: "PUT",
     url: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}/pictures/${userId}/${name}`,
@@ -49,12 +59,11 @@ export function createPictureUpload(
   return { uploadUrl, imageUrl: `${folder}${name}` }
 }
 
-// Only links in the user's own folder, which only our upload links can fill.
+// True only for a link that createPictureUpload made for this user.
 export function isOwnPictureUrl(userId: string, url: string): boolean {
   const folder = publicFolder(userId)
-  return (
-    folder !== null &&
-    url.startsWith(folder) &&
-    FILE_NAME.test(url.slice(folder.length))
-  )
+  const secret = process.env.R2_SECRET_ACCESS_KEY
+  if (!folder || !secret || !url.startsWith(folder)) return false
+  const [, id, signature] = FILE_NAME.exec(url.slice(folder.length)) ?? []
+  return id !== undefined && signature === signName(secret, userId, id)
 }

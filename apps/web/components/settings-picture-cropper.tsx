@@ -70,7 +70,7 @@ function SettingsPictureCropper({
       <canvas
         ref={canvasRef}
         style={{ width: VIEW_PIXELS, height: VIEW_PIXELS }}
-        className="cursor-move touch-none rounded-xl border border-black/10"
+        className="cursor-move touch-none rounded-xl border border-black/10 in-disabled:pointer-events-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           pointerRef.current = { x: e.clientX, y: e.clientY }
