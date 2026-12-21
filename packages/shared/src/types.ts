@@ -1,6 +1,8 @@
 // These shapes follow the responses in docs/005-api-routes.md.
 // `imageUrl` is null when there is no picture.
 
+export type Visibility = "public" | "followers" | "only_me"
+
 export type UserRef = {
   id: string
   name: string
@@ -42,11 +44,38 @@ export type Review = {
   createdAt: string
 }
 
+export type ReviewsResponse = {
+  reviews: Review[]
+  hasMore: boolean
+}
+
+// A review in the user's own lists, with the song or album it is about.
+export type UserReview = {
+  id: string
+  media: {
+    type: "song" | "album"
+    id: number
+    title: string
+    artist: string
+    imageUrl: string | null
+  }
+  user: { id: string; name: string }
+  rating: number
+  text: string
+  visibility: Visibility
+  likeCount: number
+}
+
+export type UserReviewsResponse = {
+  reviews: UserReview[]
+  hasMore: boolean
+}
+
 export type MyReview = {
   id: string
   rating: number
   text: string
-  visibility: "public" | "private"
+  visibility: Visibility
 }
 
 export type Song = {
@@ -215,7 +244,7 @@ export type Me = {
   customGender: string | null
   dateOfBirth: string | null
   language: "en" | "zh-Hant"
-  visibility: "public" | "followers" | "only_me"
+  visibility: Visibility
   notificationsEnabled: boolean
   interests: string[]
   termsAccepted: boolean

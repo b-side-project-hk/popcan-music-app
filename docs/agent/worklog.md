@@ -1533,3 +1533,66 @@ None
 None
 
 ---
+
+
+## [2026-12-21T10:41:06+01:00] TASK-00024 / Attempt 1
+
+### Execution
+- Task: TASK-00024
+- Attempt: 1
+- Session ID: d8544f55-27dc-4a27-8064-fea67d1c8b46
+- Started: 2026-12-21T10:36:14+01:00
+- Finished: 2026-12-21T10:41:06+01:00
+- Estimated cost: 0.69 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Built the seven review endpoints: list, create, edit, delete, like, unlike and "my reviews".
+- The "who may see this" rule is written once, in packages/shared/src/db/visibility.ts.
+- Publishing a review deletes the draft for that song or album in the same transaction.
+- GET /api/songs/:id and GET /api/albums/:id now return the user's own review in myReview.
+- Added 23 tests in apps/web/__tests__/reviews-api.test.ts. Format, lint, typecheck, test and build passed.
+- Lint still shows 3 warnings and no errors.
+- The Python checks were not run, because apps/etl/pyproject.toml does not exist.
+- No page changed, so nothing was checked in a browser. No review step was run (review=off).
+
+### Decisions made (different from the plan)
+- PATCH and DELETE on a review the user may not see return 404, not 403, so a private review looks missing. 403 is only for a visible review written by someone else.
+- "Newest" uses the date the review was published, also for liked reviews. The docs only define "date liked" for the Liked Songs page. Please change it if liked reviews should work the same way.
+- The Liked list leaves out the user's own reviews, because the docs say it shows other people's reviews.
+- GET /api/reviews also returns 400 for a bad sort or page. The docs only list 400 for a missing song or album ID.
+- Default sort is popularity, and the default type for GET /api/me/reviews is written.
+- PATCH also accepts visibility. The docs show it in the response but not in the request example.
+- The MyReview type allowed only "public" or "private". It now uses public, followers and only_me, as the database does.
+- The Playlist type still says "public" or "private". TASK-00028 should fix it.
+
+### To try by hand with real services
+- None
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00024-review-endpoints
+- Commit(s) on the branch: ed5288e
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---

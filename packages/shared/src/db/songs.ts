@@ -18,6 +18,7 @@ import {
 import type { Credit, Song, SongsResponse } from "@workspace/shared/types"
 import type { Db } from "@workspace/shared/db/client"
 import { hasMark } from "@workspace/shared/db/marks"
+import { getMyReview } from "@workspace/shared/db/reviews"
 import { reviews, songs } from "@workspace/shared/db/schema"
 
 const NEW_DAYS = 7
@@ -198,7 +199,7 @@ export async function getSong(
         : null,
     ratingCount: stats?.count ?? 0,
     credits,
-    myReview: null,
+    myReview: await getMyReview(db, userId, { songId: id }),
     myDraft: null,
   }
 }

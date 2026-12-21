@@ -3,6 +3,7 @@ import { and, asc, eq, ne, sql } from "drizzle-orm"
 import type { Album } from "@workspace/shared/types"
 import type { Db } from "@workspace/shared/db/client"
 import { hasMark } from "@workspace/shared/db/marks"
+import { getMyReview } from "@workspace/shared/db/reviews"
 import {
   albums,
   albumsArtists,
@@ -81,7 +82,7 @@ export async function getAlbum(
         : null,
     ratingCount: stats?.count ?? 0,
     tracks,
-    myReview: null,
+    myReview: await getMyReview(db, userId, { albumId: id }),
     myDraft: null,
   }
 }

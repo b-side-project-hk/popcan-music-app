@@ -1,6 +1,6 @@
 ---
 id: TASK-00024
-status: ready
+status: finished
 depends_on: [TASK-00019, TASK-00020]
 ---
 
