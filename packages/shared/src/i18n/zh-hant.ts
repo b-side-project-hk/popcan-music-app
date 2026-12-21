@@ -189,6 +189,19 @@ export const zhHant: Text = {
     writeFor: "為「{title}」寫評論",
     deleteDraft: "刪除「{title}」的草稿",
   },
+  profile: {
+    follow: "追蹤",
+    following: "追蹤中",
+    oneFollower: "1 位追蹤者",
+    followers: "{count} 位追蹤者",
+    followingCount: "追蹤中 {count} 人",
+    followBlocked: "你無法追蹤這位會員。",
+    private: "這個個人檔案不公開。",
+    interests: "興趣",
+    listened: "已聽",
+    liked: "喜歡",
+    reviewed: "已評論",
+  },
   community: {
     tabs: {
       following: "追蹤中",

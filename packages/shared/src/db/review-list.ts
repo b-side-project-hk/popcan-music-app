@@ -11,6 +11,7 @@ import {
   type ReviewPage,
 } from "@workspace/shared/schemas/reviews"
 import type {
+  MediaItem,
   Review,
   ReviewsResponse,
   UserDraft,
@@ -112,6 +113,25 @@ export async function getUserReviews(
     reviews: result.rows.slice(0, REVIEWS_PAGE_SIZE),
     hasMore: result.rows.length > REVIEWS_PAGE_SIZE,
   }
+}
+
+// The songs and albums of the owner's reviews that the viewer may see.
+export async function getReviewedMedia(
+  db: Db,
+  ownerId: string,
+  viewerId: string | undefined,
+  limit: number
+): Promise<(MediaItem & { rating: number })[]> {
+  const result = await db.execute<{ media: MediaItem; rating: number }>(sql`
+    select ${media}, r.rating::float as rating
+    from public.reviews r
+    ${joinMedia}
+    where r.user_id = ${ownerId}
+      and ${isVisible(sql`r.user_id`, sql`r.visibility`, viewerId)}
+    order by r.created_at desc, r.id
+    limit ${limit}
+  `)
+  return result.rows.map((row) => ({ ...row.media, rating: row.rating }))
 }
 
 // All the user's drafts, the last saved first.

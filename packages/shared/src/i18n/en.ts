@@ -189,6 +189,19 @@ export const en = {
     writeFor: "Write a review for {title}",
     deleteDraft: "Delete the draft of {title}",
   },
+  profile: {
+    follow: "Follow",
+    following: "Following",
+    oneFollower: "1 follower",
+    followers: "{count} followers",
+    followingCount: "{count} following",
+    followBlocked: "You can't follow this member.",
+    private: "This profile is private.",
+    interests: "Interests",
+    listened: "Listened",
+    liked: "Liked",
+    reviewed: "Reviewed",
+  },
   community: {
     tabs: {
       following: "Following",

@@ -13,7 +13,7 @@ function SongRow({
 }: {
   id: string
   title: string
-  songs: SongSummary[]
+  songs: (SongSummary & { type?: "song" | "album"; rating?: number })[]
 }) {
   const text = useText().home
 
@@ -30,7 +30,7 @@ function SongRow({
       ) : (
         <CarouselRow>
           {songs.map((song) => (
-            <SongCard key={song.id} {...song} />
+            <SongCard key={`${song.type ?? "song"}-${song.id}`} {...song} />
           ))}
         </CarouselRow>
       )}

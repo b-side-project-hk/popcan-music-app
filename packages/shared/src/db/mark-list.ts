@@ -22,7 +22,8 @@ export async function getMarkList(
   db: Db,
   kind: MarkKind,
   userId: string,
-  { type, sort, page }: MarkListQuery
+  { type, sort, page }: MarkListQuery,
+  pageSize: number = MARKS_PAGE_SIZE
 ): Promise<MarksResponse> {
   const table = sql`public.${sql.identifier(kind)}`
   const songRows = sql`
@@ -52,10 +53,10 @@ export async function getMarkList(
     select type, id, title, artist, "imageUrl"
     from (${rows}) items
     order by ${ORDERS[sort]}
-    limit ${MARKS_PAGE_SIZE + 1} offset ${(page - 1) * MARKS_PAGE_SIZE}
+    limit ${pageSize + 1} offset ${(page - 1) * pageSize}
   `)
   return {
-    items: result.rows.slice(0, MARKS_PAGE_SIZE),
-    hasMore: result.rows.length > MARKS_PAGE_SIZE,
+    items: result.rows.slice(0, pageSize),
+    hasMore: result.rows.length > pageSize,
   }
 }
