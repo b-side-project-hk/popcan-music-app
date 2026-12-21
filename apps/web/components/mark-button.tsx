@@ -37,7 +37,7 @@ function MarkButton({
   icon: ReactElement<SVGProps<SVGSVGElement>>
   activeLabel: string
   inactiveLabel: string
-  size: "default" | "lg"
+  size: "sm" | "default" | "lg"
   fillOnActive?: boolean
 }) {
   const router = useRouter()

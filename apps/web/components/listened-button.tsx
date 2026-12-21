@@ -13,7 +13,7 @@ function ListenedButton({
 }: {
   target: MarkTarget
   isListened: boolean
-  size?: "default" | "lg"
+  size?: "sm" | "default" | "lg"
 }) {
   const text = useText().song
 

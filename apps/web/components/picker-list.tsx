@@ -4,11 +4,14 @@ import { useState, type ReactNode } from "react"
 import { Search } from "lucide-react"
 
 import { Input } from "@workspace/ui/components/input"
+import { useText } from "@/components/text-provider"
 
 function PickerList<T>({
   items,
   getKey,
   matchesQuery,
+  query: parentQuery,
+  onQueryChange,
   renderItem,
   emptyMessage,
   filters,
@@ -17,17 +20,25 @@ function PickerList<T>({
 }: {
   items: T[]
   getKey: (item: T) => string
-  matchesQuery: (item: T, query: string) => boolean
+  // Without it, every item shows, so the caller must search.
+  matchesQuery?: (item: T, query: string) => boolean
+  // With these two, the parent keeps the search word.
+  query?: string
+  onQueryChange?: (query: string) => void
   renderItem: (item: T) => ReactNode
   emptyMessage: string
   filters?: ReactNode
   searchClassName?: string
   listClassName?: string
 }) {
-  const [query, setQuery] = useState("")
+  const text = useText().search
+  const [ownQuery, setOwnQuery] = useState("")
+  const query = parentQuery ?? ownQuery
 
   const q = query.trim().toLowerCase()
-  const filteredItems = items.filter((item) => !q || matchesQuery(item, q))
+  const filteredItems = items.filter(
+    (item) => !q || !matchesQuery || matchesQuery(item, q)
+  )
 
   return (
     <>
@@ -39,9 +50,9 @@ function PickerList<T>({
           />
           <Input
             value={query}
-            onValueChange={setQuery}
-            placeholder="Search"
-            aria-label="Search"
+            onValueChange={onQueryChange ?? setOwnQuery}
+            placeholder={text.placeholder}
+            aria-label={text.placeholder}
             className="h-11 rounded-full border-none bg-am-fill pr-4 pl-10 text-[14px] text-am-label shadow-none placeholder:text-am-secondary-label focus-visible:ring-0"
           />
         </div>

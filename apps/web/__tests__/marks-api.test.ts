@@ -14,6 +14,7 @@ import {
 } from "@workspace/shared/db/schema"
 import type {
   Album,
+  MarksResponse,
   SearchResponse,
   Song,
   SongsResponse,
@@ -184,6 +185,104 @@ describe.each(ROUTES)("/api/me/$name", ({ route, table }) => {
     expect((await route.POST(post("", { songId: 1 }))).status).toBe(401)
     expect((await route.DELETE(remove("", "songId=1"))).status).toBe(401)
     expect(await db.select().from(table)).toHaveLength(0)
+  })
+})
+
+describe.each(ROUTES)("GET /api/me/$name", ({ route, table }) => {
+  async function list(cookie: string, query = "") {
+    const res = await route.GET(request(cookie, `/api/me/marks?${query}`))
+    expect(res.status).toBe(200)
+    return (await res.json()) as MarksResponse
+  }
+
+  async function findUserId(email: string) {
+    const all = await db.select().from(users)
+    return all.find((user) => user.email === email)!.id
+  }
+
+  const names = (data: MarksResponse) =>
+    data.items.map((item) => `${item.type} ${item.id}`)
+
+  test("returns 401 when signed out and 400 for a bad filter", async () => {
+    expect((await route.GET(request("", "/api/me/marks"))).status).toBe(401)
+    const cookie = await signIn("amy@example.com")
+    for (const query of ["type=artists", "sort=plays", "page=0", "page=x"]) {
+      const res = await route.GET(request(cookie, `/api/me/marks?${query}`))
+      expect(res.status).toBe(400)
+    }
+  })
+
+  test("returns the user's own songs and albums, filtered and sorted", async () => {
+    const amy = await signIn("amy@example.com")
+    await signIn("bob@example.com")
+    const amyId = await findUserId("amy@example.com")
+    const bobId = await findUserId("bob@example.com")
+    await db
+      .insert(songs)
+      .values({ id: 2, songName: "Rain", releaseDate: "2026-01-01" })
+    await db.insert(table).values([
+      { userId: amyId, songId: 1, createdAt: new Date("2026-03-01") },
+      { userId: amyId, albumId: 1, createdAt: new Date("2026-02-01") },
+      { userId: amyId, songId: 2, createdAt: new Date("2026-01-01") },
+      { userId: bobId, albumId: 1 },
+    ])
+    // Song 2 gets the most likes, then album 1, then song 1.
+    const fans = await db
+      .insert(users)
+      .values(
+        ["c", "d", "e", "f", "g"].map((name) => ({
+          email: `${name}@example.com`,
+          name,
+        }))
+      )
+      .returning()
+    await db
+      .insert(likes)
+      .values([
+        ...fans.map((fan) => ({ userId: fan.id, songId: 2 })),
+        ...fans.slice(0, 2).map((fan) => ({ userId: fan.id, albumId: 1 })),
+      ])
+
+    const popular = await list(amy)
+    expect(names(popular)).toEqual(["song 2", "album 1", "song 1"])
+    expect(popular.items[2]).toEqual({
+      type: "song",
+      id: 1,
+      title: "Sky",
+      artist: "",
+      imageUrl: null,
+    })
+    expect(popular.hasMore).toBe(false)
+    expect(names(await list(amy, "sort=newest"))).toEqual([
+      "song 1",
+      "album 1",
+      "song 2",
+    ])
+    expect(names(await list(amy, "sort=oldest"))).toEqual([
+      "song 2",
+      "album 1",
+      "song 1",
+    ])
+    expect(names(await list(amy, "type=songs"))).toEqual(["song 2", "song 1"])
+    expect(names(await list(amy, "type=albums"))).toEqual(["album 1"])
+  })
+
+  test("returns 12 items per page", async () => {
+    const cookie = await signIn("amy@example.com")
+    const userId = await findUserId("amy@example.com")
+    const ids = Array.from({ length: 13 }, (_, index) => index + 2)
+    await db
+      .insert(songs)
+      .values(
+        ids.map((id) => ({ id, songName: "x", releaseDate: "2026-01-01" }))
+      )
+    await db.insert(table).values(ids.map((songId) => ({ userId, songId })))
+
+    const first = await list(cookie)
+    const second = await list(cookie, "page=2")
+    expect([first.items.length, first.hasMore]).toEqual([12, true])
+    expect([second.items.length, second.hasMore]).toEqual([1, false])
+    expect(new Set([...names(first), ...names(second)]).size).toBe(13)
   })
 })
 

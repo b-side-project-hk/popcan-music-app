@@ -81,7 +81,6 @@ const HIT_ROWS: [string, string][] = [
   ["Better Days", "Marlowe"],
 ]
 
-const NEW_HIT_COUNT = 9
 const NO_PICTURE_HIT_INDEXES = [8, 13]
 
 const HITS: SongSummary[] = HIT_ROWS.map(([title, artist], index) => ({
@@ -90,9 +89,6 @@ const HITS: SongSummary[] = HIT_ROWS.map(([title, artist], index) => ({
   artist,
   imageUrl: NO_PICTURE_HIT_INDEXES.includes(index) ? null : imageOf(index),
 }))
-
-export const NEW_HITS: SongSummary[] = HITS.slice(0, NEW_HIT_COUNT)
-export const POPULAR_HITS: SongSummary[] = HITS.slice(NEW_HIT_COUNT)
 
 const ALL_SONG_TITLES = [
   "Paper Crown",
@@ -167,12 +163,12 @@ function songItemsOf(songs: SongSummary[]): MediaItem[] {
   return songs.map((song) => ({ ...song, type: "song" }))
 }
 
-export const LISTENED_MEDIA: MediaItem[] = [
+const LISTENED_MEDIA: MediaItem[] = [
   ...songItemsOf(ALL_SONGS.slice(0, 20)),
   ...ALBUM_ITEMS,
 ]
 
-export const LIKED_MEDIA: MediaItem[] = [
+const LIKED_MEDIA: MediaItem[] = [
   ...songItemsOf(ALL_SONGS.slice(20, 34)),
   ...ALBUM_ITEMS,
 ]

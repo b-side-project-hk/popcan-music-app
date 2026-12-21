@@ -13,7 +13,7 @@ function FavoriteButton({
 }: {
   target?: MarkTarget
   isLiked?: boolean
-  size?: "default" | "lg"
+  size?: "sm" | "default" | "lg"
 }) {
   const text = useText().song
 

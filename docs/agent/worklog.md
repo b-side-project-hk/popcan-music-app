@@ -1409,3 +1409,65 @@ You've hit your 5-hour limit · resets 2:20am (Europe/Berlin)
 None
 
 ---
+
+
+## [2026-12-21T10:28:42+01:00] TASK-00022 / Attempt 1
+
+### Execution
+- Task: TASK-00022
+- Attempt: 1
+- Session ID: 1fc985f4-01c3-4c9b-951b-75ab54d3a1ab
+- Started: 2026-12-21T10:17:46+01:00
+- Finished: 2026-12-21T10:28:43+01:00
+- Estimated cost: 1.17 USD
+- Review: off
+
+### Result
+- Status: FINISHED
+- Reason: All checks passed.
+
+### Implementation summary
+- Added GET /api/me/likes and GET /api/me/listens. They return the user's own songs and albums, 12 per page, with the type filter and three sorts.
+- The Liked Songs and Listened Songs pages now show real data. They load more on scroll, show their own empty message and update after a save in the side panel.
+- The side panel searches all songs and albums, has the "New songs" and "Popular songs" filters, and its hearts and headphones save.
+- The new text is in English and 繁體中文. I removed the NEW_HITS and POPULAR_HITS mock data, which nothing used any more.
+- Format, lint, typecheck, tests (208 passed) and build pass. Lint still shows 3 warnings in auth.ts, a file I did not change.
+- In the browser with the demo1 member I checked scrolling, the "Albums" filter, the "Oldest" sort, the "New songs" filter, a search with no results, liking and unliking an album, and clicking an album. I did not check the empty page, the "Popular songs" filter, the "Newest" sort, marking as listened or the English screens there.
+
+### Decisions made (different from the plan)
+- "Popularity" counts the likes on the item itself. An album uses its own likes, while search still ranks albums by the likes on their songs.
+- A search word with no filter uses GET /api/search. With a filter on, it uses GET /api/songs inside that list, so it finds songs only.
+- The panel does not load more on scroll. It shows up to 12 rows from each list, or up to 50 songs and 50 albums from a search.
+- The review panel and the add songs to playlist panel share the component, so they now list real songs too. Their buttons still save nothing (TASK-00027 and TASK-00032). The review panel also lists albums in search, and the playlist panel stays songs only.
+- Strings that only the review and playlist panels use are still English.
+- After a save, the page goes back to its first 12 items and keeps the chosen filter and sort.
+
+### To try by hand with real services
+- No new .env keys and no external services are needed.
+- Sign in as a new member with no marks and open both pages. Each should show its own empty message.
+- Open each panel, click "Popular songs", mark a song, close the panel and check that the page shows it.
+- Open the panels for reviews and for adding songs to a playlist, and check that the real song lists look right.
+
+### Verification
+| Check | Result |
+|---|---|
+| Docs-unchanged | PASS |
+| Install | PASS |
+| Format | PASS |
+| Lint | PASS |
+| Typecheck | PASS |
+| Tests | PASS |
+| ETL | NOT RUN |
+| Build | PASS |
+| Committed | PASS |
+
+### Git
+- Branch: feat/TASK-00022-liked-and-listened-pages
+- Commit(s) on the branch: 4b1c490
+- Pull request: None
+- Merge: Yes, as one commit on agent/build
+
+### Blockers
+None
+
+---
