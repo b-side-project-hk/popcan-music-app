@@ -35,6 +35,8 @@ async function publishReview(page: Page, text: string) {
   await page.getByRole("radio", { name: "Rate 4 stars" }).click()
   await page.getByLabel("Review", { exact: true }).fill(text)
   await page.getByRole("button", { name: "Publish", exact: true }).click()
+  // The closing drawer still holds the same text.
+  await expect(page.getByRole("dialog")).toBeHidden()
   await expect(page.getByText(text, { exact: true })).toBeVisible()
 }
 
