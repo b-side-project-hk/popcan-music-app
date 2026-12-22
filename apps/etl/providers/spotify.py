@@ -6,9 +6,9 @@ from typing import Any
 import requests
 
 from config import Settings
-from http_client import request_json
-from matching import normalize_text, split_singers
-from scoring import ScoredTrack, Song, Track, TrackScorer
+from links.names import normalize_text, split_singers
+from links.scoring import ScoredTrack, Song, Track, TrackScorer
+from providers.http_client import request_json
 
 
 def _parse_track(row: dict[str, Any], album: dict[str, Any]) -> Track:

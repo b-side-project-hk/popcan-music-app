@@ -5,12 +5,12 @@ from typing import Any
 
 import requests
 
-from apple_music import AppleMusicFinder
+from common.etl_logging import log_event
 from config import Settings
-from etl_logging import log_event
-from matching import ArtistAliases
-from scoring import Song, TrackScorer
-from spotify import SpotifyFinder
+from links.names import ArtistAliases
+from links.scoring import Song, TrackScorer
+from providers.apple_music import AppleMusicFinder
+from providers.spotify import SpotifyFinder
 
 logger = logging.getLogger("etl.links")
 

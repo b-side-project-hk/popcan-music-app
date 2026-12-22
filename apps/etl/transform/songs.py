@@ -7,9 +7,9 @@ from typing import Any
 from psycopg import Cursor
 from psycopg.rows import DictRow
 
-from database import connect_db
-from etl_logging import log_event
-from utils import HKT
+from common.database import connect_db
+from common.etl_logging import log_event
+from common.utils import HKT
 
 logger = logging.getLogger("etl.transform_songs")
 

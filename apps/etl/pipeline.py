@@ -1,9 +1,9 @@
 """Run the pipeline: ``python -m pipeline``."""
 
+from common.etl_logging import setup_logging
 from config import Settings
-from data_fetcher import DataFetcher
-from data_transformer import DataTransformer
-from etl_logging import setup_logging
+from fetch.data_fetcher import DataFetcher
+from transform.data_transformer import DataTransformer
 
 
 def run_pipeline() -> None:

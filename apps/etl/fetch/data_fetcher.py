@@ -6,14 +6,13 @@ from typing import Any
 
 import requests
 
-import api_service_903
-import fetch_charts
-import fetch_songs
-import utils
-from base import ETLStage
+from common import utils
+from common.base import ETLStage
+from common.database import connect_db
+from common.etl_logging import log_event
 from config import Settings
-from database import connect_db
-from etl_logging import log_event
+from fetch import charts, songs
+from providers import my903 as my903_api
 
 logger = logging.getLogger("etl.fetch")
 
@@ -43,7 +42,7 @@ class DataFetcher(ETLStage):
         """Fetch and store the new articles."""
         inserted = 0
         for article_id in self._get_unfetched_ids():
-            data = api_service_903.fetch_article(
+            data = my903_api.fetch_article(
                 self._session,
                 self.settings.my903_api_url,
                 article_id,
@@ -76,7 +75,7 @@ class DataFetcher(ETLStage):
                 row = conn.execute(max_id_query).fetchone()
             watermark = (row["id"] if row else None) or 0
             ids: list[int] = []
-            for page in api_service_903.iter_article_pages(
+            for page in my903_api.iter_article_pages(
                 self._session, self.settings.my903_api_url, column_id, my903
             ):
                 new_ids = [
@@ -109,8 +108,8 @@ class DataFetcher(ETLStage):
         article_type = data["response"]["article_type"]
         url = self.settings.database_url
         if article_type == ArticleType.SONG.value:
-            song = fetch_songs.parse_song(data)
-            if fetch_songs.insert_raw_song(url, song, batch_id) is None:
+            song = songs.parse_song(data)
+            if songs.insert_raw_song(url, song, batch_id) is None:
                 log_event(
                     logger,
                     logging.INFO,
@@ -121,7 +120,7 @@ class DataFetcher(ETLStage):
                 return False
             self._save_cover(song["article_id_903"], song["image_url"])
         elif article_type == ArticleType.CHINESE_CHART.value:
-            fetch_charts.insert_raw_chart(url, fetch_charts.parse_chart(data), batch_id)
+            charts.insert_raw_chart(url, charts.parse_chart(data), batch_id)
         else:
             return False
         log_event(

@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 
 from config import Settings
-from link_finder import build_song
-from matching import ArtistAliases
-from scoring import Song, Track, TrackScorer
+from links.link_finder import build_song
+from links.names import ArtistAliases
+from links.scoring import Song, Track, TrackScorer
 
 SONG = Song("自問自答", "Robynn 葉中月", 2023)
 

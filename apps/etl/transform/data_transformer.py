@@ -3,14 +3,14 @@
 import logging
 from typing import Any
 
-import transform_charts
-import transform_songs
-from base import ETLStage
-from database import connect_db
-from etl_logging import log_event
-from link_finder import LinkFinder, build_song
-from matching import ArtistAliases
-from utils import name_image
+from common.base import ETLStage
+from common.database import connect_db
+from common.etl_logging import log_event
+from common.utils import name_image
+from links.link_finder import LinkFinder, build_song
+from links.names import ArtistAliases
+from transform import charts as chart_transform
+from transform import songs as song_transform
 
 logger = logging.getLogger("etl.transform")
 
@@ -27,10 +27,10 @@ class DataTransformer(ETLStage):
         finder = LinkFinder(self.settings, self._load_aliases()) if songs else None
         for song in songs:
             assert finder is not None
-            result = transform_songs.transform_song(song, self._find_image_url(song))
+            result = song_transform.transform_song(song, self._find_image_url(song))
             links = finder.find_links(build_song(result))
             result["song"].update(links)
-            transform_songs.insert_curated_song(url, result, batch_id)
+            song_transform.insert_curated_song(url, result, batch_id)
             log_event(
                 logger,
                 logging.INFO,
@@ -42,9 +42,9 @@ class DataTransformer(ETLStage):
 
         issues = self._get_untransformed_issues()
         for issue in issues:
-            row = transform_charts.transform_issue(issue)
+            row = chart_transform.transform_issue(issue)
             items = self._get_issue_items(issue["id"])
-            transform_charts.insert_curated_issue(url, row, items, batch_id)
+            chart_transform.insert_curated_issue(url, row, items, batch_id)
             log_event(
                 logger,
                 logging.INFO,

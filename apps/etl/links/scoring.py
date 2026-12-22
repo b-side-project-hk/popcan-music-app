@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from config import MatchingSettings, ScoringSettings
-from matching import ArtistAliases, extract_core, find_markers, normalize_text
+from links.names import ArtistAliases, extract_core, find_markers, normalize_text
 
 Score = tuple[int, list[str]]
 

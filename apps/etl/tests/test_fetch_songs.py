@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from fetch_songs import parse_song
+from fetch.songs import parse_song
 
 
 @pytest.mark.parametrize(

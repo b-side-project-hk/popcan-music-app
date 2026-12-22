@@ -4,8 +4,8 @@ from typing import Any
 
 from psycopg import sql
 
-from database import connect_db
-from utils import convert_html, parse_hkt_time
+from common.database import connect_db
+from common.utils import convert_html, parse_hkt_time
 
 
 def parse_song(payload: dict[str, Any]) -> dict[str, Any]:

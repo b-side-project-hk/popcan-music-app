@@ -4,9 +4,9 @@ import logging
 import time
 from abc import ABC, abstractmethod
 
+from common.database import connect_db
+from common.etl_logging import log_event
 from config import Settings
-from database import connect_db
-from etl_logging import log_event
 
 logger = logging.getLogger("etl.base")
 

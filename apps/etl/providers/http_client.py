@@ -6,8 +6,8 @@ from typing import Any
 
 import requests
 
+from common.etl_logging import log_event
 from config import HttpSettings
-from etl_logging import log_event
 
 logger = logging.getLogger("etl.http")
 

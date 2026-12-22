@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from database import connect_db
-from utils import parse_hkt_time
+from common.database import connect_db
+from common.utils import parse_hkt_time
 
 
 def parse_chart(payload: dict[str, Any]) -> dict[str, Any]:
