@@ -6,6 +6,10 @@ This is a Next.js monorepo template with shadcn/ui.
 
 Run `pnpm install && pnpm dev` to start the app.
 
+## Database
+
+Run `pnpm reseed` to rebuild the local database from `mock_data/`, which is not in git. It permanently deletes the current local database first.
+
 ## Adding components
 
 To add components to your app, run the following command at the root of your `web` app:
