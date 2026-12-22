@@ -1,29 +1,29 @@
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { redirect } from "next/navigation"
 
-import { buttonVariants } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
+import { getText } from "@workspace/shared/i18n"
+import { getRequestLanguage } from "@/lib/language"
+import { getSignInStep } from "@/lib/sign-in-step"
 
 import { Logo } from "../../logo"
 import { CodeForm } from "./code-form"
+import { PasswordForm } from "./password-form"
 
-export default function VerifyPage() {
+export default async function VerifyPage() {
+  const { step, email } = await getSignInStep()
+  if (step !== "/sign-in" && step !== "/sign-in/verify") redirect(step ?? "/")
+
+  const text = getText(await getRequestLanguage()).signIn
+  const needsPassword = step === "/sign-in/verify"
+
   return (
     <>
       <Logo />
       <h1 className="mt-7 max-w-xs text-center text-xl tracking-[-0.01em] text-balance text-muted-foreground">
-        Enter the 6-digit code we sent to your email address
+        {needsPassword ? text.passwordTitle : text.verifyTitle}
       </h1>
 
       <div className="mt-12 flex w-full max-w-sm flex-col gap-3">
-        <CodeForm />
-        <Link
-          href="/sign-in"
-          className={cn(buttonVariants({ variant: "ghost" }), "self-start text-muted-foreground")}
-        >
-          <ArrowLeft />
-          Back
-        </Link>
+        {needsPassword ? <PasswordForm email={email ?? ""} /> : <CodeForm />}
       </div>
     </>
   )

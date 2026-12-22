@@ -1872,6 +1872,14 @@ None
       "user": { "id": "u2", "name": "Ben Lee", "imageUrl": null },
       "isRead": false,
       "createdAt": "2026-12-19T08:00:00Z"
+    },
+    {
+      "id": "n2",
+      "type": "review_like",
+      "user": { "id": "u3", "name": "Amy Chan", "imageUrl": null },
+      "isRead": true,
+      "createdAt": "2026-12-18T08:00:00Z",
+      "media": { "type": "song", "id": 101, "title": "Sky", "artist": "Amy", "imageUrl": null }
     }
   ]
 }

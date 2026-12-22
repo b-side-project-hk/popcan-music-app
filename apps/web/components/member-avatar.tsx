@@ -1,15 +1,33 @@
-import type { CommunityMember } from "@workspace/shared/types"
+import Image from "next/image"
+
 import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 
-function MemberAvatar({ member, className }: { member: CommunityMember; className: string }) {
+const PICTURE_SIZES = "240px"
+
+function MemberAvatar({
+  name,
+  imageUrl,
+  className,
+}: {
+  name: string
+  imageUrl: string | null
+  className: string
+}) {
   return (
     <Avatar className={className}>
-      <AvatarFallback
-        className="text-[12px] font-semibold text-white/90"
-        style={{ backgroundImage: member.gradient }}
-      >
-        {member.initials}
-      </AvatarFallback>
+      {imageUrl ? (
+        <Image
+          src={imageUrl}
+          alt=""
+          fill
+          sizes={PICTURE_SIZES}
+          className="object-cover"
+        />
+      ) : (
+        <AvatarFallback className="bg-am-red font-semibold text-white">
+          {name.charAt(0).toUpperCase()}
+        </AvatarFallback>
+      )}
     </Avatar>
   )
 }

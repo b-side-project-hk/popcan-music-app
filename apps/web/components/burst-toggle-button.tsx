@@ -1,6 +1,12 @@
 "use client"
 
-import { cloneElement, useEffect, useState, type ReactElement, type SVGProps } from "react"
+import {
+  cloneElement,
+  useEffect,
+  useState,
+  type ReactElement,
+  type SVGProps,
+} from "react"
 
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -9,7 +15,12 @@ const PARTICLE_ANGLES = [0, 60, 120, 180, 240, 300]
 
 const SIZES = {
   sm: { button: "size-8", icon: "size-4", particle: "size-2", radius: 16 },
-  default: { button: "size-9", icon: "size-[18px]", particle: "size-2.5", radius: 20 },
+  default: {
+    button: "size-9",
+    icon: "size-[18px]",
+    particle: "size-2.5",
+    radius: 20,
+  },
   lg: { button: "size-10", icon: "size-6", particle: "size-3.5", radius: 24 },
 }
 
@@ -21,6 +32,9 @@ function BurstToggleButton({
   variant = "ghost",
   className,
   fillOnActive = true,
+  active: parentActive,
+  disabled,
+  onToggle,
 }: {
   icon: ReactElement<SVGProps<SVGSVGElement>>
   activeLabel: string
@@ -29,8 +43,14 @@ function BurstToggleButton({
   variant?: "ghost" | "outline"
   className?: string
   fillOnActive?: boolean
+  // With these two, the parent keeps the state and handles the click.
+  // onToggle returns false when it did not change the state.
+  active?: boolean
+  disabled?: boolean
+  onToggle?: () => boolean
 }) {
-  const [active, setActive] = useState(false)
+  const [ownActive, setOwnActive] = useState(false)
+  const active = parentActive ?? ownActive
   const [burstId, setBurstId] = useState(0)
   const { button, icon: iconSize, particle, radius } = SIZES[size]
 
@@ -41,12 +61,13 @@ function BurstToggleButton({
   }, [burstId])
 
   function handleClick() {
-    setActive((prev) => {
-      const next = !prev
-      if (next) setBurstId((id) => id + 1)
-      return next
-    })
+    if (onToggle && !onToggle()) return
+    if (!active) setBurstId((id) => id + 1)
+    setOwnActive(!active)
   }
+
+  // A failed save turns the button off again, so stop the animation too.
+  const bursting = active && burstId > 0
 
   return (
     <Button
@@ -55,21 +76,22 @@ function BurstToggleButton({
       size="icon"
       aria-label={active ? activeLabel : inactiveLabel}
       aria-pressed={active}
+      disabled={disabled}
       onClick={handleClick}
       className={cn(
         "relative shrink-0 rounded-full",
         button,
         className,
-        active && "text-am-red hover:text-am-red",
+        active && "text-am-red hover:text-am-red"
       )}
     >
       {cloneElement(icon, {
         key: burstId,
-        className: cn(iconSize, burstId > 0 && "animate-heart-pop"),
+        className: cn(iconSize, bursting && "animate-heart-pop"),
         fill: active && fillOnActive ? "currentColor" : "none",
         strokeWidth: 2,
       })}
-      {burstId > 0
+      {bursting
         ? PARTICLE_ANGLES.map((angle) => {
             const radians = (angle * Math.PI) / 180
             const tx = Math.cos(radians) * radius
@@ -78,10 +100,13 @@ function BurstToggleButton({
               key: `${burstId}-${angle}`,
               "aria-hidden": true,
               className: cn(
-                "animate-heart-particle pointer-events-none absolute top-1/2 left-1/2 text-am-red",
-                particle,
+                "pointer-events-none absolute top-1/2 left-1/2 animate-heart-particle text-am-red",
+                particle
               ),
-              style: { "--tx": `${tx}px`, "--ty": `${ty}px` } as React.CSSProperties,
+              style: {
+                "--tx": `${tx}px`,
+                "--ty": `${ty}px`,
+              } as React.CSSProperties,
               fill: "currentColor",
               strokeWidth: 0,
             })

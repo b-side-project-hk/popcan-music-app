@@ -1,16 +1,31 @@
+"use client"
+
 import { Heart } from "lucide-react"
 
-import { BurstToggleButton } from "@/components/burst-toggle-button"
+import type { MarkTarget } from "@workspace/shared/schemas/marks"
+import { MarkButton } from "@/components/mark-button"
+import { useText } from "@/components/text-provider"
 
-function FavoriteButton({ size = "default" }: { size?: "default" | "lg" }) {
+function FavoriteButton({
+  target,
+  isLiked,
+  size = "default",
+}: {
+  target?: MarkTarget
+  isLiked?: boolean
+  size?: "sm" | "default" | "lg"
+}) {
+  const text = useText().song
+
   return (
-    <BurstToggleButton
+    <MarkButton
+      kind="likes"
+      target={target}
+      initialActive={isLiked}
       icon={<Heart />}
-      activeLabel="Remove from favourites"
-      inactiveLabel="Add to favourites"
+      activeLabel={text.unlike}
+      inactiveLabel={text.like}
       size={size}
-      variant="ghost"
-      className="text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
     />
   )
 }

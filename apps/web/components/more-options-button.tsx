@@ -2,9 +2,19 @@ import type { ReactNode } from "react"
 import { MoreVertical } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 
-function MoreOptionsButton({ label, children }: { label: string; children: ReactNode }) {
+function MoreOptionsButton({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

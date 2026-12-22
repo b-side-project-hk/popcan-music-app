@@ -4,14 +4,23 @@ import { LayoutGrid, List } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { useText } from "@/components/text-provider"
 
 const VIEW_MODES = [
-  { value: "card", label: "Card view", icon: LayoutGrid },
-  { value: "list", label: "List view", icon: List },
+  { value: "card", label: "cardView", icon: LayoutGrid },
+  { value: "list", label: "listView", icon: List },
 ] as const
 type ViewMode = (typeof VIEW_MODES)[number]["value"]
 
-function PlaylistViewToggle({ value, onChange }: { value: ViewMode; onChange: (value: ViewMode) => void }) {
+function PlaylistViewToggle({
+  value,
+  onChange,
+}: {
+  value: ViewMode
+  onChange: (value: ViewMode) => void
+}) {
+  const text = useText().playlists
+
   return (
     <div className="flex items-center gap-1">
       {VIEW_MODES.map(({ value: mode, label, icon: Icon }) => (
@@ -20,12 +29,12 @@ function PlaylistViewToggle({ value, onChange }: { value: ViewMode; onChange: (v
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={label}
+          aria-label={text[label]}
           aria-pressed={value === mode}
           onClick={() => onChange(mode)}
           className={cn(
             "rounded-full text-am-secondary-label hover:bg-am-red/10 hover:text-am-red",
-            value === mode && "bg-am-red/10 text-am-red hover:bg-am-red/10",
+            value === mode && "bg-am-red/10 text-am-red hover:bg-am-red/10"
           )}
         >
           <Icon className="size-4" strokeWidth={2.2} />

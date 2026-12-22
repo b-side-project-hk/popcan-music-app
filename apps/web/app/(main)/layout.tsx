@@ -1,10 +1,11 @@
-import { Sidebar } from "@/components/sidebar"
+import { redirectToMissingStep } from "@/lib/sign-in-step"
 
-export default function MainLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Sidebar />
-      {children}
-    </>
-  )
+export default async function MainLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  await redirectToMissingStep()
+
+  return children
 }

@@ -1,139 +1,177 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Disc3 } from "lucide-react"
 
-import type { MockSong } from "@workspace/shared/types"
+import { Button } from "@workspace/ui/components/button"
+import { FIRST_YEAR, type SONG_SORTS } from "@workspace/shared/schemas/songs"
+import type { SongListItem, SongsResponse } from "@workspace/shared/types"
 import { FilterDropdown } from "@/components/filter-dropdown"
 import { SongCard } from "@/components/song-card"
 import { SortByButton } from "@/components/sort-by-button"
+import { useText } from "@/components/text-provider"
 
-const PAGE_SIZE = 12
-const LOAD_DELAY_MS = 600
-const SORT_OPTIONS = ["Popularity", "Newest", "Oldest"] as const
-type SortOption = (typeof SORT_OPTIONS)[number]
-const YEAR_FILTERS = ["All Year", "2020s", "2010s", "2000s", "1990s", "1980s"] as const
-type YearFilter = (typeof YEAR_FILTERS)[number]
-const CARD_WIDTH = 160
-const CARD_GAP = 20
+type Sort = (typeof SONG_SORTS)[number]
 
-function getDecade(releaseDate?: string) {
-  if (!releaseDate) return null
-  return `${Math.floor(new Date(releaseDate).getFullYear() / 10) * 10}s`
+const SORTS: Sort[] = ["popularity", "newest", "oldest"]
+const SENTINEL_MARGIN = "200px"
+
+function getYears(): string[] {
+  const years: string[] = []
+  for (let year = new Date().getFullYear(); year >= FIRST_YEAR; year--) {
+    years.push(String(year))
+  }
+  return years
 }
 
-function SongsGrid({ songs }: { songs: MockSong[] }) {
-  const [sortBy, setSortBy] = useState<SortOption>("Popularity")
-  const [yearFilter, setYearFilter] = useState<YearFilter>("All Year")
-  const [visibleCount, setVisibleCount] = useState(Math.min(PAGE_SIZE, songs.length))
+function SongsGrid({
+  firstSongs,
+  firstHasMore,
+}: {
+  firstSongs: SongListItem[]
+  firstHasMore: boolean
+}) {
+  const text = useText().songs
+  const [year, setYear] = useState("")
+  const [sort, setSort] = useState<Sort>("popularity")
+  const [songs, setSongs] = useState(firstSongs)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(firstHasMore)
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const controllerRef = useRef<AbortController | null>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
-  const [gridWidth, setGridWidth] = useState(0)
 
-  useEffect(() => {
-    const grid = gridRef.current
-    if (!grid) return
+  const sortLabels: Record<Sort, string> = {
+    popularity: text.popularity,
+    newest: text.newest,
+    oldest: text.oldest,
+  }
+  const years = getYears()
 
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setGridWidth(entry.contentRect.width)
+  async function load(nextYear: string, nextSort: Sort, nextPage: number) {
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+    setLoading(true)
+    setFailed(false)
+
+    const params = new URLSearchParams({
+      year: nextYear,
+      sort: nextSort,
+      page: String(nextPage),
     })
-    observer.observe(grid)
+    try {
+      const response = await fetch(`/api/songs?${params}`, {
+        signal: controller.signal,
+      })
+      if (!response.ok) throw new Error("Request failed")
+      const data: SongsResponse = await response.json()
+      if (controller.signal.aborted) return
 
-    return () => observer.disconnect()
-  }, [])
-
-  const rowWidth = useMemo(() => {
-    if (gridWidth <= 0) return 0
-    const columns = Math.max(1, Math.floor((gridWidth + CARD_GAP) / (CARD_WIDTH + CARD_GAP)))
-    return columns * CARD_WIDTH + (columns - 1) * CARD_GAP
-  }, [gridWidth])
-
-  const sortedSongs = useMemo(() => {
-    const filtered =
-      yearFilter === "All Year" ? songs : songs.filter((song) => getDecade(song.releaseDate) === yearFilter)
-
-    if (sortBy === "Popularity") {
-      return [...filtered].sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
+      setSongs((current) => {
+        if (nextPage === 1) return data.songs
+        const ids = new Set(current.map((song) => song.id))
+        return [...current, ...data.songs.filter((song) => !ids.has(song.id))]
+      })
+      setPage(nextPage)
+      setHasMore(data.hasMore)
+      setLoading(false)
+    } catch {
+      if (controller.signal.aborted) return
+      setFailed(true)
+      setLoading(false)
     }
-    if (sortBy === "Oldest") {
-      return [...filtered].sort(
-        (a, b) => new Date(a.releaseDate ?? 0).getTime() - new Date(b.releaseDate ?? 0).getTime(),
-      )
-    }
-    return [...filtered].sort(
-      (a, b) => new Date(b.releaseDate ?? 0).getTime() - new Date(a.releaseDate ?? 0).getTime(),
-    )
-  }, [songs, sortBy, yearFilter])
+  }
 
-  const hasMore = visibleCount < sortedSongs.length
+  function changeChoice(nextYear: string, nextSort: Sort) {
+    setYear(nextYear)
+    setSort(nextSort)
+    setSongs([])
+    setHasMore(false)
+    load(nextYear, nextSort, 1)
+  }
 
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || !hasMore || loading) return
+    if (!sentinel || !hasMore || loading || failed) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) setLoading(true)
+        if (entry?.isIntersecting) load(year, sort, page + 1)
       },
-      { rootMargin: "200px" },
+      { rootMargin: SENTINEL_MARGIN }
     )
     observer.observe(sentinel)
-
     return () => observer.disconnect()
-  }, [hasMore, loading])
-
-  useEffect(() => {
-    if (!loading) return
-
-    const timeout = setTimeout(() => {
-      setVisibleCount((count) => Math.min(count + PAGE_SIZE, songs.length))
-      setLoading(false)
-    }, LOAD_DELAY_MS)
-
-    return () => clearTimeout(timeout)
-  }, [loading, songs.length])
+  })
 
   return (
     <>
-      <h1 className="pb-3 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">All Songs</h1>
+      <h1 className="pb-3 text-[20px] leading-none font-bold tracking-[-0.02em] text-am-label">
+        {text.title}
+      </h1>
 
       <div className="sticky top-[62px] z-30 flex items-center justify-between pt-3 pb-[18px]">
         <FilterDropdown
-          value={yearFilter}
-          options={YEAR_FILTERS}
-          onChange={(option) => setYearFilter(option as YearFilter)}
-          ariaLabel="Filter songs by year"
+          value={year || text.allYear}
+          options={[text.allYear, ...years]}
+          onChange={(option) =>
+            changeChoice(option === text.allYear ? "" : option, sort)
+          }
+          ariaLabel={text.filterByYear}
         />
-        <SortByButton options={SORT_OPTIONS} onSelect={(option) => setSortBy(option as SortOption)} />
+        <SortByButton
+          options={SORTS.map((option) => sortLabels[option])}
+          onSelect={(label) =>
+            changeChoice(
+              year,
+              SORTS.find((option) => sortLabels[option] === label) ?? sort
+            )
+          }
+        />
       </div>
 
-      <div ref={gridRef} className="flex flex-wrap gap-x-5 gap-y-6">
-        {sortedSongs.slice(0, visibleCount).map((song) => (
-          <SongCard key={song.title} {...song} />
+      <div className="flex flex-wrap gap-x-5 gap-y-6">
+        {songs.map((song) => (
+          <SongCard key={song.id} {...song} />
         ))}
       </div>
 
-      {hasMore ? (
-        <div
-          ref={sentinelRef}
-          role="status"
-          aria-live="polite"
-          style={rowWidth ? { width: rowWidth } : undefined}
-          className="flex h-16 items-center justify-center"
-        >
-          {loading ? (
-            <>
-              <Disc3
-                className="size-8 animate-spin text-[#4a4a4f]"
-                strokeWidth={1.25}
-                aria-hidden="true"
-              />
-              <span className="sr-only">Loading more songs…</span>
-            </>
-          ) : null}
+      {!loading && !failed && songs.length === 0 ? (
+        <p className="text-[14px] text-am-secondary-label">{text.empty}</p>
+      ) : null}
+
+      {failed ? (
+        <div className="flex flex-col items-center gap-2 py-6">
+          <p className="text-[14px] text-am-secondary-label">
+            {text.loadFailed}
+          </p>
+          <Button
+            onClick={() => load(year, sort, songs.length === 0 ? 1 : page + 1)}
+          >
+            {text.retry}
+          </Button>
         </div>
       ) : null}
+
+      <div
+        ref={sentinelRef}
+        role="status"
+        aria-live="polite"
+        className="flex h-16 items-center justify-center"
+      >
+        {loading ? (
+          <>
+            <Disc3
+              className="size-8 animate-spin text-[#4a4a4f]"
+              strokeWidth={1.25}
+              aria-hidden="true"
+            />
+            <span className="sr-only">{text.loadingMore}</span>
+          </>
+        ) : null}
+      </div>
     </>
   )
 }

@@ -1,61 +1,109 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Play } from "lucide-react"
 
-import { getPlaylistById } from "@workspace/shared/mock-data"
-import { MediaArtwork } from "@/components/media-artwork"
-import { PlayButton } from "@/components/play-button"
+import { getDb } from "@workspace/shared/db/client"
+import { getPlaylist } from "@workspace/shared/db/playlist-list"
+import { getText } from "@workspace/shared/i18n"
+import { parseUuid } from "@workspace/shared/schemas/reviews"
+import { Button } from "@workspace/ui/components/button"
+import { Artwork } from "@/components/artwork"
 import { SaveButton } from "@/components/save-button"
 import { ShareButton } from "@/components/share-button"
-import { TrackActions } from "@/components/track-actions"
+import { getRequestLanguage } from "@/lib/language"
+import { getSessionUser } from "@/lib/session"
 
-export default async function PlaylistPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const playlist = getPlaylistById(id)
+import { SongList } from "./song-list"
+
+export default async function PlaylistPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const playlistId = parseUuid((await params).id)
+  const user = await getSessionUser()
+  const playlist =
+    playlistId === null
+      ? null
+      : await getPlaylist(getDb(), playlistId, user?.id)
 
   if (!playlist) {
     notFound()
   }
 
+  const text = getText(await getRequestLanguage())
+
   return (
     <main className="flex min-w-0 flex-1 flex-col px-5 py-8">
       <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
-        <MediaArtwork gradient={playlist.gradient} />
+        <Artwork
+          imageUrl={playlist.songs[0]?.imageUrl ?? null}
+          className="w-full max-w-[230px] rounded-[14px] shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+        />
 
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <h1 className="text-[44px] leading-[1.05] font-bold tracking-[-0.02em] text-am-label sm:text-[56px]">
-            {playlist.title}
+          <h1 className="text-[44px] leading-[1.05] font-bold tracking-[-0.02em] break-words text-am-label sm:text-[56px]">
+            {playlist.name}
           </h1>
 
-          <p className="max-w-xl text-[15px] leading-[1.55] text-am-secondary-label">{playlist.description}</p>
+          <p className="text-[14px] text-am-secondary-label">
+            <Link
+              href={`/user/${playlist.user.id}`}
+              className="font-semibold text-am-label hover:underline"
+            >
+              {playlist.user.name}
+            </Link>
+            {" · "}
+            {playlist.songCount === 1
+              ? text.playlists.oneSong
+              : text.playlists.songCount.replace(
+                  "{count}",
+                  String(playlist.songCount)
+                )}
+          </p>
 
-          <div className="flex items-center gap-3">
-            <PlayButton />
+          {playlist.description ? (
+            <p className="max-w-xl text-[15px] leading-[1.55] wrap-anywhere whitespace-pre-line text-am-secondary-label">
+              {playlist.description}
+            </p>
+          ) : null}
 
-            <SaveButton />
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Playing comes after the MVP. */}
+            <Button
+              type="button"
+              className="h-12 w-fit gap-2 rounded-full bg-am-fill px-7 text-[16px] font-semibold text-am-red hover:bg-am-fill/70"
+            >
+              <Play
+                className="size-[18px]"
+                fill="currentColor"
+                strokeWidth={0}
+              />
+              {text.song.play}
+            </Button>
+
+            {user?.id === playlist.user.id ? null : (
+              <SaveButton
+                key={playlist.id}
+                playlistId={playlist.id}
+                name={playlist.name}
+                isSaved={playlist.isSaved}
+                variant="page"
+              />
+            )}
 
             <ShareButton />
           </div>
         </div>
       </div>
 
-      <ul className="flex flex-col pt-10">
-        {playlist.songs.map((song, index) => (
-          <li key={song.title} className="border-t border-black/[0.08] first:border-t-0">
-            <div className="group/row flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
-              <span className="w-6 shrink-0 text-[15px] text-am-secondary-label">{index + 1}</span>
-              <div
-                className="size-10 shrink-0 rounded-[8px]"
-                style={{ backgroundImage: song.gradient }}
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-medium text-am-label">{song.title}</p>
-                <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">{song.artist}</p>
-              </div>
-              <TrackActions trackTitle={song.title} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {playlist.songs.length === 0 ? (
+        <p className="pt-10 text-[14px] text-am-secondary-label">
+          {text.playlists.noSongs}
+        </p>
+      ) : (
+        <SongList songs={playlist.songs} />
+      )}
     </main>
   )
 }

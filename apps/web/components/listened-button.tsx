@@ -1,17 +1,32 @@
+"use client"
+
 import { Headphones } from "lucide-react"
 
-import { BurstToggleButton } from "@/components/burst-toggle-button"
+import type { MarkTarget } from "@workspace/shared/schemas/marks"
+import { MarkButton } from "@/components/mark-button"
+import { useText } from "@/components/text-provider"
 
-function ListenedButton({ size = "default" }: { size?: "default" | "lg" }) {
+function ListenedButton({
+  target,
+  isListened,
+  size = "default",
+}: {
+  target: MarkTarget
+  isListened: boolean
+  size?: "sm" | "default" | "lg"
+}) {
+  const text = useText().song
+
   return (
-    <BurstToggleButton
+    <MarkButton
+      kind="listens"
+      target={target}
+      initialActive={isListened}
       icon={<Headphones />}
-      activeLabel="Mark as unlistened"
-      inactiveLabel="Mark as listened"
+      activeLabel={text.unmarkListened}
+      inactiveLabel={text.markListened}
       size={size}
-      variant="ghost"
       fillOnActive={false}
-      className="text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
     />
   )
 }

@@ -7,9 +7,15 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
-    "typecheck": "turbo typecheck"
+    "typecheck": "turbo typecheck",
+    "test": "docker compose up -d --wait && turbo test --concurrency=1",
+    "db:generate": "pnpm --filter @workspace/shared db:generate",
+    "db:migrate": "pnpm --filter @workspace/shared db:migrate",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.mts",
+    "test:e2e": "node e2e/run.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "prettier": "^3.8.3",

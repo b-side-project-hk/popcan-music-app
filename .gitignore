@@ -46,7 +46,23 @@ yarn-error.log*
 next-env.d.ts
 
 # agent
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/do-task/
+!.claude/agents/
 .agent/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# temp
+mock_data/
+# Link to mock_data, made by pnpm db:seed
+apps/web/public/mock-images
+
+# Playwright test results
+playwright-report/
+test-results/
+
+# Browser test server output may contain email codes
+e2e/.server.log
