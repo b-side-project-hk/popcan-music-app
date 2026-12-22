@@ -1,4 +1,4 @@
-"""Find a song on Spotify with the client-credentials flow."""
+"""Calls to the Spotify Web API with the client-credentials flow."""
 
 import time
 from typing import Any
@@ -6,9 +6,8 @@ from typing import Any
 import requests
 
 from config import Settings
-from links.names import normalize_text, split_singers
-from links.scoring import ScoredTrack, Song, Track, TrackScorer
 from providers.http_client import request_json
+from providers.track import Track
 
 
 def _parse_track(row: dict[str, Any], album: dict[str, Any]) -> Track:
@@ -24,75 +23,23 @@ def _parse_track(row: dict[str, Any], album: dict[str, Any]) -> Track:
     )
 
 
-class SpotifyFinder:
-    """Search Spotify and keep answers for the run."""
+class SpotifyClient:
+    """Call Spotify and keep answers for the run."""
 
-    def __init__(self, settings: Settings, scorer: TrackScorer) -> None:
+    def __init__(self, settings: Settings) -> None:
         """Keep the settings.
 
         Args:
             settings: The ETL settings.
-            scorer: The matching rules.
         """
         self.settings = settings
         self._session = requests.Session()
-        self.scorer = scorer
         self._token = ""
         self._cache: dict[str, dict[str, Any]] = {}
 
-    def find_track(self, song: Song, apple_ms: int | None) -> Track | None:
-        """Return the accepted track for a song, or None.
-
-        Args:
-            song: The song to find.
-            apple_ms: The length of the Apple track, if one was accepted.
-        """
-        spotify = self.settings.spotify
-        aliases = self.scorer.aliases.find_aliases(song.singers)
-        found: dict[str, ScoredTrack] = {}
-        seen: set[str] = set()
-
-        def add(tracks: list[Track]) -> None:
-            for track in tracks:
-                if track.track_id in seen:
-                    continue
-                seen.add(track.track_id)
-                scored = self.scorer.score_spotify(song, track, apple_ms)
-                if scored:
-                    found[track.track_id] = scored
-
-        queries = [f'track:"{song.title}"']
-        queries += [
-            f'track:"{song.title}" artist:"{alias}"'
-            for alias in aliases[: spotify.alias_limit]
-        ]
-        queries += [f"{song.title} {name}" for name in split_singers(song.singers)[:1]]
-        for query in dict.fromkeys(queries):
-            add(self._search_tracks(query))
-
-        best_score = max((item.score for item in found.values()), default=0)
-        if best_score < self.settings.matching.search_again_below:
-            for alias in aliases[: spotify.discography_alias_limit]:
-                artist_id = self._find_artist(alias)
-                if artist_id:
-                    add(self._list_discography(artist_id))
-
-        best = self.scorer.pick_best(list(found.values()))
-        if not best or not self.scorer.is_accepted(best):
-            return None
-        return self._verify_track(best.track)
-
-    def _search_tracks(self, query: str) -> list[Track]:
+    def search_tracks(self, query: str) -> list[Track]:
         """Search tracks by text."""
-        body = self._get(
-            "/search",
-            {
-                "q": query,
-                "type": "track",
-                "market": self.settings.matching.market,
-                "limit": self.settings.spotify.search_limit,
-            },
-        )
+        body = self._search(query, "track", self.settings.spotify.search_limit)
         items = (body.get("tracks") or {}).get("items") or []
         return [
             _parse_track(item, item.get("album") or {})
@@ -100,25 +47,15 @@ class SpotifyFinder:
             if item and item.get("id")
         ]
 
-    def _find_artist(self, name: str) -> str | None:
-        """Return the ID of the artist that best fits a name."""
-        body = self._get(
-            "/search",
-            {
-                "q": name,
-                "type": "artist",
-                "market": self.settings.matching.market,
-                "limit": self.settings.spotify.artist_search_limit,
-            },
-        )
+    def search_artists(self, name: str) -> list[tuple[str, str]]:
+        """Search artists by name. Return ``(id, name)`` pairs, best first."""
+        limit = self.settings.spotify.artist_search_limit
+        body = self._search(name, "artist", limit)
         items = (body.get("artists") or {}).get("items") or []
-        for item in items:
-            if normalize_text(item.get("name") or "") == normalize_text(name):
-                return str(item["id"])
-        return str(items[0]["id"]) if items else None
+        return [(str(item["id"]), item.get("name") or "") for item in items]
 
-    def _list_discography(self, artist_id: str) -> list[Track]:
-        """Return all tracks of an artist, for songs that search misses."""
+    def list_discography(self, artist_id: str) -> list[Track]:
+        """Return all tracks of an artist's albums and singles."""
         tracks: list[Track] = []
         offset = 0
         limit = self.settings.spotify.albums_limit
@@ -150,19 +87,24 @@ class SpotifyFinder:
                 return tracks
             offset += limit
 
-    def _verify_track(self, track: Track) -> Track | None:
-        """Fetch the track again. Return it only if the title agrees."""
+    def get_track(self, track_id: str) -> Track | None:
+        """Return one track by its ID, or None."""
         try:
             body = self._get(
-                f"/tracks/{track.track_id}",
-                {"market": self.settings.matching.market},
+                f"/tracks/{track_id}", {"market": self.settings.matching.market}
             )
         except requests.HTTPError as exc:
             if exc.response.status_code == 404:
                 return None
             raise
-        same = normalize_text(body.get("name") or "") == normalize_text(track.title)
-        return track if same else None
+        return _parse_track(body, body.get("album") or {})
+
+    def _search(self, query: str, kind: str, limit: int) -> dict[str, Any]:
+        """Search for one kind of item."""
+        market = self.settings.matching.market
+        return self._get(
+            "/search", {"q": query, "type": kind, "market": market, "limit": limit}
+        )
 
     def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
         """Call the API once per path and parameters."""

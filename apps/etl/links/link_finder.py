@@ -7,10 +7,12 @@ import requests
 
 from common.etl_logging import log_event
 from config import Settings
+from links.apple_matcher import AppleMatcher
 from links.names import ArtistAliases
 from links.scoring import Song, TrackScorer
-from providers.apple_music import AppleMusicFinder
-from providers.spotify import SpotifyFinder
+from links.spotify_matcher import SpotifyMatcher
+from providers.apple_music import AppleMusicClient
+from providers.spotify import SpotifyClient
 
 logger = logging.getLogger("etl.links")
 
@@ -38,10 +40,10 @@ class LinkFinder:
         """
         scorer = TrackScorer(aliases, settings.matching, settings.scoring)
         self.settings = settings
-        self._apple = AppleMusicFinder(settings, scorer)
-        self._spotify: SpotifyFinder | None = None
+        self._apple = AppleMatcher(settings, AppleMusicClient(settings), scorer)
+        self._spotify: SpotifyMatcher | None = None
         if settings.spotify_client_id and settings.spotify_client_secret:
-            self._spotify = SpotifyFinder(settings, scorer)
+            self._spotify = SpotifyMatcher(settings, SpotifyClient(settings), scorer)
         else:
             log_event(logger, logging.WARNING, "spotify_skipped_no_credentials")
 

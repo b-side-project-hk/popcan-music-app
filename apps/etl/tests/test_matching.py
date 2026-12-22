@@ -8,7 +8,8 @@ import pytest
 from config import Settings
 from links.link_finder import build_song
 from links.names import ArtistAliases
-from links.scoring import Song, Track, TrackScorer
+from links.scoring import Song, TrackScorer
+from providers.track import Track
 
 SONG = Song("自問自答", "Robynn 葉中月", 2023)
 
