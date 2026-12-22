@@ -37,7 +37,6 @@
 - packages/shared/src/legal: Terms of Service and Privacy Policy
 - packages/shared/src/__tests__/: Vitest tests
 - packages/shared/src/types.ts: data shapes used across pages (only for type checking, not for the check in runtime)
-- packages/shared/src/mock-data.ts: mock data
 
 # Other packages
 

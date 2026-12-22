@@ -11,7 +11,6 @@
 - **Simple types:** Write simple, explicit types. Avoid `any`, complex generics, conditional types and type utility maps.
 - **Where types go:** Data shapes used across pages go in `packages/shared/src/types.ts`. Import them with `import type`. A type used in only one file stays in that file. Do not add a `/types` folder.
 - **No repeated types:** If a Zod schema or Drizzle table already describes the data, get the type from it.
-- **Mock data:** Keep it in `packages/shared/src/mock-data.ts`, typed with `packages/shared/src/types.ts`. Import it from `@workspace/shared/mock-data`. Never write it inside components or pages.
 - **Component size:** Keep components under 150 lines. Split bigger ones into smaller components in the same folder.
 - **Exports:** Use named exports. Use `export default` only where Next.js or a config file needs it.
 - **Settings:** Do not hide limits, defaults or URLs inside the code. Keep each one in exactly one of these places:
