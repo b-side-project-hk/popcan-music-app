@@ -9,6 +9,7 @@ import {
   artistNames,
   escapeLike,
   likeCount,
+  matchArtist,
   matchSong,
   songMarks,
 } from "@workspace/shared/db/songs"
@@ -63,7 +64,7 @@ async function findAlbums(
         or exists (
           select 1 from curated.albums_artists aa
           join curated.artists a on a.id = aa.artist_id
-          where aa.album_id = al.id and a.name ilike ${pattern}
+          where aa.album_id = al.id and ${matchArtist(pattern)}
         )
       order by (
           select count(*) from public.likes l
@@ -92,7 +93,7 @@ async function findArtists(
     from curated.artists a
     left join curated.songs_artists_roles sar on sar.artist_id = a.id
     left join curated.roles r on r.id = sar.role_id
-    where a.name ilike ${pattern}
+    where ${matchArtist(pattern)}
     group by a.id
     order by count(distinct sar.song_id) desc, a.id asc
     limit ${limit + 1} offset ${offset}

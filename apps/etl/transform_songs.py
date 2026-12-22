@@ -1,6 +1,8 @@
 import logging
 import re
 
+from psycopg import Cursor
+
 from pop_can.db.database import Database
 from pop_can.etl.etl_logging import log_event
 from pop_can.etl.utils import HKT
@@ -112,11 +114,43 @@ def transform_song(song: dict) -> dict:
     }
 
 
+def _upsert_artist(cur: Cursor, name: str) -> int:
+    """Return the artist a name means, adding a new artist for a new name.
+
+    Args:
+        cur: An open cursor that returns rows as dicts.
+        name: The artist name as my903 writes it.
+
+    Returns:
+        The ``curated.artists`` id.
+    """
+    cur.execute("SELECT artist_id FROM curated.artist_aliases WHERE name = %s", (name,))
+    alias = cur.fetchone()
+    if alias:
+        return alias["artist_id"]
+
+    cur.execute(
+        """
+        INSERT INTO curated.artists (name) VALUES (%s)
+        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+        RETURNING id
+        """,
+        (name,),
+    )
+    artist_id = cur.fetchone()["id"]
+    cur.execute(
+        "INSERT INTO curated.artist_aliases (name, artist_id) VALUES (%s, %s)",
+        (name, artist_id),
+    )
+    return artist_id
+
+
 def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> int:
     """Insert a transformed song (from :func:`transform_song`) into curated tables.
 
     Upserts ``curated.songs`` on its unique ``article_id_903``, then for each
-    credit upserts the artist by name into ``curated.artists``, resolves the
+    credit finds the artist by alias (adding new names to
+    ``curated.artists``), resolves the
     role id from ``curated.roles`` (inserting unseen roles), and records the
     link in ``curated.songs_artists_roles``. The whole song is written in one
     transaction, stamped with ``batch_id``. Re-running replaces the song's
@@ -158,16 +192,7 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
             )
 
             for credit in transformed["credits"]:
-                # Reuse the artist row if we've seen this name before.
-                cur.execute(
-                    """
-                    INSERT INTO curated.artists (name) VALUES (%s)
-                    ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-                    RETURNING id
-                    """,
-                    (credit["name"],),
-                )
-                artist_id = cur.fetchone()["id"]
+                artist_id = _upsert_artist(cur, credit["name"])
 
                 # Resolve the role id, inserting the role if it's new.
                 if credit["work_type"] not in KNOWN_ROLES:

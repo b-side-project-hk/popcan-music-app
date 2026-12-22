@@ -8,6 +8,20 @@
       "when": 1797797783207,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797954806157,
+      "tag": "0001_add_artist_aliases",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797970352965,
+      "tag": "0002_add_artist_names",
+      "breakpoints": true
     }
   ]
 }

@@ -464,10 +464,20 @@ export const albumsArtists = curated.table(
 export const artists = curated.table("artists", {
   id: serialId(),
   name: text("name").notNull().unique(),
+  chineseName: text("chinese_name"),
+  englishName: text("english_name"),
   description: text("description"),
   imageUrl: text("image_url"),
   spotifyUrl: text("spotify_url"),
   appleMusicUrl: text("apple_music_url"),
+})
+
+// Every spelling of an artist name, as my903 writes it.
+export const artistAliases = curated.table("artist_aliases", {
+  name: text("name").primaryKey(),
+  artistId: integer("artist_id")
+    .notNull()
+    .references(() => artists.id),
 })
 
 export const roles = curated.table("roles", {

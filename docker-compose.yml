@@ -12,7 +12,7 @@ services:
       # Postgres 18 keeps its data in /var/lib/postgresql, not in .../data.
       - db-data:/var/lib/postgresql
       # pnpm db:seed reads the dump and the picture names from here.
-      - ./mock_data:/mock_data:ro
+      - ./data:/data:ro
     configs:
       # Runs only when the volume is empty.
       - source: create-test-db

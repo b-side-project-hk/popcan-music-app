@@ -8,7 +8,7 @@ Run `pnpm install && pnpm dev` to start the app.
 
 ## Database
 
-Run `pnpm reseed` to rebuild the local database from `mock_data/`, which is not in git. It permanently deletes the current local database first.
+Run `pnpm reseed` to rebuild the local database from `data/app_data.dump`. It permanently deletes the current local database first. The song pictures are read from `mock_data/article_images/`, which is not in git.
 
 ## Adding components
 

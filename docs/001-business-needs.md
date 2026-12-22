@@ -19,7 +19,7 @@ This file lists what the app needs. Some needs are not built yet.
 - user can browse without signing in
 - user sees a sign-in popup when they click something that needs sign-in
 - system imports songs, artist names and credits from my903 on a schedule and saves them in the database
-- album covers are default pictures and artist photos are default avatars in the MVP
+- album covers are default pictures, and an artist without a photo has a default avatar in the MVP
 - song's release date is the date my903 published it
 - Spotify and Apple Music are only for playing songs
 - app has no admin page in the MVP
