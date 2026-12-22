@@ -1,3 +1,5 @@
+"""Small helpers for times, text and images."""
+
 import re
 from datetime import datetime, timedelta, timezone
 from html import unescape
@@ -10,19 +12,14 @@ HKT = timezone(timedelta(hours=8))  # my903 timestamps are Hong Kong local time
 
 
 def parse_hkt_time(value: str | None) -> datetime | None:
-    """Parse a my903 ``YYYY-MM-DD HH:MM:SS`` timestamp as Hong Kong time."""
+    """Parse a my903 ``YYYY-MM-DD HH:MM:SS`` time as Hong Kong time."""
     if not value:
         return None
     return datetime.fromisoformat(value).replace(tzinfo=HKT)
 
 
-def html_to_text(html: str) -> str:
-    """Convert the API's HTML rich text into plain text.
-
-    ``<br>`` becomes a single newline and ``</p>``/``<hr>`` a blank line.
-    The source's cosmetic newlines are dropped first so that only real
-    breaks survive. Returns an empty string for empty input.
-    """
+def convert_html(html: str) -> str:
+    """Turn the API's HTML into plain text, keeping line and paragraph breaks."""
     text = html.replace("\r", "").replace("\n", "")
     text = re.sub(r"(?i)<br\s*/?>", "\n", text)
     text = re.sub(r"(?i)</p\s*>|<hr\s*/?>", "\n\n", text)
@@ -32,27 +29,17 @@ def html_to_text(html: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
-def save_image(url: str, dest_dir: str | Path, file_name: str) -> Path | None:
-    """Download the image at ``url`` into ``dest_dir`` as ``file_name``.
+def name_image(article_id: int, url: str) -> str:
+    """Return the file name for an article's picture."""
+    suffix = Path(urlparse(url).path).suffix or ".jpg"
+    return f"img-article-{article_id}{suffix}"
 
-    ``dest_dir`` is created (with parents) if it doesn't exist yet. The file
-    extension is taken from the URL — defaulting to ``.jpg`` — when ``file_name``
-    doesn't already carry one. Returns the path the image was written to, or
-    ``None`` when ``url`` is falsy.
-    """
-    if not url:
-        return None
 
-    directory = Path(dest_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-
-    name = Path(file_name)
-    if not name.suffix:
-        suffix = Path(urlparse(url).path).suffix or ".jpg"
-        name = name.with_suffix(suffix)
-
-    destination = directory / name
-    response = requests.get(url, timeout=30)
+def save_image(
+    session: requests.Session, url: str, destination: Path, timeout_seconds: float
+) -> None:
+    """Download a picture to ``destination``."""
+    response = session.get(url, timeout=timeout_seconds)
     response.raise_for_status()
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(response.content)
-    return destination

@@ -1,20 +1,19 @@
-from pop_can.db.database import Database
-from pop_can.etl.utils import parse_hkt_time
+"""Parse my903 chart articles and store them in ``raw``."""
+
+from typing import Any
+
+from database import connect_db
+from utils import parse_hkt_time
 
 
-def parse_chart(payload: dict) -> dict:
-    """Flatten a chart article-detail payload into issue + item rows.
+def parse_chart(payload: dict[str, Any]) -> dict[str, Any]:
+    """Flatten a chart article into one issue and its items, sorted by rank.
 
-    ``payload`` is the full JSON body returned by
-    ``https://www.my903.com/api/article/<id>`` for a chart article
-    (``article_type`` == :attr:`ArticleType.CHINESE_CHART`). Returns a dict
-    with two keys matching the chart tables:
+    Args:
+        payload: The article payload of a chart article.
 
-    - ``"issue"``: a single ``raw.chinese_chart_issues`` row.
-    - ``"items"``: a list of ``raw.chinese_chart_items`` rows, one per
-      ranked song, sorted by ``rank``. Each item keeps ``song_id_903`` (the
-      my903 song id) rather than a local ``raw.songs`` id; the inserter
-      resolves the foreign key.
+    Returns:
+        A dict with ``issue`` and ``items``.
     """
     article = payload["response"]
 
@@ -24,9 +23,7 @@ def parse_chart(payload: dict) -> dict:
         "title": article["title"],
         # publish_time is the article's schedule_ts.
         "publish_time": parse_hkt_time(article.get("schedule_ts")),
-        "last_update_datetime": parse_hkt_time(
-            article.get("last_update_datetime")
-        ),
+        "last_update_datetime": parse_hkt_time(article.get("last_update_datetime")),
     }
 
     # song_chart is a dict keyed by rank ("1".."20"); values hold the song.
@@ -46,21 +43,17 @@ def parse_chart(payload: dict) -> dict:
     return {"issue": issue, "items": items}
 
 
-def insert_chart_to_db(db: Database, info: dict, batch_id: int) -> int:
-    """Insert a parsed chart (from :func:`parse_chart`) into the chart tables.
+def insert_raw_chart(url: str, info: dict[str, Any], batch_id: int) -> None:
+    """Store a parsed chart in one transaction, replacing its old items.
 
-    Writes one ``raw.chinese_chart_issues`` header row and one
-    ``raw.chinese_chart_items`` row per ranked song, all stamped with
-    ``batch_id``. The whole chart is written in a single transaction.
-
-    Re-scraping the same article is idempotent: the issue is upserted on its
-    unique ``article_id`` and its existing items are replaced. Each item
-    stores the my903 ``song_id_903`` directly; the items are written in one
-    ``executemany`` batch. Returns the issue id.
+    Args:
+        url: The database URL.
+        info: A chart from :func:`parse_chart`.
+        batch_id: The current run.
     """
     issue = info["issue"]
 
-    with db as conn:
+    with connect_db(url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -81,16 +74,15 @@ def insert_chart_to_db(db: Database, info: dict, batch_id: int) -> int:
                 """,
                 {**issue, "batch_id": batch_id},
             )
-            issue_id = cur.fetchone()["id"]
+            row = cur.fetchone()
+            assert row is not None
+            issue_id = row["id"]
 
-            # Replace any items from a previous scrape of this issue so a
-            # re-run doesn't accumulate duplicate rows.
             cur.execute(
                 "DELETE FROM raw.chinese_chart_items WHERE issue_id = %s",
                 (issue_id,),
             )
 
-            # Insert every ranked song for this issue in a single batch.
             cur.executemany(
                 """
                 INSERT INTO raw.chinese_chart_items
@@ -111,5 +103,3 @@ def insert_chart_to_db(db: Database, info: dict, batch_id: int) -> int:
                     for item in info["items"]
                 ],
             )
-
-    return issue_id

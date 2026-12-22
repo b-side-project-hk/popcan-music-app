@@ -1,19 +1,21 @@
-from pop_can.db.database import Database
-from pop_can.etl.utils import html_to_text, parse_hkt_time
+"""Parse my903 song articles and store them in ``raw.songs``."""
+
+from typing import Any
+
+from psycopg import sql
+
+from database import connect_db
+from utils import convert_html, parse_hkt_time
 
 
-def parse_song(payload: dict) -> dict:
-    """Flatten an article-detail API payload into a ``raw.songs`` row.
+def parse_song(payload: dict[str, Any]) -> dict[str, Any]:
+    """Flatten a song article into a ``raw.songs`` row.
 
-    ``payload`` is the full JSON body returned by
-    ``https://www.my903.com/api/article/<id>`` (i.e. it still has the outer
-    ``{"response": ...}`` wrapper). Only call this for song articles
-    (``article_type`` == :attr:`ArticleType.SONG`); the ``song_item`` block
-    it relies on is assumed to be present.
+    Args:
+        payload: The article payload of a song article.
 
-    The returned dict's keys match the ``raw.songs`` columns. The artist
-    fields are lists (psycopg adapts them to Postgres arrays), and
-    ``youtube_id`` is ``None`` when the article has no YouTube media.
+    Returns:
+        A dict keyed by ``raw.songs`` column names.
     """
     article = payload["response"]
     song = article["song_item"]
@@ -21,12 +23,12 @@ def parse_song(payload: dict) -> dict:
     # song_item.description is HTML holding both the intro and the lyrics,
     # separated by the 【歌詞】 marker.
     intro_html, _, lyric_html = song.get("description", "").partition("【歌詞】")
-    description_text = (
-        html_to_text(intro_html).split("【歌曲簡介】", 1)[-1].strip()
-    )
-    lyric = html_to_text(lyric_html) or None
+    description_text = convert_html(intro_html).split("【歌曲簡介】", 1)[-1].strip()
+    lyric = convert_html(lyric_html) or None
 
     youtube_media = song.get("youtube_media")
+    if isinstance(youtube_media, list):  # Newer articles send a list.
+        youtube_media = youtube_media[0] if youtube_media else None
     youtube_id = youtube_media.get("yt_id") if youtube_media else None
 
     image = article.get("highlight_media") or article.get("thumbnail") or {}
@@ -49,28 +51,24 @@ def parse_song(payload: dict) -> dict:
     }
 
 
-def insert_song_to_db(db: Database, song: dict, batch_id: int) -> int:
-    """Insert a parsed song row (from :func:`parse_song`) into ``raw.songs``.
+def insert_raw_song(url: str, song: dict[str, Any], batch_id: int) -> int | None:
+    """Insert a parsed song. The first copy of a song wins.
 
-    ``song``'s keys must match ``raw.songs`` column names; ``batch_id`` is
-    added to tag the row with its scrape run. The site sometimes publishes the
-    same song under more than one article, so a row whose ``song_id_903`` (or
-    ``article_id_903``) is already stored is skipped — the first occurrence
-    wins — and ``None`` is returned instead of the new row id. The surrounding
-    ``Database`` context manager commits on success and rolls back if the
-    insert raises.
+    Args:
+        url: The database URL.
+        song: A row from :func:`parse_song`.
+        batch_id: The current run.
+
+    Returns:
+        The new row ID, or None if the song is already stored.
     """
-    song = {**song, "batch_id": batch_id}
-    columns = list(song)
-    column_list = ", ".join(columns)
-    placeholders = ", ".join(f"%({column})s" for column in columns)
-    query = (
-        f"INSERT INTO raw.songs ({column_list}) "
-        f"VALUES ({placeholders}) ON CONFLICT DO NOTHING RETURNING id"
+    row = {**song, "batch_id": batch_id}
+    query = sql.SQL(
+        "INSERT INTO raw.songs ({}) VALUES ({}) ON CONFLICT DO NOTHING RETURNING id"
+    ).format(
+        sql.SQL(", ").join(map(sql.Identifier, row)),
+        sql.SQL(", ").join(map(sql.Placeholder, row)),
     )
-
-    with db as conn:
-        with conn.cursor() as cur:
-            cur.execute(query, song)
-            row = cur.fetchone()
-    return row["id"] if row else None
+    with connect_db(url) as conn:
+        inserted = conn.execute(query, row).fetchone()
+    return inserted["id"] if inserted else None

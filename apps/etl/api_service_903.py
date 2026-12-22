@@ -1,54 +1,45 @@
+"""Requests to the my903 API."""
+
 import logging
 import random
 import time
+from collections.abc import Iterator
+from typing import Any
 
 import requests
 
-from pop_can.etl.etl_logging import log_event
+from config import My903Settings
+from etl_logging import log_event
 
 logger = logging.getLogger("etl.api")
 
-ARTICLE_LIST_URL = "https://www.my903.com/api/article/list"
-ARTICLE_DETAIL_URL = "https://www.my903.com/api/article/{article_id}"
-PAGE_LIST_LIMIT = 50  # the article-list endpoint caps a page at 50 items
 
-# Transient HTTP statuses worth retrying (rate limit + server errors).
-RETRY_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
-MAX_API_RETRIES = 3
-RETRY_BACKOFF_SECONDS = 2.0
+def iter_article_pages(
+    session: requests.Session, api_url: str, column_id: int, settings: My903Settings
+) -> Iterator[list[dict[str, Any]]]:
+    """Yield pages of a column's article list, newest first.
 
-# Random pause (seconds) before each article request, to be a polite client.
-POLITE_DELAY_RANGE = (1.0, 3.0)
+    Args:
+        session: Keeps the connection open between calls.
+        api_url: The my903 API root.
+        column_id: The article column.
+        settings: my903 limits.
 
-
-def iter_article_pages(column_id: int):
-    """Yield successive pages of article-list items for ``column_id``, newest first.
-
-    Pages the column feed in batches of ``PAGE_LIST_LIMIT`` using the API's
-    opaque ``next_offset`` cursor. Because each request resumes from the
-    server's own cursor (keyset pagination) rather than a numeric offset,
-    consecutive pages are contiguous: no item is skipped or repeated between
-    pages. Iteration ends when the feed is exhausted (no ``next_offset`` or an
-    empty page) or the cursor stops advancing.
-
-    This is a lazy generator: each step makes one request, so the caller stops
-    fetching as soon as it stops iterating (see :meth:`DataFetcher._get_unfetched_ids`).
-
-    Each yielded value is the raw list of item dicts for one page.
+    Yields:
+        The items of one page.
     """
-    headers = {"Referer": "https://www.my903.com/"}
-    offset = 0
-    previous_offset = None
+    offset: Any = 0
+    previous_offset: Any = None
     while True:
-        response = requests.get(
-            ARTICLE_LIST_URL,
+        response = session.get(
+            f"{api_url}/article/list",
             params={
                 "article_column_id": column_id,
-                "limit": PAGE_LIST_LIMIT,
+                "limit": settings.page_size,
                 "offset": offset,
             },
-            headers=headers,
-            timeout=30,
+            headers={"Referer": "https://www.my903.com/"},
+            timeout=settings.timeout_seconds,
         )
         response.raise_for_status()
         body = response.json().get("response", {})
@@ -60,58 +51,50 @@ def iter_article_pages(column_id: int):
         next_offset = body.get("next_offset")
         if not next_offset or next_offset == previous_offset:
             return
-        previous_offset = next_offset
-        offset = next_offset
+        previous_offset = offset = next_offset
 
 
-def fetch_article(article_id: int) -> dict:
-    """Fetch a single article's detail payload from the my903 API.
+def fetch_article(
+    session: requests.Session, api_url: str, article_id: int, settings: My903Settings
+) -> dict[str, Any]:
+    """Return one article's payload, retrying temporary errors.
 
-    Builds the ``/api/article/<id>`` URL, requests it, and returns the
-    parsed JSON body (the ``{"response": ...}`` dict) ready for
-    :meth:`_ingest_article`.
+    Args:
+        session: Keeps the connection open between calls.
+        api_url: The my903 API root.
+        article_id: The my903 article ID.
+        settings: my903 limits.
 
-    Connection/timeout errors and retryable HTTP statuses (429 and 5xx) are
-    retried up to ``MAX_API_RETRIES`` times with an exponential backoff.
-    Non-retryable HTTP errors (e.g. 404) are raised immediately.
+    Returns:
+        The JSON body, including its ``response`` wrapper.
     """
-    url = ARTICLE_DETAIL_URL.format(article_id=article_id)
-    headers = {"Referer": "https://www.my903.com/"}
+    # A random pause, to be a polite client.
+    time.sleep(random.uniform(settings.min_delay_seconds, settings.max_delay_seconds))
 
-    # Be polite: a jittered pause so we don't hammer the API at a fixed rate.
-    time.sleep(random.uniform(*POLITE_DELAY_RANGE))
-
-    for attempt in range(1, MAX_API_RETRIES + 1):
+    attempt = 1
+    while True:
         try:
-            started = time.monotonic()
-            response = requests.get(url, headers=headers, timeout=30)
+            response = session.get(
+                f"{api_url}/article/{article_id}",
+                headers={"Referer": "https://www.my903.com/"},
+                timeout=settings.timeout_seconds,
+            )
             response.raise_for_status()
-            log_event(
-                logger,
-                logging.DEBUG,
-                "article_fetched",
-                article_id=article_id,
-                duration_ms=int((time.monotonic() - started) * 1000),
-            )
-            return response.json()
+            payload: dict[str, Any] = response.json()
+            return payload
         except requests.RequestException as exc:
-            status = (
-                exc.response.status_code if exc.response is not None else None
-            )
-            retryable = status is None or status in RETRY_STATUS_CODES
-            if not retryable or attempt == MAX_API_RETRIES:
+            status = exc.response.status_code if exc.response is not None else None
+            retryable = status is None or status in settings.retry_status_codes
+            if not retryable or attempt >= settings.max_retries:
                 raise
-            backoff = RETRY_BACKOFF_SECONDS * 2 ** (attempt - 1)
+            backoff = settings.backoff_seconds * 2 ** (attempt - 1)
             log_event(
                 logger,
                 logging.WARNING,
                 "api_retry",
                 article_id=article_id,
                 status=status,
-                attempt=attempt,
                 backoff_s=backoff,
             )
             time.sleep(backoff)
-
-    # The loop always returns or raises; this satisfies static analysis.
-    raise RuntimeError(f"Failed to fetch article {article_id}")
+            attempt += 1

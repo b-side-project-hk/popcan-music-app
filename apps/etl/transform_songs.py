@@ -1,11 +1,15 @@
+"""Turn raw songs into curated songs, artists and credits."""
+
 import logging
 import re
+from typing import Any
 
 from psycopg import Cursor
+from psycopg.rows import DictRow
 
-from pop_can.db.database import Database
-from pop_can.etl.etl_logging import log_event
-from pop_can.etl.utils import HKT
+from database import connect_db
+from etl_logging import log_event
+from utils import HKT
 
 logger = logging.getLogger("etl.transform_songs")
 
@@ -26,7 +30,7 @@ RAP_LYRICIST_PREFIX = re.compile(r"^\s*rap\s*詞\s*[:：]?\s*", re.IGNORECASE)
 RAP_NAME_SEPARATORS = re.compile(r"[／/,、]")
 
 
-def parse_credits(song: dict) -> list[dict]:
+def parse_credits(song: dict[str, Any]) -> list[dict[str, Any]]:
     """Flatten a raw song's artist arrays into ``curated.songs_artists_roles`` credits.
 
     ``song`` is a ``raw.songs`` row. For each role column (singer, composer,
@@ -38,7 +42,7 @@ def parse_credits(song: dict) -> list[dict]:
     ``"rap_lyricist"`` credits, indexed from 1 in written order. Names are kept
     whole — only those grouped entries are split — and blanks are dropped.
     """
-    credits: list[dict] = []
+    credits: list[dict[str, Any]] = []
     for work_type in CREDIT_COLUMNS:
         names = song.get(work_type) or []
         plain_index = 0
@@ -91,12 +95,15 @@ def parse_credits(song: dict) -> list[dict]:
     return credits
 
 
-def transform_song(song: dict) -> dict:
-    """Build the ``curated.songs`` row and its credits from a ``raw.songs`` row.
+def transform_song(song: dict[str, Any], image_url: str | None) -> dict[str, Any]:
+    """Build the curated song and its credits from a raw song.
 
-    Returns ``{"song": {...curated.songs columns...}, "credits": [...]}``; the
-    artist arrays are replaced by the normalised ``credits`` list (see
-    :func:`parse_credits`).
+    Args:
+        song: A ``raw.songs`` row.
+        image_url: Where the app finds the saved picture.
+
+    Returns:
+        A dict with ``song`` and ``credits``.
     """
     return {
         "song": {
@@ -105,7 +112,7 @@ def transform_song(song: dict) -> dict:
             "publish_time": song["publish_time"],
             "description_text": song["description_text"],
             "lyric": song["lyric"],
-            "image_url": song["image_url"],
+            "image_url": image_url,
             "youtube_id": song["youtube_id"],
             "article_id_903": song["article_id_903"],
             "song_id_903": song["song_id_903"],
@@ -114,7 +121,7 @@ def transform_song(song: dict) -> dict:
     }
 
 
-def _upsert_artist(cur: Cursor, name: str) -> int:
+def _upsert_artist(cur: Cursor[DictRow], name: str) -> int:
     """Return the artist a name means, adding a new artist for a new name.
 
     Args:
@@ -127,7 +134,7 @@ def _upsert_artist(cur: Cursor, name: str) -> int:
     cur.execute("SELECT artist_id FROM curated.artist_aliases WHERE name = %s", (name,))
     alias = cur.fetchone()
     if alias:
-        return alias["artist_id"]
+        return int(alias["artist_id"])
 
     cur.execute(
         """
@@ -137,7 +144,9 @@ def _upsert_artist(cur: Cursor, name: str) -> int:
         """,
         (name,),
     )
-    artist_id = cur.fetchone()["id"]
+    row = cur.fetchone()
+    assert row is not None
+    artist_id = int(row["id"])
     cur.execute(
         "INSERT INTO curated.artist_aliases (name, artist_id) VALUES (%s, %s)",
         (name, artist_id),
@@ -145,30 +154,31 @@ def _upsert_artist(cur: Cursor, name: str) -> int:
     return artist_id
 
 
-def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> int:
-    """Insert a transformed song (from :func:`transform_song`) into curated tables.
+def insert_curated_song(url: str, transformed: dict[str, Any], batch_id: int) -> None:
+    """Store a curated song and its credits in one transaction.
 
-    Upserts ``curated.songs`` on its unique ``article_id_903``, then for each
-    credit finds the artist by alias (adding new names to
-    ``curated.artists``), resolves the
-    role id from ``curated.roles`` (inserting unseen roles), and records the
-    link in ``curated.songs_artists_roles``. The whole song is written in one
-    transaction, stamped with ``batch_id``. Re-running replaces the song's
-    existing credit rows, so it is idempotent. Returns the curated song id.
+    A link already in the database is kept when the new one is empty.
+
+    Args:
+        url: The database URL.
+        transformed: The result of :func:`transform_song`, with both links.
+        batch_id: The current run.
     """
     song = transformed["song"]
 
-    with db as conn:
+    with connect_db(url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
                 INSERT INTO curated.songs
                     (song_name, release_date, publish_time, description_text,
-                     lyric, image_url, youtube_id, article_id_903, song_id_903, batch_id)
+                     lyric, image_url, youtube_id, spotify_url, apple_music_url,
+                     article_id_903, song_id_903, batch_id)
                 VALUES
                     (%(song_name)s, %(release_date)s, %(publish_time)s,
                      %(description_text)s, %(lyric)s, %(image_url)s, %(youtube_id)s,
-                     %(article_id_903)s, %(song_id_903)s, %(batch_id)s)
+                     %(spotify_url)s, %(apple_music_url)s, %(article_id_903)s,
+                     %(song_id_903)s, %(batch_id)s)
                 ON CONFLICT (article_id_903) DO UPDATE SET
                     song_name = EXCLUDED.song_name,
                     release_date = EXCLUDED.release_date,
@@ -177,15 +187,20 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
                     lyric = EXCLUDED.lyric,
                     image_url = EXCLUDED.image_url,
                     youtube_id = EXCLUDED.youtube_id,
+                    spotify_url = COALESCE(EXCLUDED.spotify_url, songs.spotify_url),
+                    apple_music_url = COALESCE(
+                        EXCLUDED.apple_music_url, songs.apple_music_url
+                    ),
                     song_id_903 = EXCLUDED.song_id_903,
                     batch_id = EXCLUDED.batch_id
                 RETURNING id
                 """,
                 {**song, "batch_id": batch_id},
             )
-            song_id = cur.fetchone()["id"]
+            row = cur.fetchone()
+            assert row is not None
+            song_id = row["id"]
 
-            # Replace prior credits for this song so a re-run doesn't duplicate.
             cur.execute(
                 "DELETE FROM curated.songs_artists_roles WHERE song_id = %s",
                 (song_id,),
@@ -194,7 +209,6 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
             for credit in transformed["credits"]:
                 artist_id = _upsert_artist(cur, credit["name"])
 
-                # Resolve the role id, inserting the role if it's new.
                 if credit["work_type"] not in KNOWN_ROLES:
                     log_event(
                         logger,
@@ -211,7 +225,9 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
                     """,
                     (credit["work_type"],),
                 )
-                role_id = cur.fetchone()["id"]
+                row = cur.fetchone()
+                assert row is not None
+                role_id = row["id"]
 
                 cur.execute(
                     """
@@ -227,5 +243,3 @@ def insert_song_to_curated(db: Database, transformed: dict, batch_id: int) -> in
                         credit["work_group_index"],
                     ),
                 )
-
-    return song_id

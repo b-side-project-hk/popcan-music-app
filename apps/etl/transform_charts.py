@@ -1,22 +1,33 @@
+"""Turn raw chart issues into curated ones."""
+
 import logging
 import re
 from datetime import datetime
+from typing import Any
 
-from pop_can.db.database import Database
-from pop_can.etl.etl_logging import log_event
+from database import connect_db
+from etl_logging import log_event
 
 logger = logging.getLogger("etl.transform_charts")
 
 # Chinese numerals used in chart-week titles, e.g. 第二十六周 -> week 26.
 _ZH_DIGITS = {
-    "零": 0, "一": 1, "二": 2, "三": 3, "四": 4,
-    "五": 5, "六": 6, "七": 7, "八": 8, "九": 9,
+    "零": 0,
+    "一": 1,
+    "二": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "七": 7,
+    "八": 8,
+    "九": 9,
 }
 # "... 2026年 第二十六周": Arabic year, Chinese-numeral week.
 _TITLE_RE = re.compile(r"(\d{4})年.*?第([零一二三四五六七八九十]+)周")
 
 
-def _zh_to_int(text: str) -> int:
+def _convert_numeral(text: str) -> int:
     """Convert a Chinese numeral 1-99 (e.g. ``二十六``) to an int."""
     if "十" in text:
         tens, _, ones = text.partition("十")
@@ -38,14 +49,14 @@ def parse_year_week(
     """
     match = _TITLE_RE.search(title or "")
     if match:
-        return int(match.group(1)), _zh_to_int(match.group(2))
+        return int(match.group(1)), _convert_numeral(match.group(2))
     # The station changed its title format (or a special issue): flag it, since
     # week stays NULL until the parser learns the new shape.
     log_event(logger, logging.WARNING, "unparsed_week", title=title)
     return (publish_time.year if publish_time is not None else None), None
 
 
-def transform_issue(issue: dict) -> dict:
+def transform_issue(issue: dict[str, Any]) -> dict[str, Any]:
     """Build a ``curated.chinese_chart_issues`` row from a raw issue row.
 
     Splits the title's ``2026年 第N周`` into ``year`` / ``week`` (see
@@ -63,17 +74,21 @@ def transform_issue(issue: dict) -> dict:
     }
 
 
-def insert_issue_to_curated(
-    db: Database, transformed_issue: dict, items: list[dict], batch_id: int
-) -> int:
-    """Insert a transformed issue and its items into the curated chart tables.
+def insert_curated_issue(
+    url: str,
+    issue: dict[str, Any],
+    items: list[dict[str, Any]],
+    batch_id: int,
+) -> None:
+    """Store an issue and its items in one transaction.
 
-    ``transformed_issue`` comes from :func:`transform_issue`; ``items`` are the
-    raw ``raw.chinese_chart_items`` rows for that issue. Upserts the issue on its
-    unique ``article_id``, replaces its items, and stamps ``batch_id`` — all in
-    one transaction. Returns the curated issue id.
+    Args:
+        url: The database URL.
+        issue: A row from :func:`transform_issue`.
+        items: The raw items of this issue.
+        batch_id: The current run.
     """
-    with db as conn:
+    with connect_db(url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -94,11 +109,12 @@ def insert_issue_to_curated(
                     batch_id = EXCLUDED.batch_id
                 RETURNING id
                 """,
-                {**transformed_issue, "batch_id": batch_id},
+                {**issue, "batch_id": batch_id},
             )
-            issue_id = cur.fetchone()["id"]
+            row = cur.fetchone()
+            assert row is not None
+            issue_id = row["id"]
 
-            # Replace prior items for this issue so a re-run doesn't duplicate.
             cur.execute(
                 "DELETE FROM curated.chinese_chart_items WHERE issue_id = %s",
                 (issue_id,),
@@ -124,5 +140,3 @@ def insert_issue_to_curated(
                     for item in items
                 ],
             )
-
-    return issue_id
