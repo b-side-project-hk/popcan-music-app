@@ -1,4 +1,5 @@
 export const en = {
+  appName: "PopCan",
   header: {
     navigation: "Navigation",
     toggleSidebar: "Toggle sidebar",
@@ -314,6 +315,19 @@ export const en = {
     },
     customGender: "Your gender",
     customGenderError: "Use up to {max} letters.",
+    datePlaceholder: "DD/MM/YYYY",
+    suggestedGenres: [
+      "Pop",
+      "Hip-Hop",
+      "R&B",
+      "Rock",
+      "Indie",
+      "Electronic",
+      "Jazz",
+      "Classical",
+      "Country",
+      "K-Pop",
+    ],
     dateOfBirth: "Date of birth",
     dateError: "Enter a real date in the past as DD/MM/YYYY.",
     description: "Description",

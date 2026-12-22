@@ -87,7 +87,7 @@ function SettingsProfileTab({
         <Input
           value={draft.dateOfBirth}
           onValueChange={(dateOfBirth) => onChange({ dateOfBirth })}
-          placeholder="DD/MM/YYYY"
+          placeholder={text.datePlaceholder}
           aria-label={text.dateOfBirth}
           aria-invalid={errors.dateOfBirth}
           className={FIELD_CLASS}

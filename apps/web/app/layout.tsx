@@ -19,7 +19,7 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "PopCan",
+  title: getText("en").appName,
 }
 
 export default async function RootLayout({

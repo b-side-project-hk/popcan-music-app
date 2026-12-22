@@ -24,7 +24,6 @@
   },
   "exports": {
     "./types": "./src/types.ts",
-    "./mock-data": "./src/mock-data.ts",
     "./auth/*": "./src/auth/*.ts",
     "./db/*": "./src/db/*.ts",
     "./schemas/*": "./src/schemas/*.ts",
@@ -40,8 +39,6 @@
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "react-email": "^6.11.21",
     "resend": "^6.50.0",
     "zod": "^4.4.3"
   }

@@ -43,19 +43,6 @@ function ComboboxPopup({
   )
 }
 
-function ComboboxEmpty({
-  className,
-  ...props
-}: React.ComponentProps<typeof ComboboxPrimitive.Empty>) {
-  return (
-    <ComboboxPrimitive.Empty
-      data-slot="combobox-empty"
-      className={cn("px-2 py-1.5 text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
 function ComboboxList(
   props: React.ComponentProps<typeof ComboboxPrimitive.List>
 ) {
@@ -82,7 +69,6 @@ export {
   ComboboxPortal,
   ComboboxPositioner,
   ComboboxPopup,
-  ComboboxEmpty,
   ComboboxList,
   ComboboxItem,
 }

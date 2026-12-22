@@ -17,7 +17,6 @@ import { ReviewPanelFooter } from "@/components/review-panel-footer"
 import { ReviewRatingField } from "@/components/review-rating-field"
 import { ReviewTextField } from "@/components/review-text-field"
 import { VisibilityField } from "@/components/visibility-field"
-import { useText } from "@/components/text-provider"
 
 // The parent's Dialog calls this on Escape, the backdrop and the close button.
 type WriteReviewHandle = { requestClose: () => void }
@@ -44,7 +43,6 @@ function WriteReviewDrawerContent({
   onDraftSaved?: (draft: MyDraft) => void
   onPublished?: (review: MyReview) => void
 }) {
-  const text = useText().writeReview
   const openSignInPopup = useSignInPopup()
   const saved = toForm(draft ?? review)
   const [form, setForm] = useState<ReviewForm>({

@@ -21,7 +21,7 @@ function Header({
   sidebarCollapsed: boolean
   onToggleSidebar: () => void
 }) {
-  const text = useText().header
+  const { header: text, appName } = useText()
   const user = useUser()
   const router = useRouter()
 
@@ -67,7 +67,7 @@ function Header({
           height={36}
           className="-mr-2"
         />
-        PopCan
+        {appName}
       </Link>
 
       <div className="order-last col-span-full flex min-w-0 flex-1 justify-center sm:order-none">

@@ -23,20 +23,6 @@ import { SettingsError } from "@/components/settings-field"
 import { SettingsInterestChips } from "@/components/settings-interest-chips"
 import { useText } from "@/components/text-provider"
 
-// Saved as text, so the names are the same in every language.
-const SUGGESTED_GENRES = [
-  "Pop",
-  "Hip-Hop",
-  "R&B",
-  "Rock",
-  "Indie",
-  "Electronic",
-  "Jazz",
-  "Classical",
-  "Country",
-  "K-Pop",
-]
-
 function SettingsInterestsField({
   value: selectedGenres,
   invalid,
@@ -54,13 +40,13 @@ function SettingsInterestsField({
 
   const typed = query.trim()
   const typedGenre =
-    [...SUGGESTED_GENRES, ...selectedGenres].find(
+    [...text.suggestedGenres, ...selectedGenres].find(
       (genre) => genre.toLowerCase() === typed.toLowerCase()
     ) ?? typed
   const genres =
-    typedGenre && !SUGGESTED_GENRES.includes(typedGenre)
-      ? [...SUGGESTED_GENRES, typedGenre]
-      : SUGGESTED_GENRES
+    typedGenre && !text.suggestedGenres.includes(typedGenre)
+      ? [...text.suggestedGenres, typedGenre]
+      : text.suggestedGenres
 
   // Refuses a list that breaks the limits, and says why.
   function changeGenres(next: string[]) {

@@ -89,12 +89,6 @@ function ComboboxChipRemove({
   )
 }
 
-function ComboboxValue(
-  props: React.ComponentProps<typeof ComboboxPrimitive.Value>
-) {
-  return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
-}
-
 export {
   Combobox,
   ComboboxInputGroup,
@@ -102,5 +96,4 @@ export {
   ComboboxChips,
   ComboboxChip,
   ComboboxChipRemove,
-  ComboboxValue,
 }

@@ -1,6 +1,7 @@
 import type { Text } from "@workspace/shared/i18n"
 
 export const zhHant: Text = {
+  appName: "PopCan",
   header: {
     navigation: "導覽",
     toggleSidebar: "切換側邊欄",
@@ -312,6 +313,19 @@ export const zhHant: Text = {
     },
     customGender: "你的性別",
     customGenderError: "最多 {max} 個字母。",
+    datePlaceholder: "DD/MM/YYYY",
+    suggestedGenres: [
+      "Pop",
+      "Hip-Hop",
+      "R&B",
+      "Rock",
+      "Indie",
+      "Electronic",
+      "Jazz",
+      "Classical",
+      "Country",
+      "K-Pop",
+    ],
     dateOfBirth: "出生日期",
     dateError: "請以 DD/MM/YYYY 格式輸入一個過去的真實日期。",
     description: "自我介紹",

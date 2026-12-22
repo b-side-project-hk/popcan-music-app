@@ -7,14 +7,10 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useText } from "@/components/text-provider"
 import { saveLanguageCookie } from "@/lib/language-cookie"
 
-const OPTIONS: { value: Language; label: string }[] = [
-  { value: "en", label: "English" },
-  { value: "zh-Hant", label: "繁體中文" },
-]
-
 export function LanguageSwitch({ current }: { current: Language }) {
   const router = useRouter()
   const text = useText()
+  const options: Language[] = ["en", "zh-Hant"]
 
   async function choose(language: Language) {
     await saveLanguageCookie(language)
@@ -33,18 +29,18 @@ export function LanguageSwitch({ current }: { current: Language }) {
       aria-label={text.signIn.language}
       className="absolute top-4 right-4 flex gap-1 text-sm"
     >
-      {OPTIONS.map((option) => (
+      {options.map((option) => (
         <button
-          key={option.value}
+          key={option}
           type="button"
-          aria-pressed={current === option.value}
-          onClick={() => choose(option.value)}
+          aria-pressed={current === option}
+          onClick={() => choose(option)}
           className={cn(
             "rounded-full px-3 py-1 text-muted-foreground hover:text-foreground any-pointer-coarse:min-h-10",
-            current === option.value && "bg-foreground/10 text-foreground"
+            current === option && "bg-foreground/10 text-foreground"
           )}
         >
-          {option.label}
+          {text.settings.languages[option]}
         </button>
       ))}
     </div>

@@ -190,20 +190,6 @@ export type PlaylistDetail = PlaylistSettings &
     songs: (SongSummary & { isLiked: boolean })[]
   }
 
-export type MediaRef = {
-  mediaId: number
-  mediaType: "Song" | "Album"
-  mediaTitle: string
-  mediaArtist: string
-  imageUrl: string | null
-}
-
-export type ProfileReview = MediaRef & {
-  rating: number
-  text: string
-  likes: number
-}
-
 // `isFollowing` is only there for signed-in visitors.
 export type UserProfile = UserRef & {
   description: string

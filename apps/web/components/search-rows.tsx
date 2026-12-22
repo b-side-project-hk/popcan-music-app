@@ -39,7 +39,7 @@ function SearchRows({
   results: SearchResponse
   onSelect?: () => void
 }) {
-  const text = useText().search
+  const { search: text, artist: artistText } = useText()
   const user = useUser()
 
   function open(target: RecentSearchTarget) {
@@ -82,7 +82,14 @@ function SearchRows({
         />
         <div className="min-w-0">
           <p className={TITLE_CLASS}>{artist.name}</p>
-          <p className={SUBTITLE_CLASS}>{artist.roles.join(", ")}</p>
+          <p className={SUBTITLE_CLASS}>
+            {artist.roles
+              .map(
+                (role) =>
+                  artistText.roles[role as keyof typeof artistText.roles]
+              )
+              .join(", ")}
+          </p>
         </div>
       </Link>
     ))
