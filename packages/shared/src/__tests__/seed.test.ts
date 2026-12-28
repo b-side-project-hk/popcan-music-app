@@ -56,8 +56,8 @@ describe("db:seed stops with a clear message", () => {
   })
 
   test("when the database is not running", () => {
-    mkdirSync(join(folder, "mock_data"))
-    writeFileSync(join(folder, "mock_data/no_embeddings.dump"), "")
+    mkdirSync(join(folder, "data"))
+    writeFileSync(join(folder, "data/app_data.dump"), "")
     writeFileSync(
       join(folder, "docker-compose.yml"),
       "services:\n  db:\n    image: postgres:18\n"

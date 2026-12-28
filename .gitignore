@@ -66,3 +66,10 @@ test-results/
 
 # Browser test server output may contain email codes
 e2e/.server.log
+
+# Python (apps/etl)
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/

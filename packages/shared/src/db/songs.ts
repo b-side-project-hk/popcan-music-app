@@ -50,13 +50,22 @@ export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, "\\$&")
 }
 
+// Matches any spelling of the artist joined as `a`.
+export function matchArtist(pattern: string): SQL {
+  return sql`(a.name ilike ${pattern} or a.chinese_name ilike ${pattern}
+    or a.english_name ilike ${pattern} or exists (
+    select 1 from curated.artist_aliases spelling
+    where spelling.artist_id = a.id and spelling.name ilike ${pattern}
+  ))`
+}
+
 // Matches the song title or any artist name.
 export function matchSong(pattern: string): SQL {
   return sql`(${ilike(songs.songName, pattern)} or exists (
     select 1 from curated.songs_artists_roles sar
     join curated.artists a on a.id = sar.artist_id
     where sar.song_id = curated.songs.id
-      and a.name ilike ${pattern}
+      and ${matchArtist(pattern)}
   ))`
 }
 

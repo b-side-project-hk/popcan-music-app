@@ -1,0 +1,79 @@
+# {account_id} is filled from R2_ACCOUNT_ID.
+r2_endpoint_url = "https://{account_id}.r2.cloudflarestorage.com"
+
+[my903]
+song_column_id = 9
+chart_column_id = 7
+page_size = 50
+timeout_seconds = 30
+max_retries = 3
+backoff_seconds = 2.0
+retry_status_codes = [429, 500, 502, 503, 504]
+min_delay_seconds = 0.5
+max_delay_seconds = 1.5
+
+[http]
+user_agent = "song-id-etl/1.0 (personal data collection)"
+timeout_seconds = 60
+max_retries = 3
+retry_wait_seconds = 5
+rate_limit_wait_seconds = 30
+max_rate_limit_wait_seconds = 120
+
+[matching]
+# A link is saved only at this score or higher, and only if the other rules pass.
+accept_score = 75
+search_again_below = 50
+duplicate_score_gap = 5
+bad_markers = [
+    "live", "karaoke", "instrumental", "mmo", "remaster", "remix", "demo",
+    "extended mix", "acoustic", "sped up", "slowed", "伴奏", "純音樂",
+    "演唱會", "現場",
+]
+market = "HK"
+
+[apple]
+language = "zh_hk"
+# Apple asks for about 20 calls a minute.
+pace_seconds = 3.0
+singer_limit = 2
+alias_limit = 3
+term_alias_limit = 2
+artist_songs_limit = 200
+search_limit = 10
+
+[spotify]
+pace_seconds = 0.3
+alias_limit = 3
+discography_alias_limit = 2
+# Spotify allows 10 at most for search and artist albums.
+search_limit = 10
+artist_search_limit = 5
+albums_limit = 10
+album_tracks_limit = 50
+
+[scoring]
+title_exact = 50
+core_exact = 42
+title_prefix = 16
+artist_match = 30
+apple_batch_artist_miss = -20
+apple_search_artist_miss = -25
+spotify_artist_miss = -20
+extra_version = -40
+missing_version = -25
+autumn_month = 9
+year_same = 10
+year_previous_autumn = 10
+year_previous = 4
+year_next = 1
+year_far = -12
+extra_feat = -15
+single = 8
+collection_title = 4
+duration_match_ms = 2000
+duration_close_ms = 5000
+duration_far_ms = 10000
+duration_match = 25
+duration_close = 12
+duration_far = -20

@@ -26,6 +26,7 @@
 | [curated.albums_songs](#curatedalbums_songs) | Stores album track lists | Links an album and a song |
 | [curated.albums_artists](#curatedalbums_artists) | Stores album artists | Links an album and an artist |
 | [curated.artists](#curatedartists) | Stores singers, writers and producers | Has many songs, through songs_artists_roles |
+| [curated.artist_aliases](#curatedartist_aliases) | Stores every spelling of an artist name | Belongs to an artist |
 | [curated.roles](#curatedroles) | Stores credit roles | Has many song credits |
 | [curated.songs_artists_roles](#curatedsongs_artists_roles) | Stores song credits | Links a song, an artist and a role |
 | [curated.chinese_chart_issues](#curatedchinese_chart_issues) | Stores weekly charts | Has many chart items |
@@ -350,10 +351,21 @@
 | --- | --- | --- | --- | --- |
 | id | integer | Yes | Identity | [PK] Artist ID |
 | name | text | Yes | — | Artist name, unique |
+| chinese_name | text | No | — | Chinese name |
+| english_name | text | No | — | English name |
 | description | text | No | — | Written by admin |
-| image_url | text | No | — | Photo link in R2 |
+| image_url | text | No | — | Photo link |
 | spotify_url | text | No | — | Spotify link |
 | apple_music_url | text | No | — | Apple Music link |
+
+[Back to overview](#overview)
+
+## curated.artist_aliases
+
+| Column | PostgreSQL type | Required? | Default | Description |
+| --- | --- | --- | --- | --- |
+| name | text | Yes | — | [PK] Name as my903 writes it, e.g. Robynn Yip |
+| artist_id | integer | Yes | — | [FK: curated.artists] Artist this name means |
 
 [Back to overview](#overview)
 

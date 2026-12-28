@@ -1,0 +1,150 @@
+"""Calls to the Spotify Web API with the client-credentials flow."""
+
+import time
+from typing import Any
+
+import requests
+
+from config import Settings
+from providers.http_client import request_json
+from providers.track import Track
+
+
+def _parse_track(row: dict[str, Any], album: dict[str, Any]) -> Track:
+    """Turn a Spotify track and its album into a track."""
+    return Track(
+        track_id=row["id"],
+        title=row.get("name") or "",
+        artists=", ".join(a["name"] for a in row.get("artists", []) if a.get("name")),
+        album=album.get("name") or "",
+        release_date=album.get("release_date") or "",
+        duration_ms=row.get("duration_ms"),
+        is_single=album.get("album_type") == "single",
+    )
+
+
+class SpotifyClient:
+    """Call Spotify and keep answers for the run."""
+
+    def __init__(self, settings: Settings) -> None:
+        """Keep the settings.
+
+        Args:
+            settings: The ETL settings.
+        """
+        self.settings = settings
+        self._session = requests.Session()
+        self._token = ""
+        self._cache: dict[str, dict[str, Any]] = {}
+
+    def search_tracks(self, query: str) -> list[Track]:
+        """Search tracks by text."""
+        body = self._search(query, "track", self.settings.spotify.search_limit)
+        items = (body.get("tracks") or {}).get("items") or []
+        return [
+            _parse_track(item, item.get("album") or {})
+            for item in items
+            if item and item.get("id")
+        ]
+
+    def search_artists(self, name: str) -> list[tuple[str, str]]:
+        """Search artists by name. Return ``(id, name)`` pairs, best first."""
+        limit = self.settings.spotify.artist_search_limit
+        body = self._search(name, "artist", limit)
+        items = (body.get("artists") or {}).get("items") or []
+        return [(str(item["id"]), item.get("name") or "") for item in items]
+
+    def list_discography(self, artist_id: str) -> list[Track]:
+        """Return all tracks of an artist's albums and singles."""
+        tracks: list[Track] = []
+        offset = 0
+        limit = self.settings.spotify.albums_limit
+        market = self.settings.matching.market
+        while True:
+            body = self._get(
+                f"/artists/{artist_id}/albums",
+                {
+                    "include_groups": "album,single",
+                    "market": market,
+                    "limit": limit,
+                    "offset": offset,
+                },
+            )
+            for album in body.get("items") or []:
+                listing = self._get(
+                    f"/albums/{album['id']}/tracks",
+                    {
+                        "market": market,
+                        "limit": self.settings.spotify.album_tracks_limit,
+                    },
+                )
+                tracks += [
+                    _parse_track(item, album)
+                    for item in listing.get("items") or []
+                    if item.get("id")
+                ]
+            if not body.get("next"):
+                return tracks
+            offset += limit
+
+    def get_track(self, track_id: str) -> Track | None:
+        """Return one track by its ID, or None."""
+        try:
+            body = self._get(
+                f"/tracks/{track_id}", {"market": self.settings.matching.market}
+            )
+        except requests.HTTPError as exc:
+            if exc.response.status_code == 404:
+                return None
+            raise
+        return _parse_track(body, body.get("album") or {})
+
+    def _search(self, query: str, kind: str, limit: int) -> dict[str, Any]:
+        """Search for one kind of item."""
+        market = self.settings.matching.market
+        return self._get(
+            "/search", {"q": query, "type": kind, "market": market, "limit": limit}
+        )
+
+    def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Call the API once per path and parameters."""
+        key = f"{path} {params}"
+        if key not in self._cache:
+            try:
+                body = self._send(path, params)
+            except requests.HTTPError as exc:
+                if exc.response.status_code != 401:
+                    raise
+                self._token = ""  # The token expired during the run.
+                body = self._send(path, params)
+            self._cache[key] = body
+            time.sleep(self.settings.spotify.pace_seconds)
+        return self._cache[key]
+
+    def _send(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Send one authorized request."""
+        return request_json(
+            self._session,
+            "GET",
+            f"{self.settings.spotify_api_url}{path}",
+            self.settings.http,
+            params=params,
+            headers={"Authorization": f"Bearer {self._get_token()}"},
+        )
+
+    def _get_token(self) -> str:
+        """Return the access token, asking for one if needed."""
+        if not self._token:
+            body = request_json(
+                self._session,
+                "POST",
+                self.settings.spotify_token_url,
+                self.settings.http,
+                data={"grant_type": "client_credentials"},
+                auth=(
+                    self.settings.spotify_client_id,
+                    self.settings.spotify_client_secret,
+                ),
+            )
+            self._token = str(body["access_token"])
+        return self._token

@@ -23,6 +23,11 @@
 # apps/etl (Python data pipeline)
 
 - apps/etl: gets songs, credits and charts, and saves them in the db
+- apps/etl/providers: calls to my903, Apple Music and Spotify
+- apps/etl/fetch: stores new my903 articles as they come
+- apps/etl/transform: turns raw rows into clean ones
+- apps/etl/links: rules that match songs to platform links
+- apps/etl/common: database, logging and other shared code
 - apps/etl/tests/: pytest tests
 
 # packages/shared (for web, and maybe mobile later)
