@@ -1,6 +1,7 @@
 """Small helpers for times, text and images."""
 
 import re
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
@@ -36,10 +37,25 @@ def name_image(article_id: int, url: str) -> str:
 
 
 def save_image(
-    session: requests.Session, url: str, destination: Path, timeout_seconds: float
+    session: requests.Session,
+    url: str,
+    destination: Path,
+    timeout_seconds: float,
+    upload: Callable[[str, bytes], None] | None = None,
 ) -> None:
-    """Download a picture to ``destination``."""
+    """Download a picture to ``destination``.
+
+    Args:
+        session: The session to download with.
+        url: Where the picture is.
+        destination: Where to keep the local copy.
+        timeout_seconds: How long to wait for the download.
+        upload: Also sends the picture elsewhere, given its file name and bytes.
+    """
     response = session.get(url, timeout=timeout_seconds)
     response.raise_for_status()
+    # Uploaded first, so a local file means the upload worked.
+    if upload:
+        upload(destination.name, response.content)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(response.content)

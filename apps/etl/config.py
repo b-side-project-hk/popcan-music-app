@@ -1,8 +1,9 @@
 """Typed settings read from the root ``.env`` and ``config.toml``."""
 
 from pathlib import Path
+from typing import Self
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -122,6 +123,11 @@ class Settings(BaseSettings):
     spotify_track_url: str
     spotify_client_id: str = ""
     spotify_client_secret: str = ""
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+    r2_bucket: str = ""
+    r2_endpoint_url: str
 
     my903: My903Settings
     http: HttpSettings
@@ -135,6 +141,24 @@ class Settings(BaseSettings):
     def resolve_from_root(cls, path: Path) -> Path:
         """Read a relative path from the repo root."""
         return REPO_ROOT / path
+
+    @property
+    def uploads_images(self) -> bool:
+        """Whether the app reads pictures from R2, so they must be uploaded."""
+        return self.article_images_url.startswith("https://")
+
+    @model_validator(mode="after")
+    def check_r2_keys(self) -> Self:
+        """Stop early when pictures must be uploaded and a key is missing."""
+        keys = (
+            self.r2_account_id,
+            self.r2_access_key_id,
+            self.r2_secret_access_key,
+            self.r2_bucket,
+        )
+        if self.uploads_images and not all(keys):
+            raise ValueError("An https ARTICLE_IMAGES_URL needs the R2_* settings.")
+        return self
 
     @classmethod
     def settings_customise_sources(

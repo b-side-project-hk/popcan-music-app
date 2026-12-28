@@ -1,3 +1,6 @@
+# {account_id} is filled from R2_ACCOUNT_ID.
+r2_endpoint_url = "https://{account_id}.r2.cloudflarestorage.com"
+
 [my903]
 song_column_id = 9
 chart_column_id = 7

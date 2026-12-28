@@ -18,7 +18,7 @@ With the database running, fetch new songs and charts from my903:
 cd apps/etl && uv run python -m pipeline
 ```
 
-It needs the `ETL` lines of `.env.example` in `.env`. Matching rules and limits are in `apps/etl/config.toml`. Spotify links need your own keys; without them only Apple Music is matched. Run the checks with `uv run ruff check . && uv run mypy . && uv run pytest`.
+It needs the `ETL` lines of `.env.example` in `.env`. Matching rules and limits are in `apps/etl/config.toml`. To upload song covers to R2, set `ARTICLE_IMAGES_URL` as `.env.example` says. Spotify links need your own keys; without them only Apple Music is matched. Run the checks with `uv run ruff check . && uv run mypy . && uv run pytest`.
 
 ## Adding components
 
