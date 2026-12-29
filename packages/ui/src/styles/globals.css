@@ -50,6 +50,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-am-brand: var(--am-brand);
   --color-am-cyan: var(--am-cyan);
+  --color-am-gray: var(--am-gray);
   --color-am-charcoal: var(--am-charcoal);
   --color-am-label: var(--am-label);
   --color-am-secondary-label: var(--am-secondary-label);
@@ -157,7 +158,9 @@
   --am-brand: #26ccf0;
   /* The brand colour for text and icons. */
   --am-cyan: #0099c2;
-  /* Dark buttons with white text. */
+  /* Grey buttons. Any lighter is hard to read with white text. */
+  --am-gray: #595959;
+  /* The background behind a picture that is being cropped. */
   --am-charcoal: #48484a;
   --am-label: #131f22;
   --am-secondary-label: #86868b;

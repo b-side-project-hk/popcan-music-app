@@ -88,7 +88,7 @@ function SaveButton({
       type="button"
       aria-pressed={saved}
       onClick={handleToggle}
-      className="h-12 w-32 gap-2 rounded-full bg-am-charcoal px-6 text-[16px] font-semibold text-white hover:bg-am-charcoal/85"
+      className="h-12 w-32 gap-2 rounded-full bg-am-gray px-6 text-[16px] font-semibold text-white hover:bg-[color-mix(in_oklch,var(--am-gray),black_10%)]"
     >
       <Bookmark
         className="size-[18px]"
