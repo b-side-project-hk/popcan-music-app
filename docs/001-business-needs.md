@@ -352,7 +352,7 @@ This file lists what the app needs. Some needs are not built yet.
 - user can add a song in the list to another playlist
 - only the owner can open an "Only me" playlist
 - page shows the creator and song count
-- owner edits the playlist only in the "View Details" panel
+- owner edits the playlist only in the panel that "Edit" opens in `profile/playlists`
 
 ## social
 
@@ -420,7 +420,8 @@ These are the signed-in user's own pages.
 - user sees "You haven't created any playlists yet." when empty
 - user sees "You haven't saved any playlists yet." when empty
 - user can click "Add" on their own playlist to add songs
-- user can open "View Details" on any playlist here
+- user can open the details panel on any playlist here
+- the button says "Edit" in "Created", and "View Details" in "Saved"
 - user can only edit playlists in "Created"
 - user can rename their playlist
 - user can change who can see their playlist

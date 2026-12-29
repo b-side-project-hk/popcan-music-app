@@ -173,12 +173,12 @@ test("create a playlist, add songs, reorder them and delete it", async ({
     page.getByRole("menuitemcheckbox", { name: "Browser playlist" })
   ).toHaveAttribute("aria-checked", "true")
   await page.goto("/profile/playlists")
-  await page.getByRole("button", { name: "View Details" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   await page.getByRole("button", { name: "Move Second Test Song up" }).click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByText("Second Test Song")).toBeVisible()
   await page.reload()
-  await page.getByRole("button", { name: "View Details" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   const items = page.getByRole("dialog").locator("li")
   await expect(
     items.filter({ hasText: /Second Test Song|Browser Test Song/ }).first()
@@ -197,7 +197,7 @@ test("create a playlist, add songs, reorder them and delete it", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByText("Final playlist")).toBeVisible()
   await page.reload()
-  await page.getByRole("button", { name: "View Details" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue(
     "Final playlist"
   )

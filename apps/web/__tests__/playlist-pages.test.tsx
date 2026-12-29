@@ -6,6 +6,7 @@ import { getText, type Language } from "@workspace/shared/i18n"
 import type { ListedPlaylist, PlaylistDetail } from "@workspace/shared/types"
 import PlaylistPage from "@/app/(main)/playlists/[id]/page"
 import { PlaylistsGrid } from "@/app/(main)/playlists/playlists-grid"
+import { PlaylistActions } from "@/components/playlist-actions"
 import { PlaylistDetailsBody } from "@/components/playlist-details-body"
 import { TextProvider } from "@/components/text-provider"
 import { getRequestLanguage } from "@/lib/language"
@@ -160,6 +161,30 @@ test("only the owner can edit the playlist and move songs", () => {
         PLAYLIST.songs[0]!.title
       )
       expect(html.includes(`aria-label="${moveUp}"`)).toBe(canEdit)
+    }
+  }
+})
+
+test("the details button says edit only on the user's own playlists", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language)
+    for (const canEdit of [true, false]) {
+      const html = renderToStaticMarkup(
+        <TextProvider text={text}>
+          <PlaylistActions
+            playlistId={ID}
+            title={PLAYLIST.name}
+            isSaved={false}
+            imageUrl={null}
+            canEdit={canEdit}
+          />
+        </TextProvider>
+      )
+
+      expect(html.includes(`>${text.playlists.edit}</button>`)).toBe(canEdit)
+      expect(html.includes(`>${text.playlists.viewDetails}</button>`)).toBe(
+        !canEdit
+      )
     }
   }
 })

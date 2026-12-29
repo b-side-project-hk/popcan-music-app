@@ -117,6 +117,7 @@ export const zhHant: Text = {
     previousSongs: "顯示 {name} 之前的歌曲",
     nextSongs: "顯示 {name} 的更多歌曲",
     viewDetails: "查看詳情",
+    edit: "編輯",
     description: "簡介",
     noDescription: "沒有簡介。",
     descriptionSaved: "簡介已儲存",

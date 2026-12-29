@@ -77,7 +77,7 @@ function PlaylistDetailsDrawerContent({
           />
         }
       >
-        {text.playlists.viewDetails}
+        {canEdit ? text.playlists.edit : text.playlists.viewDetails}
       </DialogTrigger>
       <DrawerShell
         title={playlist?.name ?? title}

@@ -116,6 +116,7 @@ export const en = {
     previousSongs: "Show previous songs in {name}",
     nextSongs: "Show more songs in {name}",
     viewDetails: "View Details",
+    edit: "Edit",
     description: "Description",
     noDescription: "No description.",
     descriptionSaved: "Description saved",
