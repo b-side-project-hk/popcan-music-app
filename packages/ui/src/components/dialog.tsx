@@ -28,7 +28,7 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Popup> & {
   side?: "center" | "left" | "right"
-  // For a popup opened from another popup.
+  // For a popup inside another Dialog. The main layout is one, for its menu.
   dimParent?: boolean
 }) {
   return (

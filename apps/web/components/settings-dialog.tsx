@@ -48,7 +48,10 @@ function SettingsDialogContent({ initialTab }: { initialTab?: SettingsTab }) {
   const text = useText().settings
 
   return (
-    <DialogContent className="h-[90dvh] max-h-[640px] w-[calc(100vw-2rem)] max-w-3xl overflow-hidden sm:h-[80dvh]">
+    <DialogContent
+      dimParent
+      className="h-[90dvh] max-h-[640px] w-[calc(100vw-2rem)] max-w-3xl overflow-hidden sm:h-[80dvh]"
+    >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-black/[0.07] px-4 py-3 sm:px-8 sm:py-6">
         <DialogTitle>{text.title}</DialogTitle>
         <DialogClose

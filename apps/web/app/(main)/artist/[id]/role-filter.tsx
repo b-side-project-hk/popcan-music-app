@@ -68,6 +68,7 @@ function RoleFilter({ roles }: { roles: ArtistRole[] }) {
             id={`role-${role}`}
             title={roleName(role)}
             songs={songs}
+            canShowAll
           />
         ))}
       {selectedRoles.size === 0 ? (

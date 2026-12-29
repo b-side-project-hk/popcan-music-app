@@ -393,6 +393,7 @@ export const en = {
     crossoverWith: "Crossover with",
     oneWork: "1 work",
     workCount: "{count} works",
+    all: "All",
     pickRole: "Pick a role to see songs.",
     filterByRole: "Filter by role",
   },

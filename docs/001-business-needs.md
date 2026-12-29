@@ -310,6 +310,9 @@ This file lists what the app needs. Some needs are not built yet.
 - user can turn each role on or off
 - user can turn on more than one role
 - each role that is on shows a row of songs
+- user can click "All" on the right of a role's title to see all its songs in a popup with a scroll bar
+- user can close the popup with the cross at the top right
+- "All" shows only when the songs do not fit in one row
 - user can click a song to open the song page
 - user can see a "Crossover with" row of related artists
 - user can click a related artist to open their page

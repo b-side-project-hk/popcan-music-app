@@ -220,6 +220,7 @@ async function openSettings(page: Page) {
 test("settings save by themselves", async ({ page }) => {
   await signIn(page)
   let settings = await openSettings(page)
+  await expect(page.locator("[data-slot=dialog-backdrop]")).toBeVisible()
   await expect(settings.getByRole("button", { name: "Save" })).toHaveCount(0)
 
   // Leaving the field saves it.

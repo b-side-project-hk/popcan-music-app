@@ -392,6 +392,7 @@ export const zhHant: Text = {
     crossoverWith: "合作過的藝人",
     oneWork: "1 首作品",
     workCount: "{count} 首作品",
+    all: "全部",
     pickRole: "選擇一個角色來查看歌曲。",
     filterByRole: "依角色篩選",
   },
