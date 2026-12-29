@@ -107,32 +107,34 @@ function ReviewList({
         />
       </div>
 
-      <ol className="flex flex-col">
-        {reviews.map((review, index) => (
-          <ListedReview
-            key={review.id}
-            index={index + 1}
-            review={review}
-            showWriter={type === "liked"}
-          />
-        ))}
-      </ol>
+      <div className="max-w-2xl">
+        <ol className="flex flex-col">
+          {reviews.map((review, index) => (
+            <ListedReview
+              key={review.id}
+              index={index + 1}
+              review={review}
+              showWriter={type === "liked"}
+            />
+          ))}
+        </ol>
 
-      {!loading && failedPage === null && reviews.length === 0 ? (
-        <p className="text-[14px] text-am-secondary-label">
-          {type === "written"
-            ? text.myReviews.noWritten
-            : text.myReviews.noLiked}
-        </p>
-      ) : null}
+        {!loading && failedPage === null && reviews.length === 0 ? (
+          <p className="text-[14px] text-am-secondary-label">
+            {type === "written"
+              ? text.myReviews.noWritten
+              : text.myReviews.noLiked}
+          </p>
+        ) : null}
 
-      <MediaGridMore
-        hasMore={hasMore}
-        loading={loading}
-        failed={failedPage !== null}
-        onLoadMore={() => load(sort, page + 1)}
-        onRetry={() => load(sort, failedPage ?? 1)}
-      />
+        <MediaGridMore
+          hasMore={hasMore}
+          loading={loading}
+          failed={failedPage !== null}
+          onLoadMore={() => load(sort, page + 1)}
+          onRetry={() => load(sort, failedPage ?? 1)}
+        />
+      </div>
     </>
   )
 }

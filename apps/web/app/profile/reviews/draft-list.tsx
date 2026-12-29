@@ -49,7 +49,7 @@ function DraftList({ drafts }: { drafts: UserDraft[] }) {
   }
 
   return (
-    <div className="pt-3">
+    <div className="max-w-2xl pt-3">
       {shown.length === 0 ? (
         <p className="text-[14px] text-am-secondary-label">
           {text.myReviews.noDrafts}

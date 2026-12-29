@@ -17,7 +17,7 @@ export default async function ProfileReviewsPage() {
   ])
 
   return (
-    <main className="flex max-w-2xl min-w-0 flex-1 flex-col px-5 py-6">
+    <main className="flex min-w-0 flex-1 flex-col px-5 py-6">
       <ReviewTabs written={written} liked={liked} drafts={drafts} />
     </main>
   )
