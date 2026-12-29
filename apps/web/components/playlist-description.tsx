@@ -12,6 +12,7 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea"
 import { useToast } from "@/components/feedback-provider"
 import { useText } from "@/components/text-provider"
+import { updatePlaylist } from "@/lib/update-playlist"
 
 const SAVE_DELAY_MS = 400
 
@@ -56,22 +57,17 @@ function PlaylistDescription({
       flush.current = null
       pendingWritesRef.current = pendingWritesRef.current.then(async () => {
         if (deleted.current || lastSaved.current === value) return
-        try {
-          const response = await fetch(`/api/playlists/${playlist.id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ description: value }),
-            keepalive: true,
-          })
-          if (!response.ok) throw new Error("Request failed")
-          const settings: PlaylistSettings = await response.json()
+        const settings = await updatePlaylist(playlist.id, {
+          description: value,
+        })
+        if (settings) {
           lastSaved.current = settings.description ?? ""
           if (mounted.current && draft.current === value) {
             draft.current = lastSaved.current
             setDescription(lastSaved.current)
             setSaved(true)
           }
-        } catch {
+        } else {
           if (mounted.current && draft.current === value) {
             draft.current = lastSaved.current
             setDescription(lastSaved.current)

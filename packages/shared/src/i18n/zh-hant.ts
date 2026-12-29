@@ -120,7 +120,6 @@ export const zhHant: Text = {
     description: "簡介",
     noDescription: "沒有簡介。",
     descriptionSaved: "簡介已儲存",
-    saveChanges: "儲存變更",
     saveFailed: "無法儲存播放清單的變更，請再試一次。",
     delete: "刪除播放清單",
     confirmDelete: "確定要刪除這個播放清單嗎？",

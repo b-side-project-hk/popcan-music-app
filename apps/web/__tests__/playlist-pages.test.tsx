@@ -144,15 +144,15 @@ test("only the owner can edit the playlist and move songs", () => {
             playlist={PLAYLIST}
             canEdit={canEdit}
             pendingWritesRef={{ current: Promise.resolve() }}
+            deleted={{ current: false }}
             onChange={() => {}}
-            onDeleted={() => {}}
           />
         </TextProvider>
       )
 
       expect(html).toContain(text.playlists.description)
       expect(html).toContain(PLAYLIST.songs[0]!.title)
-      expect(html.includes(text.playlists.delete)).toBe(canEdit)
+      expect(html.includes(text.playlists.addSongs)).toBe(canEdit)
       expect(html.includes(text.writeReview.chooseVisibility)).toBe(canEdit)
       expect(html.includes('draggable="true"')).toBe(canEdit)
       const moveUp = text.playlists.moveSongUp.replace(

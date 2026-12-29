@@ -1,7 +1,8 @@
 "use client"
 
-import { useRef, useState, type RefObject } from "react"
+import { useState, type RefObject } from "react"
 import { useRouter } from "next/navigation"
+import { Plus } from "lucide-react"
 
 import type { PlaylistDetail } from "@workspace/shared/types"
 import {
@@ -10,30 +11,31 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@workspace/ui/components/accordion"
+import { Button } from "@workspace/ui/components/button"
+import { AddSongsToPlaylistDialog } from "@/components/add-songs-to-playlist-dialog"
 import { useToast } from "@/components/feedback-provider"
 import { PlaylistDescription } from "@/components/playlist-description"
 import { PlaylistDrawerSongs } from "@/components/playlist-drawer-songs"
-import { PlaylistSettingsForm } from "@/components/playlist-settings-form"
+import { PlaylistVisibility } from "@/components/playlist-visibility"
 import { useText } from "@/components/text-provider"
 
 function PlaylistDetailsBody({
   playlist,
   canEdit,
   pendingWritesRef,
+  deleted,
   onChange,
-  onDeleted,
 }: {
   playlist: PlaylistDetail
   canEdit: boolean
   pendingWritesRef: RefObject<Promise<void>>
+  deleted: RefObject<boolean>
   onChange: (changes: Partial<PlaylistDetail>) => void
-  onDeleted: () => void
 }) {
   const router = useRouter()
   const text = useText().playlists
   const showToast = useToast()
   const [savingSongs, setSavingSongs] = useState(false)
-  const deleted = useRef(false)
   const songs = playlist.songs
   const songsUrl = `/api/playlists/${playlist.id}/songs`
 
@@ -74,14 +76,10 @@ function PlaylistDetailsBody({
   return (
     <div className="flex-1 overflow-y-auto px-8 pb-4">
       {canEdit ? (
-        <PlaylistSettingsForm
+        <PlaylistVisibility
           playlist={playlist}
           pendingWritesRef={pendingWritesRef}
-          onSaved={({ name, visibility }) => onChange({ name, visibility })}
-          onDeleted={() => {
-            deleted.current = true
-            onDeleted()
-          }}
+          deleted={deleted}
         />
       ) : null}
       <Accordion multiple defaultValue={["songs"]}>
@@ -92,7 +90,26 @@ function PlaylistDetailsBody({
           deleted={deleted}
         />
         <AccordionItem value="songs">
-          <AccordionTrigger>{text.songs}</AccordionTrigger>
+          <div className="flex items-center gap-3">
+            <AccordionTrigger>{text.songs}</AccordionTrigger>
+            {canEdit ? (
+              <AddSongsToPlaylistDialog
+                playlistId={playlist.id}
+                title={playlist.name}
+                imageUrl={songs[0]?.imageUrl ?? null}
+                pendingWritesRef={pendingWritesRef}
+                onSongsChange={(next) =>
+                  onChange({ songs: next, songCount: next.length })
+                }
+                trigger={
+                  <Button type="button" className="rounded-full">
+                    <Plus />
+                    {text.addSongs}
+                  </Button>
+                }
+              />
+            ) : null}
+          </div>
           <AccordionPanel>
             <PlaylistDrawerSongs
               songs={songs}

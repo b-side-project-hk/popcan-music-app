@@ -10,11 +10,14 @@ import { useText } from "@/components/text-provider"
 
 function DrawerShell({
   title,
+  titleField,
   leading,
   footer,
   children,
 }: {
   title: string
+  // Shown in place of the title, which screen readers still get.
+  titleField?: ReactNode
   leading?: ReactNode
   footer?: ReactNode
   children: ReactNode
@@ -26,9 +29,16 @@ function DrawerShell({
       <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4 pb-3 sm:px-8 sm:pt-6">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {leading}
-          <DialogTitle className="min-w-0 text-[20px] wrap-anywhere text-am-label">
+          <DialogTitle
+            className={
+              titleField
+                ? "sr-only"
+                : "min-w-0 text-[20px] wrap-anywhere text-am-label"
+            }
+          >
             {title}
           </DialogTitle>
+          {titleField}
         </div>
         <DialogClose
           render={

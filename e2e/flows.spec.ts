@@ -184,7 +184,29 @@ test("create a playlist, add songs, reorder them and delete it", async ({
   await expect(
     items.filter({ hasText: /Second Test Song|Browser Test Song/ }).first()
   ).toContainText("Second Test Song")
+
+  // The name saves on leaving the field, the choice on picking it.
+  await dialog.getByLabel("Name", { exact: true }).fill("Renamed playlist")
+  await dialog.getByRole("button", { name: "Choose visibility" }).click()
+  await page.getByRole("menuitem", { name: "Only me" }).click()
+  await expect(
+    dialog.getByRole("heading", { name: "Renamed playlist" })
+  ).toBeVisible()
+  // Escape closes the panel without leaving the field first.
+  await dialog.getByLabel("Name", { exact: true }).fill("Final playlist")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(page.getByText("Final playlist")).toBeVisible()
+  await page.reload()
+  await page.getByRole("button", { name: "View Details" }).click()
+  await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue(
+    "Final playlist"
+  )
+  await expect(
+    dialog.getByRole("button", { name: "Choose visibility" })
+  ).toContainText("Only me")
+
   page.once("dialog", (confirmation) => confirmation.accept())
   await page.getByRole("button", { name: "Delete playlist" }).click()
-  await expect(page.getByText("Browser playlist")).toHaveCount(0)
+  await expect(page.getByText("Final playlist")).toHaveCount(0)
 })

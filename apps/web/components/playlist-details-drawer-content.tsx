@@ -1,15 +1,15 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Plus } from "lucide-react"
 
 import type { PlaylistDetail } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
-import { AddSongsToPlaylistDialog } from "@/components/add-songs-to-playlist-dialog"
+import { DeletePlaylistButton } from "@/components/delete-playlist-button"
 import { DrawerShell } from "@/components/drawer-shell"
 import { PlaylistArtwork } from "@/components/playlist-artwork"
 import { PlaylistDetailsBody } from "@/components/playlist-details-body"
+import { PlaylistName } from "@/components/playlist-name"
 import { useText } from "@/components/text-provider"
 
 function PlaylistDetailsDrawerContent({
@@ -28,6 +28,7 @@ function PlaylistDetailsDrawerContent({
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null)
   const [failed, setFailed] = useState(false)
   const pendingWritesRef = useRef(Promise.resolve())
+  const deleted = useRef(false)
 
   useEffect(() => {
     if (!open) return
@@ -80,26 +81,28 @@ function PlaylistDetailsDrawerContent({
       </DialogTrigger>
       <DrawerShell
         title={playlist?.name ?? title}
+        titleField={
+          playlist && canEdit ? (
+            <PlaylistName
+              playlist={playlist}
+              pendingWritesRef={pendingWritesRef}
+              deleted={deleted}
+              onSaved={(name) =>
+                setPlaylist((current) => current && { ...current, name })
+              }
+            />
+          ) : null
+        }
         leading={<PlaylistArtwork imageUrl={cover} />}
         footer={
           open && playlist && canEdit ? (
-            <AddSongsToPlaylistDialog
+            <DeletePlaylistButton
               playlistId={playlistId}
-              title={playlist.name}
-              imageUrl={cover}
               pendingWritesRef={pendingWritesRef}
-              onSongsChange={(songs) =>
-                setPlaylist(
-                  (current) =>
-                    current && { ...current, songs, songCount: songs.length }
-                )
-              }
-              trigger={
-                <Button type="button" className="rounded-full">
-                  <Plus />
-                  {text.playlists.addSongs}
-                </Button>
-              }
+              onDeleted={() => {
+                deleted.current = true
+                setOpen(false)
+              }}
             />
           ) : null
         }
@@ -109,10 +112,10 @@ function PlaylistDetailsDrawerContent({
             playlist={playlist}
             canEdit={canEdit}
             pendingWritesRef={pendingWritesRef}
+            deleted={deleted}
             onChange={(changes) =>
               setPlaylist((current) => current && { ...current, ...changes })
             }
-            onDeleted={() => setOpen(false)}
           />
         ) : open ? (
           <p role={failed ? "alert" : "status"} className="px-8">

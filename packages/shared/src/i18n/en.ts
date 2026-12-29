@@ -119,7 +119,6 @@ export const en = {
     description: "Description",
     noDescription: "No description.",
     descriptionSaved: "Description saved",
-    saveChanges: "Save changes",
     saveFailed: "Couldn't save playlist changes. Please try again.",
     delete: "Delete playlist",
     confirmDelete: "Are you sure you want to delete this playlist?",

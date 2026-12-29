@@ -455,13 +455,15 @@ These are the signed-in user's own pages.
 - user can choose "View this song" for each song
 - owner can edit the description (max 250 letters)
 - owner can choose "Remove" to take a song out
-- owner can click "Add songs"
-- description saves by itself
+- owner can click "Add songs" next to the "Songs" title
+- owner can click the name at the top to change it
+- name, description and who can see it save by themselves
 - user sees that the description is saved
 - owner can change the song order
 - up and down arrows show when the mouse is on a song
 - owner can also drag and drop songs
 - owner can also change the song order on a touch screen
+- owner can delete the playlist at the bottom right
 
 ### add songs panel
 
