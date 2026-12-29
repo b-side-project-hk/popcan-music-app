@@ -39,11 +39,11 @@ function ReviewList({
     newest: text.songs.newest,
   }
 
-  async function load(nextSort: Sort, nextPage: number) {
+  async function load(nextSort: Sort, nextPage: number, quiet = false) {
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
-    setLoading(true)
+    if (!quiet) setLoading(true)
     setFailedPage(null)
 
     const params = new URLSearchParams({
@@ -84,7 +84,12 @@ function ReviewList({
   }
 
   // Publishing a review refreshes the page, which sends a new first page.
-  const refresh = useEffectEvent(() => load(sort, 1))
+  // The old list stays on screen meanwhile, so no loading icon is shown.
+  const refresh = useEffectEvent(() => {
+    // Scrolling must not load more now, as that cancels this request.
+    setHasMore(false)
+    load(sort, 1, true)
+  })
   useEffect(() => {
     if (shownFirst.current === first) return
     shownFirst.current = first

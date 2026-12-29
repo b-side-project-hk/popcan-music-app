@@ -37,7 +37,6 @@ function MyPlaylistList({
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
-    setLoading(true)
     setFailed(false)
 
     const params = new URLSearchParams({ type, sort: nextSort })
@@ -60,10 +59,12 @@ function MyPlaylistList({
   function changeSort(nextSort: Sort) {
     setSort(nextSort)
     setPlaylists([])
+    setLoading(true)
     void load(nextSort)
   }
 
   // Playlist changes refresh the page, which sends a new first list.
+  // The old list stays on screen meanwhile, so no loading icon is shown.
   const refresh = useEffectEvent(() => load(sort))
   useEffect(() => {
     if (shownFirst.current === first) return
@@ -116,7 +117,10 @@ function MyPlaylistList({
         loading={loading}
         failed={failed}
         onLoadMore={() => {}}
-        onRetry={() => void load(sort)}
+        onRetry={() => {
+          setLoading(true)
+          void load(sort)
+        }}
       />
     </>
   )
