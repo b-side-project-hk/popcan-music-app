@@ -259,3 +259,43 @@
     animation-duration: 0.001ms !important;
   }
 }
+
+/* RollingTitle: a long title rolls at 40px a second, and a copy follows it, so
+   it repeats without a jump. A title that fits does not move. */
+@property --title-roll {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes title-roll {
+  to {
+    --title-roll: 40000px;
+  }
+}
+
+@utility title-roll {
+  --title-gap: 1.375rem;
+  position: relative;
+  width: max-content;
+  overflow: visible;
+  animation: title-roll 1000s linear 0.3s infinite;
+  /* The first value is 0 when the title fits, and has no effect when it does not. */
+  translate: max(
+    min(0px, (100cqw - 100%) * 9999),
+    -1 * mod(var(--title-roll), 100% + var(--title-gap))
+  );
+
+  &::after {
+    content: attr(data-title) / "";
+    position: absolute;
+    /* The copy of a title that fits stays outside the box. */
+    left: max(100cqw, 100% + var(--title-gap));
+  }
+
+  /* Show the end of the title at once instead. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    translate: min(0px, 100cqw - 100%);
+  }
+}

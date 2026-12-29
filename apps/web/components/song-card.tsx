@@ -3,6 +3,7 @@ import Link from "next/link"
 import type { SongSummary } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
 import { ReviewStars } from "@/components/review-stars"
+import { RollingTitle } from "@/components/rolling-title"
 
 function SongCard({
   id,
@@ -13,12 +14,12 @@ function SongCard({
   type = "song",
 }: SongSummary & { rating?: number | null; type?: "song" | "album" }) {
   return (
-    <Link href={`/${type}/${id}`} className="block w-40 shrink-0">
+    <Link href={`/${type}/${id}`} className="group/title block w-40 shrink-0">
       <Artwork imageUrl={imageUrl} className="w-full rounded-2xl shadow-lg" />
       <div className="pt-2.5">
-        <p className="truncate text-[15px] leading-[19px] font-semibold text-am-label">
+        <RollingTitle className="text-[15px] leading-[19px] font-semibold text-am-label">
           {title}
-        </p>
+        </RollingTitle>
         <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">
           {artist}
         </p>

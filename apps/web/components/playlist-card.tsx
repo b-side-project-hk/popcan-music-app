@@ -8,6 +8,7 @@ import { Artwork } from "@/components/artwork"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
 import { PlaylistActions } from "@/components/playlist-actions"
 import { PlaylistMeta } from "@/components/playlist-meta"
+import { RollingTitle } from "@/components/rolling-title"
 import { useText } from "@/components/text-provider"
 
 const PAGE_SIZE = 3
@@ -64,16 +65,16 @@ function PlaylistCard({
           >
             <Link
               href={`/song/${song.id}`}
-              className="flex items-center gap-2.5 rounded-[8px] px-1.5 py-2 transition-colors hover:bg-black/[0.045]"
+              className="group/title flex items-center gap-2.5 rounded-[8px] px-1.5 py-2 transition-colors hover:bg-black/[0.045]"
             >
               <Artwork
                 imageUrl={song.imageUrl}
                 className="size-10 rounded-[8px]"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] leading-[17px] font-semibold text-am-label">
+                <RollingTitle className="text-[13px] leading-[17px] font-semibold text-am-label">
                   {song.title}
-                </p>
+                </RollingTitle>
                 <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">
                   {song.artist}
                 </p>

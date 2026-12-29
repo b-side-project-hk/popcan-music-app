@@ -10,6 +10,7 @@ import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { Artwork } from "@/components/artwork"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { PickerList } from "@/components/picker-list"
+import { RollingTitle } from "@/components/rolling-title"
 import { useText } from "@/components/text-provider"
 
 function PlaylistDrawerSongs({
@@ -48,7 +49,7 @@ function PlaylistDrawerSongs({
 
         return (
           <div
-            className="group/song flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]"
+            className="group/song group/title flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]"
             draggable={canReorder && !saving}
             onDragStart={(event) => {
               if (!canReorder || saving) {
@@ -86,9 +87,9 @@ function PlaylistDrawerSongs({
                 className="size-12 rounded-[8px]"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
+                <RollingTitle className="text-[14px] leading-[18px] font-semibold text-am-label">
                   {song.title}
-                </p>
+                </RollingTitle>
                 <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
                   {song.artist}
                 </p>

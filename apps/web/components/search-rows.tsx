@@ -5,13 +5,13 @@ import type { SearchType } from "@workspace/shared/schemas/search"
 import type { SearchResponse } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
 import { MemberAvatar } from "@/components/member-avatar"
+import { RollingTitle } from "@/components/rolling-title"
 import { useText } from "@/components/text-provider"
 import { useUser } from "@/components/user-provider"
 
 const ROW_CLASS =
-  "flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-accent hover:text-accent-foreground"
-const TITLE_CLASS =
-  "truncate text-[14px] leading-[18px] font-medium text-am-label"
+  "group/title flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-accent hover:text-accent-foreground"
+const TITLE_CLASS = "text-[14px] leading-[18px] font-medium text-am-label"
 const SUBTITLE_CLASS =
   "truncate text-[13px] leading-[17px] text-am-secondary-label"
 
@@ -58,8 +58,8 @@ function SearchRows({
         className={ROW_CLASS}
       >
         <Artwork imageUrl={item.imageUrl} className="size-11 rounded-lg" />
-        <div className="min-w-0">
-          <p className={TITLE_CLASS}>{item.title}</p>
+        <div className="min-w-0 flex-1">
+          <RollingTitle className={TITLE_CLASS}>{item.title}</RollingTitle>
           <p className={SUBTITLE_CLASS}>{getYear(item.releaseDate)}</p>
           <p className={SUBTITLE_CLASS}>{item.artist}</p>
         </div>
@@ -80,8 +80,8 @@ function SearchRows({
           imageUrl={artist.imageUrl}
           className="size-11 text-[13px]"
         />
-        <div className="min-w-0">
-          <p className={TITLE_CLASS}>{artist.name}</p>
+        <div className="min-w-0 flex-1">
+          <RollingTitle className={TITLE_CLASS}>{artist.name}</RollingTitle>
           <p className={SUBTITLE_CLASS}>
             {artist.roles
               .map(
@@ -103,8 +103,8 @@ function SearchRows({
       className={ROW_CLASS}
     >
       <Artwork imageUrl={null} className="size-11 rounded-lg" />
-      <div className="min-w-0">
-        <p className={TITLE_CLASS}>{playlist.name}</p>
+      <div className="min-w-0 flex-1">
+        <RollingTitle className={TITLE_CLASS}>{playlist.name}</RollingTitle>
         <p className={SUBTITLE_CLASS}>{text.playlist}</p>
       </div>
     </Link>

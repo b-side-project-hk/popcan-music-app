@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import type { PlaylistDetail } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
+import { RollingTitle } from "@/components/rolling-title"
 import { TrackActions } from "@/components/track-actions"
 
 function SongList({ songs }: { songs: PlaylistDetail["songs"] }) {
@@ -12,7 +13,7 @@ function SongList({ songs }: { songs: PlaylistDetail["songs"] }) {
           key={song.id}
           className="border-t border-black/[0.08] first:border-t-0"
         >
-          <div className="group/row flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
+          <div className="group/row group/title flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
             <Link
               href={`/song/${song.id}`}
               className="flex min-w-0 flex-1 items-center gap-4"
@@ -25,9 +26,9 @@ function SongList({ songs }: { songs: PlaylistDetail["songs"] }) {
                 className="size-10 rounded-[8px]"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-medium text-am-label">
+                <RollingTitle className="text-[16px] font-medium text-am-label">
                   {song.title}
-                </p>
+                </RollingTitle>
                 <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">
                   {song.artist}
                 </p>

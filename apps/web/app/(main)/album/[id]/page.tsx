@@ -9,6 +9,7 @@ import { parseAlbumId } from "@workspace/shared/schemas/albums"
 import { MediaHero } from "@/components/media-hero"
 import { getSessionUser } from "@/lib/session"
 import { Reviews } from "@/components/reviews"
+import { RollingTitle } from "@/components/rolling-title"
 import { TrackActions } from "@/components/track-actions"
 
 export default async function AlbumPage({
@@ -56,15 +57,15 @@ export default async function AlbumPage({
             key={track.id}
             className="border-t border-black/[0.08] first:border-t-0"
           >
-            <div className="group/row flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
+            <div className="group/row group/title flex items-center gap-4 rounded-[8px] px-3 py-3.5 transition-colors hover:bg-black/[0.045]">
               <span className="w-6 shrink-0 text-[15px] text-am-secondary-label">
                 {track.number}
               </span>
               <Link
                 href={`/song/${track.id}`}
-                className="min-w-0 flex-1 truncate text-[16px] font-medium text-am-label hover:underline"
+                className="min-w-0 flex-1 text-[16px] font-medium text-am-label hover:underline"
               >
-                {track.title}
+                <RollingTitle>{track.title}</RollingTitle>
               </Link>
               <TrackActions
                 trackTitle={track.title}
