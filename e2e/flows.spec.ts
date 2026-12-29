@@ -63,8 +63,7 @@ test("a new user signs up with an email code, password, terms and name", async (
   await page.getByRole("button", { name: "Create password" }).click()
   await page.getByRole("checkbox").check()
   await page.getByRole("button", { name: "Accept and Continue" }).click()
-  await page.getByLabel("First name").fill("New")
-  await page.getByLabel("Last name").fill("Member")
+  await page.getByLabel("Name", { exact: true }).fill("New Member")
   await page.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(
     page.getByRole("button", { name: "Account", exact: true })
@@ -214,7 +213,7 @@ async function openSettings(page: Page) {
   await page.getByRole("button", { name: "Account", exact: true }).click()
   await page.getByRole("menuitem", { name: "Settings" }).click()
   const settings = page.getByRole("dialog", { name: "Settings", exact: true })
-  await expect(settings.getByLabel("First name")).toBeVisible()
+  await expect(settings.getByLabel("Name", { exact: true })).toBeVisible()
   return settings
 }
 
@@ -224,12 +223,12 @@ test("settings save by themselves", async ({ page }) => {
   await expect(settings.getByRole("button", { name: "Save" })).toHaveCount(0)
 
   // Leaving the field saves it.
-  await settings.getByLabel("Last name").fill("Changed")
+  await settings.getByLabel("Name", { exact: true }).fill("Alice Changed")
   await settings.getByLabel("Date of birth").focus()
   await expect(page.getByText("Your changes are saved.")).toBeVisible()
 
   // A wrong value shows its error, and does not stop the other fields.
-  await settings.getByLabel("First name").fill("")
+  await settings.getByLabel("Name", { exact: true }).fill("")
   await settings.getByLabel("Description").fill("Saved with Escape")
   await expect(settings.getByRole("alert")).toHaveCount(1)
   await page.keyboard.press("Escape")
@@ -237,8 +236,9 @@ test("settings save by themselves", async ({ page }) => {
 
   await page.reload()
   settings = await openSettings(page)
-  await expect(settings.getByLabel("First name")).toHaveValue("Alice")
-  await expect(settings.getByLabel("Last name")).toHaveValue("Changed")
+  await expect(settings.getByLabel("Name", { exact: true })).toHaveValue(
+    "Alice Changed"
+  )
   await expect(settings.getByLabel("Description")).toHaveValue(
     "Saved with Escape"
   )

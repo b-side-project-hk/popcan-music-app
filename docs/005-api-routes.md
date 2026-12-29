@@ -412,8 +412,7 @@ None
 {
   "id": "u1",
   "email": "amy@mail.com",
-  "firstName": "Amy",
-  "lastName": "Chan",
+  "name": "Amy Chan",
   "imageUrl": null,
   "description": "I love jazz",
   "gender": "custom", // female, male, custom or prefer_not_to_say
@@ -447,7 +446,7 @@ None
 ```jsonc
 // Send only what changed
 {
-  "firstName": "Amy",
+  "name": "Amy Chan",
   "imageUrl": null, // null removes the photo
   "interests": ["Jazz", "Rock"] // max 10
 }
@@ -457,7 +456,7 @@ None
 
 ```jsonc
 // Same shape as GET /api/me
-{ "id": "u1", "firstName": "Amy", "interests": ["Jazz", "Rock"] }
+{ "id": "u1", "name": "Amy Chan", "interests": ["Jazz", "Rock"] }
 ```
 
 [Back to Overview](#overview)

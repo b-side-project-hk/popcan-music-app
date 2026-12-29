@@ -44,9 +44,7 @@
 | id | uuid | Yes | gen_random_uuid() | [PK] User ID |
 | email | text | Yes | — | Email, unique |
 | email_verified | boolean | Yes | false | Email is confirmed |
-| name | text | Yes | — | Full name, needed by Better Auth |
-| first_name | text | No | — | Max 50 letters |
-| last_name | text | No | — | Max 50 letters |
+| name | text | Yes | — | Full name, max 50 letters. Empty until the name page is done |
 | image_url | text | No | — | Profile photo link |
 | description | text | No | — | Max 250 letters |
 | gender | text | Yes | 'prefer_not_to_say' | female, male, custom or prefer_not_to_say |

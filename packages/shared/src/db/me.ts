@@ -29,8 +29,7 @@ export async function getMe(db: Db, userId: string): Promise<Me | null> {
   return {
     id: user.id,
     email: user.email,
-    firstName: user.firstName,
-    lastName: user.lastName,
+    name: user.name,
     imageUrl: user.imageUrl,
     description: user.description,
     gender: user.gender,
@@ -52,18 +51,7 @@ export async function updateMe(
 ): Promise<void> {
   const { interests, ...fields } = data
   await db.transaction(async (tx) => {
-    const [current] = await tx
-      .select({ firstName: users.firstName, lastName: users.lastName })
-      .from(users)
-      .where(eq(users.id, userId))
-    const firstName = fields.firstName ?? current?.firstName
-    const lastName = fields.lastName ?? current?.lastName
     const changes = { ...fields, updatedAt: new Date() }
-    if (fields.firstName || fields.lastName) {
-      Object.assign(changes, {
-        name: [firstName, lastName].filter(Boolean).join(" "),
-      })
-    }
     if (fields.gender && fields.gender !== "custom") {
       Object.assign(changes, { customGender: null })
     }

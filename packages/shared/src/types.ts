@@ -282,8 +282,8 @@ export type RecentSearchesResponse = { items: RecentSearch[] }
 export type Me = {
   id: string
   email: string
-  firstName: string | null
-  lastName: string | null
+  // Empty until the user finishes the name page.
+  name: string
   imageUrl: string | null
   description: string | null
   gender: "female" | "male" | "custom" | "prefer_not_to_say"

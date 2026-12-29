@@ -40,8 +40,7 @@ vi.mock("@/lib/auth-client", () => ({
 const ME: Me = {
   id: "u1",
   email: "amy@example.com",
-  firstName: "Amy",
-  lastName: "Chan",
+  name: "Amy Chan",
   imageUrl: null,
   description: "I love jazz",
   gender: "custom",
@@ -73,7 +72,7 @@ test("the form shows the saved values and every tab in both languages", () => {
     const html = render(language, <SettingsForm me={ME} />)
 
     for (const tab of Object.values(text.tabs)) expect(html).toContain(tab)
-    for (const value of ["Amy", "Chan", "amy@example.com", "My text"]) {
+    for (const value of ["Amy Chan", "amy@example.com", "My text"]) {
       expect(html).toContain(value)
     }
     expect(html).toContain('value="31/01/2000"')
@@ -124,9 +123,7 @@ test("a wrong field shows its error in both languages", () => {
       )
 
     expect(tab({})).not.toContain('role="alert"')
-    expect(tab({ firstName: true })).toContain(
-      text.nameError.replace("{max}", "50")
-    )
+    expect(tab({ name: true })).toContain(text.nameError.replace("{max}", "50"))
     expect(tab({ customGender: true })).toContain(
       text.customGenderError.replace("{max}", "50")
     )
@@ -138,7 +135,7 @@ test("a wrong field shows its error in both languages", () => {
 
 test("nothing changes until a value differs from the saved one", () => {
   expect(changesOf({})).toEqual({})
-  expect(changesOf({ firstName: " Amy " })).toEqual({})
+  expect(changesOf({ name: " Amy Chan " })).toEqual({})
   expect(changesOf({ interests: ["Rock", "Jazz"] })).toEqual({})
 })
 
@@ -157,7 +154,7 @@ test("removing the picture sends null, and a new one waits for upload", () => {
 test("the changes of all tabs are sent together", () => {
   expect(
     changesOf({
-      firstName: "May",
+      name: "May",
       dateOfBirth: "01/02/1999",
       language: "zh-Hant",
       visibility: "only_me",
@@ -165,7 +162,7 @@ test("the changes of all tabs are sent together", () => {
       interests: ["Jazz"],
     })
   ).toEqual({
-    firstName: "May",
+    name: "May",
     dateOfBirth: "1999-02-01",
     language: "zh-Hant",
     visibility: "only_me",
@@ -175,17 +172,17 @@ test("the changes of all tabs are sent together", () => {
 })
 
 test("only the given values are saved", async () => {
-  const request = vi.fn(async () => Response.json({ ...ME, firstName: "May" }))
+  const request = vi.fn(async () => Response.json({ ...ME, name: "May" }))
   vi.stubGlobal("fetch", request)
 
-  expect(await saveSettings(ME, { firstName: "Amy" })).toBe(ME)
+  expect(await saveSettings(ME, { name: "Amy Chan" })).toBe(ME)
   expect(request).not.toHaveBeenCalled()
 
-  const saved = await saveSettings(ME, { firstName: "May" })
-  expect(saved).toEqual({ ...ME, firstName: "May" })
+  const saved = await saveSettings(ME, { name: "May" })
+  expect(saved).toEqual({ ...ME, name: "May" })
   expect(request).toHaveBeenCalledWith(
     "/api/me",
-    expect.objectContaining({ method: "PATCH", body: '{"firstName":"May"}' })
+    expect.objectContaining({ method: "PATCH", body: '{"name":"May"}' })
   )
   vi.unstubAllGlobals()
 })
@@ -245,15 +242,13 @@ test("today is not in the past", () => {
 
 test("each wrong field gets its own error", () => {
   const changes = changesOf({
-    firstName: " ",
-    lastName: "a".repeat(51),
+    name: " ",
     description: "a".repeat(251),
     customGender: "a".repeat(51),
     interests: ["Jazz", "jazz"],
   })
   expect(getErrors(changes)).toEqual({
-    firstName: true,
-    lastName: true,
+    name: true,
     description: true,
     customGender: true,
     interests: true,

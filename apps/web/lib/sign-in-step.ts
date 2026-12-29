@@ -16,7 +16,7 @@ export function findSignInStep(me: Me | null): SignInStep | null {
   if (!me) return "/sign-in"
   if (me.signInMethods.length === 0) return "/sign-in/verify"
   if (!me.termsAccepted) return "/sign-in/terms"
-  if (!me.firstName) return "/sign-in/name"
+  if (!me.name) return "/sign-in/name"
   return null
 }
 

@@ -6,8 +6,7 @@ import { findSignInStep } from "@/lib/sign-in-step"
 const done: Me = {
   id: "u1",
   email: "amy@mail.com",
-  firstName: "Amy",
-  lastName: "Chan",
+  name: "Amy Chan",
   imageUrl: null,
   description: null,
   gender: "prefer_not_to_say",
@@ -35,14 +34,8 @@ test("a user who has not agreed needs the terms step", () => {
   )
 })
 
-test("a user without a first name needs the name step", () => {
-  expect(findSignInStep({ ...done, firstName: null })).toBe("/sign-in/name")
-})
-
-test("a Google user without a last name has no missing step", () => {
-  expect(
-    findSignInStep({ ...done, lastName: null, signInMethods: ["google"] })
-  ).toBeNull()
+test("a user without a name needs the name step", () => {
+  expect(findSignInStep({ ...done, name: "" })).toBe("/sign-in/name")
 })
 
 test("a finished user has no missing step", () => {

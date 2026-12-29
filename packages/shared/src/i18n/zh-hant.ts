@@ -302,8 +302,7 @@ export const zhHant: Text = {
     notPicture: "請選擇 JPEG、PNG 或 WebP 圖片。",
     pictureTooBig: "圖片大小不可超過 5 MB。",
     uploadFailed: "無法上載你的圖片，請再試一次。",
-    firstName: "名字",
-    lastName: "姓氏",
+    name: "姓名",
     nameError: "請輸入名稱，最多 {max} 個字母。",
     email: "電郵",
     gender: "性別",
@@ -445,9 +444,8 @@ export const zhHant: Text = {
     nameTitle: "輸入你的姓名",
     nameIntro:
       "很高興認識你！請告訴我們你的姓名，讓其他人在你分享歌曲、播放清單和評論時知道是你。",
-    firstName: "名字",
-    lastName: "姓氏",
-    nameInvalid: "請輸入姓名，每項最多 {max} 個字。",
+    name: "姓名",
+    nameInvalid: "請輸入姓名，最多 {max} 個字。",
     continue: "繼續",
   },
   email: {

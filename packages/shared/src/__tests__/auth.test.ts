@@ -625,7 +625,7 @@ describe("google", () => {
     )
   })
 
-  test("a new user gets the names from Google, no photo, and goes to terms", async () => {
+  test("a new user gets the name from Google, no photo, and goes to terms", async () => {
     profile("new@mail.com")
     const res = await goThroughGoogle(startSignIn)
     expect(res.status).toBe(302)
@@ -633,8 +633,7 @@ describe("google", () => {
     const [user] = await db.select().from(users)
     expect(user).toMatchObject({
       email: "new@mail.com",
-      firstName: "Amy",
-      lastName: "Chan",
+      name: "Amy Chan",
       imageUrl: null,
       termsAcceptedAt: null,
     })

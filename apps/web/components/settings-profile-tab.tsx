@@ -32,10 +32,6 @@ function SettingsProfileTab({
   onPick: (values: Partial<SettingsDraft>) => Promise<boolean>
 }) {
   const text = useText().settings
-  const names = [
-    { key: "firstName", label: text.firstName },
-    { key: "lastName", label: text.lastName },
-  ] as const
 
   return (
     <div hidden={hidden} className="flex flex-col gap-5">
@@ -48,30 +44,26 @@ function SettingsProfileTab({
         onChange={(imageUrl) => onPick({ imageUrl })}
       />
 
-      <div className="grid grid-cols-2 items-start gap-3">
-        {names.map(({ key, label }) => (
-          <label key={key} className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-medium text-am-label">
-              {label}
-            </span>
-            <Input
-              value={draft[key]}
-              onValueChange={(value) => onType({ [key]: value })}
-              placeholder={label}
-              aria-label={label}
-              aria-invalid={errors[key]}
-              className={FIELD_CLASS}
-            />
-            <SettingsError
-              message={
-                errors[key]
-                  ? text.nameError.replace("{max}", String(MAX_NAME_LENGTH))
-                  : undefined
-              }
-            />
-          </label>
-        ))}
-      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[14px] font-medium text-am-label">
+          {text.name}
+        </span>
+        <Input
+          value={draft.name}
+          onValueChange={(name) => onType({ name })}
+          placeholder={text.name}
+          aria-label={text.name}
+          aria-invalid={errors.name}
+          className={FIELD_CLASS}
+        />
+        <SettingsError
+          message={
+            errors.name
+              ? text.nameError.replace("{max}", String(MAX_NAME_LENGTH))
+              : undefined
+          }
+        />
+      </label>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium text-am-label">

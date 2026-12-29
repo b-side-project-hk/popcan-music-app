@@ -95,15 +95,14 @@ This file lists what the app needs. Some needs are not built yet.
 - user can see "Enter your name"
 - user can see why the app asks for a name (others can know who shares songs, playlists and reviews)
 - page has no logo
-- user must enter a first name
-- user must enter a last name
+- user must enter a name in one box, in any order (e.g. "Amy Chan" or "陳大文")
 - name with only spaces is not allowed
 - browser can fill in the name for the user
 - user can click "Continue"
 - system saves the name
 - user goes to home
-- first name and last name are each max 50 letters
-- user has a first name and a last name, but no username
+- name is max 50 letters
+- user has a name, but no username
 - system gives each user an ID
 
 ## header
@@ -615,8 +614,8 @@ This menu opens from "Add to list" and from track buttons.
 - user can see the new picture before saving
 - user can click "Remove" in the popup to delete the picture
 - user sees a default icon when there is no picture
-- user can change first name and last name
-- first name and last name cannot be empty
+- user can change their name
+- name cannot be empty
 - user can see their email but cannot change it in the MVP
 - user can choose gender: "Female", "Male", "Custom" or "Prefer not to say"
 - "Prefer not to say" is the default

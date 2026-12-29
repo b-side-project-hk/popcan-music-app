@@ -303,8 +303,7 @@ export const en = {
     notPicture: "Choose a JPEG, PNG or WebP picture.",
     pictureTooBig: "The picture must be 5 MB or smaller.",
     uploadFailed: "Couldn't upload your picture. Please try again.",
-    firstName: "First name",
-    lastName: "Last name",
+    name: "Name",
     nameError: "Enter a name of up to {max} letters.",
     email: "Email",
     gender: "Gender",
@@ -449,9 +448,8 @@ export const en = {
     nameTitle: "Enter your name",
     nameIntro:
       "Nice to meet you! Tell us your name so others know it's you when you share songs, playlists and reviews.",
-    firstName: "First name",
-    lastName: "Last name",
-    nameInvalid: "Enter your name, up to {max} letters each.",
+    name: "Name",
+    nameInvalid: "Enter your name, up to {max} letters.",
     continue: "Continue",
   },
   email: {

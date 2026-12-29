@@ -26,8 +26,8 @@ export default async function setup() {
       ["00000000-0000-4000-8000-000000000002", "Bob Tester", "bob@example.com"],
     ]) {
       await client.query(
-        "insert into public.users (id, name, first_name, last_name, email, email_verified, terms_accepted_at) values ($1, $2, $3, $4, $5, true, now())",
-        [id, name, name.split(" ")[0], "Tester", email]
+        "insert into public.users (id, name, email, email_verified, terms_accepted_at) values ($1, $2, $3, true, now())",
+        [id, name, email]
       )
       await client.query(
         "insert into public.accounts (user_id, provider_id, account_id, password) values ($1::uuid, 'credential', $1::text, $2)",

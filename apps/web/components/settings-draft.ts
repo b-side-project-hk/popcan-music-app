@@ -8,16 +8,14 @@ export type SettingsDraft = Pick<
 > & {
   // A new picture is a data URL. `saveSettings` uploads it.
   imageUrl: string | null
-  firstName: string
-  lastName: string
+  name: string
   description: string
   customGender: string
   dateOfBirth: string
 }
 
 export type SettingsErrorField =
-  | "firstName"
-  | "lastName"
+  | "name"
   | "customGender"
   | "dateOfBirth"
   | "description"
@@ -28,8 +26,7 @@ export type SettingsErrors = Partial<Record<SettingsErrorField, boolean>>
 function toDraft(me: Me): SettingsDraft {
   return {
     imageUrl: me.imageUrl,
-    firstName: me.firstName ?? "",
-    lastName: me.lastName ?? "",
+    name: me.name,
     description: me.description ?? "",
     gender: me.gender,
     customGender: me.customGender ?? "",
@@ -57,10 +54,8 @@ function getChanges(me: Me, values: Partial<SettingsDraft>): UpdateMe {
   // `saveSettings` adds a new picture after its upload.
   if (draft.imageUrl === null && saved.imageUrl) changes.imageUrl = null
 
-  const firstName = draft.firstName.trim()
-  const lastName = draft.lastName.trim()
-  if (firstName !== saved.firstName) changes.firstName = firstName
-  if (lastName !== saved.lastName) changes.lastName = lastName
+  const name = draft.name.trim()
+  if (name !== saved.name) changes.name = name
   if (draft.description !== saved.description) {
     changes.description = draft.description
   }
