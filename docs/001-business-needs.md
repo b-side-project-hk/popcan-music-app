@@ -605,9 +605,10 @@ This menu opens from "Add to list" and from track buttons.
 
 ### Profile tab
 
-- user can upload a picture (image files only)
+- user can click "Edit" next to the picture to open a picture popup
+- user can upload a picture in the popup (image files only)
 - user can see the new picture before saving
-- user can click "Remove" to delete the picture
+- user can click "Remove" in the popup to delete the picture
 - user sees a default icon when there is no picture
 - user can change first name and last name
 - first name and last name cannot be empty
@@ -628,7 +629,10 @@ This menu opens from "Add to list" and from track buttons.
 - interests show on the user's profile
 - user can click "Preview my profile" to see their public page
 - picture is max 5MB
-- user can crop and move the picture to set what shows
+- user can move and resize a square with a circle in it to set what shows
+- picture is bright inside the circle and dim outside it
+- user can click "Confirm" to use the new picture, and "Save" in settings to keep it
+- user can click "Cancel" to drop the changes in the popup
 - user can type their own text for "Custom" gender
 - gender and date of birth are private
 - user can pick max 10 interests in the MVP
