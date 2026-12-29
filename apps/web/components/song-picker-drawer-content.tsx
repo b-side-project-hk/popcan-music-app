@@ -97,7 +97,14 @@ function SongPickerDrawerContent({
         </ToggleGroup>
       }
       renderItem={(item) => (
-        <div className="group/title flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
+        // The whole row is the click area, so its button ignores the mouse.
+        <div
+          className="group/title flex cursor-pointer items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors select-none hover:bg-black/[0.045] [&_button]:pointer-events-none"
+          onClick={(event) => {
+            if ((event.target as Element).closest("button")) return
+            event.currentTarget.querySelector("button")?.click()
+          }}
+        >
           <Artwork imageUrl={item.imageUrl} className="size-12 rounded-[8px]" />
           <div className="min-w-0 flex-1">
             <RollingTitle className="text-[14px] leading-[18px] font-semibold text-am-label">

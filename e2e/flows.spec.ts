@@ -256,6 +256,35 @@ test("a setting that cannot be saved goes back", async ({ page }) => {
   await expect(settings.getByRole("switch")).toBeChecked()
 })
 
+test("a click anywhere on a song row marks it as listened", async ({
+  page,
+}) => {
+  await signIn(page)
+  await page.goto("/profile/listened-songs")
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  const row = page
+    .getByRole("dialog")
+    .locator("li")
+    .filter({ hasText: "Second Test Song" })
+
+  const saved = page.waitForResponse("**/api/me/listens")
+  await row.getByText("Second Test Song").click()
+  await expect(row.locator(".animate-heart-pop")).toBeVisible()
+  await expect(
+    row.getByRole("button", { name: "Unmark as listened" })
+  ).toBeVisible()
+  expect((await saved).ok()).toBe(true)
+
+  // A click on the icon goes to the row, so the icon has no hover effect.
+  const icon = row.getByRole("button", { name: "Unmark as listened" })
+  await icon.hover({ force: true })
+  expect(await icon.evaluate((button) => button.matches(":hover"))).toBe(false)
+  await icon.click({ force: true })
+  await expect(
+    row.getByRole("button", { name: "Mark as listened", exact: true })
+  ).toBeVisible()
+})
+
 // Last, because it changes Bob's password.
 test("change the password in its own popup", async ({ page }) => {
   const newPassword = "Another browser password 43!"
