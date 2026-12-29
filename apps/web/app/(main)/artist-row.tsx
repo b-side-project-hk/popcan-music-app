@@ -8,7 +8,11 @@ import { useText } from "@/components/text-provider"
 
 import { CarouselRow } from "./carousel-row"
 
-function ArtistCard({ id, name, imageUrl }: ArtistRef) {
+type RowArtist = ArtistRef & { workCount?: number }
+
+function ArtistCard({ id, name, imageUrl, workCount }: RowArtist) {
+  const text = useText().artist
+
   return (
     <Link href={`/artist/${id}`} className="block w-40 shrink-0">
       <MemberAvatar
@@ -19,6 +23,13 @@ function ArtistCard({ id, name, imageUrl }: ArtistRef) {
       <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
         {name}
       </p>
+      {workCount !== undefined ? (
+        <p className="truncate text-[14px] leading-[18px] text-am-secondary-label">
+          {workCount === 1
+            ? text.oneWork
+            : text.workCount.replace("{count}", String(workCount))}
+        </p>
+      ) : null}
     </Link>
   )
 }
@@ -30,7 +41,7 @@ function ArtistRow({
 }: {
   id: string
   title: string
-  artists: ArtistRef[]
+  artists: RowArtist[]
 }) {
   const text = useText().home
 

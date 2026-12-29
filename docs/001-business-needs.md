@@ -315,6 +315,7 @@ This file lists what the app needs. Some needs are not built yet.
 - user can click a related artist to open their page
 - user sees a message asking them to pick a role when all roles are off
 - "Crossover with" shows artists who are on the same songs
+- each related artist shows the number of songs they share with this artist (e.g. "3 works")
 - user cannot follow an artist
 - admin provides the artist description, and it is saved in the database
 

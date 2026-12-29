@@ -108,15 +108,17 @@ export async function getArtist(db: Db, id: number): Promise<Artist | null> {
     id: number
     name: string
     imageUrl: string | null
+    workCount: number
   }>(sql`
-    select a.id, a.name, a.image_url as "imageUrl"
+    select a.id, a.name, a.image_url as "imageUrl",
+      count(distinct mine.song_id)::int as "workCount"
     from curated.songs_artists_roles mine
     join curated.songs_artists_roles other
       on other.song_id = mine.song_id and other.artist_id <> mine.artist_id
     join curated.artists a on a.id = other.artist_id
     where mine.artist_id = ${id}
     group by a.id
-    order by count(distinct mine.song_id) desc, a.id asc
+    order by "workCount" desc, a.id asc
     limit ${CROSSOVER_ARTISTS_COUNT}
   `)
 

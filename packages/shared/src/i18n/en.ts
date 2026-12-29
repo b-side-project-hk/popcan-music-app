@@ -391,6 +391,8 @@ export const en = {
       Featuring: "Featuring",
     },
     crossoverWith: "Crossover with",
+    oneWork: "1 work",
+    workCount: "{count} works",
     pickRole: "Pick a role to see songs.",
     filterByRole: "Filter by role",
   },

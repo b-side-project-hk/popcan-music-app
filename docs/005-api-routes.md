@@ -724,7 +724,7 @@ None
       "songs": [{ "id": 101, "title": "Sky", "artist": "Amy", "imageUrl": null }]
     }
   ],
-  "crossoverArtists": [{ "id": 8, "name": "Ben", "imageUrl": null }]
+  "crossoverArtists": [{ "id": 8, "name": "Ben", "imageUrl": null, "workCount": 3 }]
 }
 ```
 

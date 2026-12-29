@@ -152,7 +152,7 @@ export type Artist = ArtistRef & {
   spotifyUrl: string | null
   appleMusicUrl: string | null
   roles: ArtistRole[]
-  crossoverArtists: ArtistRef[]
+  crossoverArtists: (ArtistRef & { workCount: number })[]
 }
 
 // A playlist in a card or list row.

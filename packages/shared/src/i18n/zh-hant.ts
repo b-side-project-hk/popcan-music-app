@@ -390,6 +390,8 @@ export const zhHant: Text = {
       Featuring: "合唱",
     },
     crossoverWith: "合作過的藝人",
+    oneWork: "1 首作品",
+    workCount: "{count} 首作品",
     pickRole: "選擇一個角色來查看歌曲。",
     filterByRole: "依角色篩選",
   },
