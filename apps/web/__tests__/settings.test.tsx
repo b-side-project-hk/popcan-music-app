@@ -315,7 +315,7 @@ test("each password error shows in both languages", () => {
 })
 
 test("the new passwords are checked before saving", () => {
-  const long = "a".repeat(15)
+  const long = "a".repeat(12)
   const check = (current: string, next: string, confirm: string) =>
     getPasswordErrors({ current, next, confirm })
 

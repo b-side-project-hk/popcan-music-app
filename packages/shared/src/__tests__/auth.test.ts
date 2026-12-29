@@ -344,12 +344,12 @@ describe("passwords", () => {
     return lastCode()
   }
 
-  test("must be 15 to 128 characters and not leaked", async () => {
+  test("must be 12 to 128 characters and not leaked", async () => {
     await addUser("pw@mail.com", ["password"])
     const otp = await startReset("pw@mail.com")
     const reset = (password: string) =>
       post("/email-otp/reset-password", { email: "pw@mail.com", otp, password })
-    expect((await reset("a".repeat(14))).status).toBe(400)
+    expect((await reset("a".repeat(11))).status).toBe(400)
     expect((await reset("a".repeat(129))).status).toBe(400)
     expect((await reset(LEAKED)).status).toBe(400)
     expect((await reset("a".repeat(128))).status).toBe(200)

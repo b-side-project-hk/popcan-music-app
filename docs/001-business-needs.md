@@ -645,7 +645,7 @@ This menu opens from "Add to list" and from track buttons.
 - user without a password sees "Sign-in method: Sign in with Google" instead of password fields
 - user without a password can create one to turn on email sign-in
 - user with a password can turn on Google sign-in
-- password is at least 15 characters (NIST SP 800-63B standard)
+- password is at least 12 characters (OWASP ASVS needs 8, NIST SP 800-63B asks for 15 without a second sign-in step)
 - system allows passwords up to at least 64 characters
 - password can use any characters and spaces, with no rules like "one capital letter"
 - system rejects common and leaked passwords
