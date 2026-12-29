@@ -6,7 +6,7 @@ export type SettingsDraft = Pick<
   Me,
   "gender" | "language" | "visibility" | "notificationsEnabled" | "interests"
 > & {
-  // A new picture is a data URL until "Save" uploads it.
+  // A new picture is a data URL. `saveSettings` uploads it.
   imageUrl: string | null
   firstName: string
   lastName: string
@@ -49,11 +49,12 @@ function toIsoDate(text: string): string | null {
 }
 
 // Only what differs from the saved values, as PATCH /api/me takes it.
-function getChanges(me: Me, draft: SettingsDraft): UpdateMe {
+function getChanges(me: Me, values: Partial<SettingsDraft>): UpdateMe {
   const saved = toDraft(me)
+  const draft = { ...saved, ...values }
   const changes: UpdateMe = {}
 
-  // A new picture is added by the form after its upload.
+  // `saveSettings` adds a new picture after its upload.
   if (draft.imageUrl === null && saved.imageUrl) changes.imageUrl = null
 
   const firstName = draft.firstName.trim()
@@ -99,4 +100,19 @@ function getErrors(changes: UpdateMe): SettingsErrors {
   )
 }
 
-export { getChanges, getErrors, toDraft }
+// Puts the saved values back, but keeps a newer choice made while saving.
+function undoValues(
+  draft: SettingsDraft,
+  values: Partial<SettingsDraft>,
+  me: Me
+): SettingsDraft {
+  const saved = toDraft(me)
+  const keys = Object.keys(values) as (keyof SettingsDraft)[]
+  const failed = keys.filter((key) => draft[key] === values[key])
+  return {
+    ...draft,
+    ...Object.fromEntries(failed.map((key) => [key, saved[key]])),
+  }
+}
+
+export { getChanges, getErrors, toDraft, undoValues }

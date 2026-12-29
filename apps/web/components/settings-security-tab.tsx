@@ -3,23 +3,13 @@ import { SettingsChangePassword } from "@/components/settings-change-password"
 import { SettingsCreatePassword } from "@/components/settings-create-password"
 import { SettingsDeleteAccount } from "@/components/settings-delete-account"
 import { SettingsGoogle } from "@/components/settings-google"
-import type {
-  PasswordDraft,
-  PasswordErrors,
-} from "@/components/settings-password"
 import { useText } from "@/components/text-provider"
 
 function SettingsSecurityTab({
   signInMethods,
-  password,
-  errors,
-  onPasswordChange,
   onPasswordCreated,
 }: {
   signInMethods: Me["signInMethods"]
-  password: PasswordDraft
-  errors: PasswordErrors
-  onPasswordChange: (values: Partial<PasswordDraft>) => void
   onPasswordCreated: () => void
 }) {
   const text = useText().settings
@@ -30,11 +20,7 @@ function SettingsSecurityTab({
     <div className="flex flex-col gap-8">
       {hasPassword ? (
         <>
-          <SettingsChangePassword
-            draft={password}
-            errors={errors}
-            onChange={onPasswordChange}
-          />
+          <SettingsChangePassword />
           <SettingsGoogle isOn={hasGoogle} />
         </>
       ) : (

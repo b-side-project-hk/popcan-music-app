@@ -23,7 +23,8 @@ function SettingsProfilePictureField({
   onChange,
 }: {
   value: string | null
-  onChange: (imageUrl: string | null) => void
+  // Tells whether the picture is saved.
+  onChange: (imageUrl: string | null) => Promise<boolean>
 }) {
   const text = useText().settings
   const [open, setOpen] = useState(false)
@@ -63,15 +64,13 @@ function SettingsProfilePictureField({
             <SettingsPictureEditor
               imageUrl={value}
               initialPicture={picture}
-              onConfirm={(next) => {
-                setPicture(next)
-                onChange(encodeCrop(next))
+              onConfirm={async (next) => {
                 setOpen(false)
+                if (await onChange(encodeCrop(next))) setPicture(next)
               }}
-              onRemove={() => {
-                setPicture(undefined)
-                onChange(null)
+              onRemove={async () => {
                 setOpen(false)
+                if (await onChange(null)) setPicture(undefined)
               }}
             />
           </DialogContent>

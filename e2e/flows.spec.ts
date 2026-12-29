@@ -147,7 +147,6 @@ test("a private profile is hidden from another user", async ({ browser }) => {
   await bob.getByRole("button", { name: "Privacy", exact: true }).click()
   await bob.getByRole("button", { name: "Who can see my profile?" }).click()
   await bob.getByRole("menuitem", { name: "Only me" }).click()
-  await bob.getByRole("button", { name: "Save", exact: true }).click()
   await expect(bob.getByText("Your changes are saved.")).toBeVisible()
   await signIn(alice)
   await alice.goto(`/user/${BOB}`)
@@ -209,4 +208,72 @@ test("create a playlist, add songs, reorder them and delete it", async ({
   page.once("dialog", (confirmation) => confirmation.accept())
   await page.getByRole("button", { name: "Delete playlist" }).click()
   await expect(page.getByText("Final playlist")).toHaveCount(0)
+})
+
+async function openSettings(page: Page) {
+  await page.getByRole("button", { name: "Account", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Settings" }).click()
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true })
+  await expect(settings.getByLabel("First name")).toBeVisible()
+  return settings
+}
+
+test("settings save by themselves", async ({ page }) => {
+  await signIn(page)
+  let settings = await openSettings(page)
+  await expect(settings.getByRole("button", { name: "Save" })).toHaveCount(0)
+
+  // Leaving the field saves it.
+  await settings.getByLabel("Last name").fill("Changed")
+  await settings.getByLabel("Date of birth").focus()
+  await expect(page.getByText("Your changes are saved.")).toBeVisible()
+
+  // A wrong value shows its error, and does not stop the other fields.
+  await settings.getByLabel("First name").fill("")
+  await settings.getByLabel("Description").fill("Saved with Escape")
+  await expect(settings.getByRole("alert")).toHaveCount(1)
+  await page.keyboard.press("Escape")
+  await expect(settings).toHaveCount(0)
+
+  await page.reload()
+  settings = await openSettings(page)
+  await expect(settings.getByLabel("First name")).toHaveValue("Alice")
+  await expect(settings.getByLabel("Last name")).toHaveValue("Changed")
+  await expect(settings.getByLabel("Description")).toHaveValue(
+    "Saved with Escape"
+  )
+  await settings.getByRole("button", { name: "Close", exact: true }).click()
+  await expect(settings).toHaveCount(0)
+})
+
+test("a setting that cannot be saved goes back", async ({ page }) => {
+  await signIn(page)
+  const settings = await openSettings(page)
+  await page.route("**/api/me", (route) => route.fulfill({ status: 500 }))
+  await settings.getByRole("button", { name: "Notification" }).click()
+  await settings.getByRole("switch").click()
+  await expect(page.getByText("Couldn't save your changes.")).toBeVisible()
+  await expect(settings.getByRole("switch")).toBeChecked()
+})
+
+// Last, because it changes Bob's password.
+test("change the password in its own popup", async ({ page }) => {
+  const newPassword = "Another browser password 43!"
+  await signIn(page, "bob@example.com")
+  const settings = await openSettings(page)
+  await settings.getByRole("button", { name: "Security and Sign-in" }).click()
+  await settings.getByRole("button", { name: "Change password" }).click()
+
+  const popup = page.getByRole("dialog", { name: "Change password" })
+  await popup.getByLabel("Current password").fill("Not the password 41!")
+  await popup.getByLabel("New password", { exact: true }).fill(newPassword)
+  await popup.getByLabel("Confirm new password").fill(newPassword)
+  await popup.getByRole("button", { name: "Confirm" }).click()
+  await expect(popup.getByText("The current password is wrong.")).toBeVisible()
+
+  await popup.getByLabel("Current password").fill(PASSWORD)
+  await popup.getByRole("button", { name: "Confirm" }).click()
+  await expect(page.getByText("Your password is changed.")).toBeVisible()
+  await expect(popup).toHaveCount(0)
+  await expect(settings).toBeVisible()
 })

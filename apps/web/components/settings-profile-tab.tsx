@@ -20,14 +20,16 @@ function SettingsProfileTab({
   email,
   draft,
   errors,
-  onChange,
+  onType,
+  onPick,
 }: {
   hidden?: boolean
   userId: string
   email: string
   draft: SettingsDraft
   errors: SettingsErrors
-  onChange: (values: Partial<SettingsDraft>) => void
+  onType: (values: Partial<SettingsDraft>) => void
+  onPick: (values: Partial<SettingsDraft>) => Promise<boolean>
 }) {
   const text = useText().settings
   const names = [
@@ -43,7 +45,7 @@ function SettingsProfileTab({
 
       <SettingsProfilePictureField
         value={draft.imageUrl}
-        onChange={(imageUrl) => onChange({ imageUrl })}
+        onChange={(imageUrl) => onPick({ imageUrl })}
       />
 
       <div className="grid grid-cols-2 items-start gap-3">
@@ -54,7 +56,7 @@ function SettingsProfileTab({
             </span>
             <Input
               value={draft[key]}
-              onValueChange={(value) => onChange({ [key]: value })}
+              onValueChange={(value) => onType({ [key]: value })}
               placeholder={label}
               aria-label={label}
               aria-invalid={errors[key]}
@@ -78,7 +80,12 @@ function SettingsProfileTab({
         <span className="text-[14px] text-am-secondary-label">{email}</span>
       </div>
 
-      <SettingsGenderField draft={draft} errors={errors} onChange={onChange} />
+      <SettingsGenderField
+        draft={draft}
+        errors={errors}
+        onType={onType}
+        onPick={onPick}
+      />
 
       <label className="flex flex-col gap-1.5">
         <span className="text-[14px] font-medium text-am-label">
@@ -86,7 +93,7 @@ function SettingsProfileTab({
         </span>
         <Input
           value={draft.dateOfBirth}
-          onValueChange={(dateOfBirth) => onChange({ dateOfBirth })}
+          onValueChange={(dateOfBirth) => onType({ dateOfBirth })}
           placeholder={text.datePlaceholder}
           aria-label={text.dateOfBirth}
           aria-invalid={errors.dateOfBirth}
@@ -103,7 +110,7 @@ function SettingsProfileTab({
         </span>
         <Textarea
           value={draft.description}
-          onChange={(e) => onChange({ description: e.target.value })}
+          onChange={(e) => onType({ description: e.target.value })}
           maxLength={MAX_DESCRIPTION_LENGTH}
           placeholder={text.descriptionPlaceholder}
           aria-label={text.description}
@@ -122,7 +129,7 @@ function SettingsProfileTab({
       <SettingsInterestsField
         value={draft.interests}
         invalid={errors.interests}
-        onChange={(interests) => onChange({ interests })}
+        onChange={(interests) => onPick({ interests })}
       />
 
       <DialogClose

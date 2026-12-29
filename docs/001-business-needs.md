@@ -599,11 +599,13 @@ This menu opens from "Add to list" and from track buttons.
 - user can open settings from the profile sidebar
 - settings opens as a popup
 - popup has tabs "Profile", "Security and Sign-in", "Preference", "Privacy" and "Notification"
-- user can click "Close"
-- user can click "Save"
-- "Save" is off until something changes
+- user can close the popup with the cross at the top right
+- changes save by themselves, with no "Save" button
+- a choice, a picture or an interest saves at once
+- typed text saves when the user leaves the field, presses Enter or closes the popup
+- wrong text shows an error and is not saved
 - user sees a message when save works or fails
-- "Close" drops unsaved changes without asking
+- choice that could not be saved goes back to the saved one
 
 ### Profile tab
 
@@ -633,18 +635,21 @@ This menu opens from "Add to list" and from track buttons.
 - picture is max 5MB
 - user can move and resize a square with a circle in it to set what shows
 - picture is bright inside the circle and dim outside it
-- user can click "Confirm" to use the new picture, and "Save" in settings to keep it
+- user can click "Confirm" to save the new picture
 - user can click "Cancel" to drop the changes in the popup
 - user can type their own text for "Custom" gender
 - gender and date of birth are private
 - user can pick max 10 interests in the MVP
 - new interest shows on the user's public profile page
 - new interest is not saved in the pick list, so user must type it again after removing it
-- interests save only after the user clicks "Save"
+- interests save when the user adds or removes one
 
 ### Security and Sign-in tab
 
-- user with a password can enter current password, new password and new password again
+- user with a password can click "Change password" to open a password popup
+- user can enter current password, new password and new password again in the popup
+- password changes only after the user clicks "Confirm"
+- user can click "Cancel" to keep the old password
 - current password must be correct
 - the two new passwords must be the same
 - user sees an error when something is wrong
