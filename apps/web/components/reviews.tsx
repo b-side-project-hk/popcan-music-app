@@ -98,7 +98,7 @@ function Reviews({
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className="scroll-mt-20 pt-10"
+      className="max-w-2xl scroll-mt-20 pt-10"
     >
       <div className="flex items-center justify-between pb-[18px]">
         <h2
