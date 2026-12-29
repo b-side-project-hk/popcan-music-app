@@ -24,6 +24,8 @@ export const en = {
     songs: "Songs",
     playlists: "Playlists",
     social: "Social",
+    terms: "Terms",
+    privacy: "Privacy",
   },
   profileSidebar: {
     explore: "Explore",

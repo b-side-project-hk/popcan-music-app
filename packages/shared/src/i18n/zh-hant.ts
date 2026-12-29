@@ -26,6 +26,8 @@ export const zhHant: Text = {
     songs: "歌曲",
     playlists: "播放清單",
     social: "社交",
+    terms: "條款",
+    privacy: "私隱",
   },
   profileSidebar: {
     explore: "探索",

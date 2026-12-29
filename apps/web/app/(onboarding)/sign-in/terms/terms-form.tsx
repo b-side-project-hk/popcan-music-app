@@ -7,9 +7,8 @@ import type { Language } from "@workspace/shared/i18n"
 import { PRIVACY } from "@workspace/shared/legal/privacy"
 import { TERMS } from "@workspace/shared/legal/terms"
 import { Button } from "@workspace/ui/components/button"
+import { LegalDialog } from "@/components/legal-dialog"
 import { useText } from "@/components/text-provider"
-
-import { LegalDialog } from "./legal-dialog"
 
 export function TermsForm({ language }: { language: Language }) {
   const router = useRouter()

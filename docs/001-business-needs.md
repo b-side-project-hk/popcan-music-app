@@ -137,6 +137,8 @@ This file lists what the app needs. Some needs are not built yet.
 - small sidebar shows icons only
 - small sidebar shows the name when mouse is on an icon
 - sidebar is a slide-out menu on phones
+- user can open the Terms of Service and Privacy Policy from small "Terms" and "Privacy" links at the bottom left
+- small sidebar hides the "Terms" and "Privacy" links
 
 ## search
 
