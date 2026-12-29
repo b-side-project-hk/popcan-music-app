@@ -6,10 +6,7 @@ import { ArrowDown, ArrowUp } from "lucide-react"
 
 import type { SongSummary } from "@workspace/shared/types"
 import { Button } from "@workspace/ui/components/button"
-import {
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@workspace/ui/components/dropdown-menu"
+import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { Artwork } from "@/components/artwork"
 import { MoreOptionsButton } from "@/components/more-options-button"
 import { PickerList } from "@/components/picker-list"
@@ -78,18 +75,25 @@ function PlaylistDrawerSongs({
               draggedSong.current = null
             }}
           >
-            <Artwork
-              imageUrl={song.imageUrl}
-              className="size-12 rounded-[8px]"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
-                {song.title}
-              </p>
-              <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
-                {song.artist}
-              </p>
-            </div>
+            {/* Dragging must move the row, not the link. */}
+            <Link
+              href={`/song/${song.id}`}
+              draggable={false}
+              className="flex min-w-0 flex-1 items-center gap-3"
+            >
+              <Artwork
+                imageUrl={song.imageUrl}
+                className="size-12 rounded-[8px]"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] leading-[18px] font-semibold text-am-label">
+                  {song.title}
+                </p>
+                <p className="truncate text-[13px] leading-[16px] text-am-secondary-label">
+                  {song.artist}
+                </p>
+              </div>
+            </Link>
             {canReorder ? (
               <div className="flex gap-0.5 opacity-0 transition-opacity group-focus-within/song:opacity-100 group-hover/song:opacity-100 [@media(any-pointer:coarse)]:opacity-100 [@media(hover:none)]:opacity-100">
                 <Button
@@ -114,25 +118,19 @@ function PlaylistDrawerSongs({
                 </Button>
               </div>
             ) : null}
-            <MoreOptionsButton
-              label={text.moreOptions.replace("{title}", song.title)}
-            >
-              <DropdownMenuItem render={<Link href={`/song/${song.id}`} />}>
-                {text.viewSong}
-              </DropdownMenuItem>
-              {onRemove ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    disabled={saving}
-                    onClick={() => onRemove(song.id)}
-                  >
-                    {text.removeSong}
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-            </MoreOptionsButton>
+            {onRemove ? (
+              <MoreOptionsButton
+                label={text.moreOptions.replace("{title}", song.title)}
+              >
+                <DropdownMenuItem
+                  className="text-destructive"
+                  disabled={saving}
+                  onClick={() => onRemove(song.id)}
+                >
+                  {text.removeSong}
+                </DropdownMenuItem>
+              </MoreOptionsButton>
+            ) : null}
           </div>
         )
       }}

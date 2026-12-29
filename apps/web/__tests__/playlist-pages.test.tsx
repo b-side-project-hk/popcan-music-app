@@ -125,6 +125,8 @@ test("a card shows 3 songs, an arrow for more and the song count", () => {
   expect(html).toContain('aria-label="Show more songs in Sky mix"')
   expect(html).toContain('aria-label="Save Sky mix"')
   expect(html).toContain(`href="/playlists/${ID}"`)
+  expect(html).toContain('href="/song/1"')
+  expect(html).not.toContain("More options for")
 })
 
 test("no playlists shows a message in both languages", () => {
@@ -153,6 +155,7 @@ test("only the owner can edit the playlist and move songs", () => {
 
       expect(html).toContain(text.playlists.description)
       expect(html).toContain(PLAYLIST.songs[0]!.title)
+      expect(html).toContain('href="/song/101"')
       expect(html.includes(text.playlists.addSongs)).toBe(canEdit)
       expect(html.includes(text.writeReview.chooseVisibility)).toBe(canEdit)
       expect(html.includes('draggable="true"')).toBe(canEdit)
@@ -161,6 +164,11 @@ test("only the owner can edit the playlist and move songs", () => {
         PLAYLIST.songs[0]!.title
       )
       expect(html.includes(`aria-label="${moveUp}"`)).toBe(canEdit)
+      const moreOptions = text.playlists.moreOptions.replace(
+        "{title}",
+        PLAYLIST.songs[0]!.title
+      )
+      expect(html.includes(`aria-label="${moreOptions}"`)).toBe(canEdit)
     }
   }
 })

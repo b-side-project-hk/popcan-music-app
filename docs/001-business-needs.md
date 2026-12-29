@@ -327,7 +327,7 @@ This file lists what the app needs. Some needs are not built yet.
 - each playlist shows name, creator and number of songs
 - card view shows 3 songs at a time
 - user can click arrows on a card to see more songs
-- user can click a song menu and choose "View this song"
+- user can click a song on a card to open the song page
 - user can click a playlist to open the playlist page
 - user can save a playlist
 - user can remove a saved playlist
@@ -452,7 +452,7 @@ These are the signed-in user's own pages.
 - "Songs" is open by default
 - user can search songs in the playlist by title or artist
 - user sees "No songs found." when nothing matches
-- user can choose "View this song" for each song
+- user can click a song to open the song page
 - owner can edit the description (max 250 letters)
 - owner can choose "Remove" to take a song out
 - owner can click "Add songs" next to the "Songs" title

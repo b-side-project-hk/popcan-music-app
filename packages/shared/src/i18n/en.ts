@@ -112,7 +112,6 @@ export const en = {
     songCount: "{count} songs",
     noSongs: "This playlist has no songs yet.",
     moreOptions: "More options for {title}",
-    viewSong: "View this song",
     previousSongs: "Show previous songs in {name}",
     nextSongs: "Show more songs in {name}",
     viewDetails: "View Details",

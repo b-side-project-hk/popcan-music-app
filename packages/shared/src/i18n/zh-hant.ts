@@ -113,7 +113,6 @@ export const zhHant: Text = {
     songCount: "{count} 首歌曲",
     noSongs: "這個播放清單暫時沒有歌曲。",
     moreOptions: "{title} 的更多選項",
-    viewSong: "查看此歌曲",
     previousSongs: "顯示 {name} 之前的歌曲",
     nextSongs: "顯示 {name} 的更多歌曲",
     viewDetails: "查看詳情",
