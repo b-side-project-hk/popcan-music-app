@@ -161,8 +161,11 @@ test("create a playlist, add songs, reorder them and delete it", async ({
   await signIn(page)
   await page.goto("/song/1")
   await page.getByRole("button", { name: "Add to list", exact: true }).click()
+  await page.getByLabel("Find a playlist").fill("Browser playlist")
   await page.getByRole("menuitem", { name: "New playlist" }).click()
-  await page.getByLabel("Name", { exact: true }).fill("Browser playlist")
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Browser playlist"
+  )
   await page.getByRole("button", { name: "Create", exact: true }).click()
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.goto("/song/2")

@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useState, type RefObject } from "react"
 import { useRouter } from "next/navigation"
 import { Check, Plus, Search } from "lucide-react"
 
+import { MAX_PLAYLIST_NAME_LENGTH } from "@workspace/shared/schemas/playlists"
 import type { MyPlaylist, MyPlaylistsResponse } from "@workspace/shared/types"
 import {
   DropdownMenuCheckboxItem,
@@ -25,7 +26,7 @@ function PlaylistMenuItems({
   songIds: number[]
   pendingWritesRef: RefObject<Promise<void>>
   onUnauthorized: () => void
-  onNew: () => void
+  onNew: (name: string) => void
 }) {
   const text = useText()
   const router = useRouter()
@@ -94,6 +95,7 @@ function PlaylistMenuItems({
         <Input
           value={query}
           onValueChange={setQuery}
+          maxLength={MAX_PLAYLIST_NAME_LENGTH}
           onKeyDown={(event) => {
             if (event.key !== "Escape" && event.key !== "Tab")
               event.stopPropagation()
@@ -106,7 +108,7 @@ function PlaylistMenuItems({
       <DropdownMenuItem
         className="gap-2 py-1.5 font-medium"
         disabled={saving}
-        onClick={onNew}
+        onClick={() => onNew(query.trim())}
       >
         <Plus className="size-4" strokeWidth={2.2} />
         {text.playlists.newPlaylist}

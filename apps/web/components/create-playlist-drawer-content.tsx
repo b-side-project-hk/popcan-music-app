@@ -23,16 +23,18 @@ const FIELD_CLASS =
 function CreatePlaylistDrawerContent({
   onClose,
   songIds,
+  initialName = "",
   onCreatingChange,
 }: {
   onClose: () => void
   songIds?: number[]
+  initialName?: string
   onCreatingChange?: (creating: boolean) => void
 }) {
   const text = useText().playlists
   const router = useRouter()
   const openSignInPopup = useSignInPopup()
-  const [name, setName] = useState("")
+  const [name, setName] = useState(initialName)
   const [description, setDescription] = useState("")
   const [visibility, setVisibility] = useState<Visibility>("public")
   const [creating, setCreating] = useState(false)

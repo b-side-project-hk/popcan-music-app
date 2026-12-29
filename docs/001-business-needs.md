@@ -597,6 +597,7 @@ This menu opens from "Add to list" and from track buttons.
 - user can untick to remove the song
 - user can see a tick on playlists that already have the song
 - user can click "New playlist" to make one
+- name field is already filled with what the user typed in the search
 - user sees "No playlists found" when nothing matches
 
 ## settings
