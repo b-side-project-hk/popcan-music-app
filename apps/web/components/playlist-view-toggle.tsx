@@ -33,8 +33,8 @@ function PlaylistViewToggle({
           aria-pressed={value === mode}
           onClick={() => onChange(mode)}
           className={cn(
-            "rounded-full text-am-secondary-label hover:bg-am-red/10 hover:text-am-red",
-            value === mode && "bg-am-red/10 text-am-red hover:bg-am-red/10"
+            "rounded-full text-am-secondary-label hover:bg-am-brand/15 hover:text-am-cyan",
+            value === mode && "bg-am-brand/15 text-am-cyan hover:bg-am-brand/15"
           )}
         >
           <Icon className="size-4" strokeWidth={2.2} />

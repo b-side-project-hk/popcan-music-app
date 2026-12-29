@@ -46,7 +46,7 @@ function StarRatingInput({
               style={{ width: `${fill}%` }}
             >
               <Star
-                className="size-7 text-am-red any-pointer-coarse:size-10"
+                className="size-7 text-am-cyan any-pointer-coarse:size-10"
                 fill="currentColor"
                 strokeWidth={0}
               />

@@ -83,7 +83,7 @@ function AccountMenu({
                 <span
                   key={`ring-${bumpId}`}
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 animate-avatar-ring rounded-full bg-am-red"
+                  className="pointer-events-none absolute inset-0 animate-avatar-ring rounded-full bg-primary"
                 />
               )}
               <Avatar
@@ -99,7 +99,7 @@ function AccountMenu({
                     className="object-cover"
                   />
                 ) : (
-                  <AvatarFallback className="bg-am-red text-white">
+                  <AvatarFallback className="bg-primary text-primary-foreground">
                     <User
                       className="size-4"
                       strokeWidth={0}

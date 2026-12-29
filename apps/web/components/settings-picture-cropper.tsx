@@ -107,7 +107,7 @@ function SettingsPictureCropper({
           step={ZOOM_STEP}
           value={zoom}
           onChange={(e) => changeZoom(Number(e.target.value))}
-          className="min-w-0 flex-1 accent-am-red any-pointer-coarse:min-h-10"
+          className="min-w-0 flex-1 accent-am-brand any-pointer-coarse:min-h-10"
         />
       </label>
     </>

@@ -38,7 +38,7 @@ function SelectMenu({
             className={cn(
               "justify-between",
               value === option &&
-                "bg-am-red/10 text-am-red data-highlighted:bg-am-red/10 data-highlighted:text-am-red"
+                "bg-am-brand/15 text-am-cyan data-highlighted:bg-am-brand/15 data-highlighted:text-am-cyan"
             )}
           >
             {option}

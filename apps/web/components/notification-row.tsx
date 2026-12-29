@@ -45,7 +45,7 @@ function NotificationRow({ item }: { item: NotificationItem }) {
       {item.isRead ? null : (
         <span
           role="img"
-          className="mt-1.5 size-2 shrink-0 rounded-full bg-am-red"
+          className="mt-1.5 size-2 shrink-0 rounded-full bg-am-brand"
           aria-label={text.notifications.new}
         />
       )}

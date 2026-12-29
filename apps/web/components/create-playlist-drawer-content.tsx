@@ -87,7 +87,7 @@ function CreatePlaylistDrawerContent({
       footer={
         <div className="flex w-full items-center justify-end gap-3">
           {error ? (
-            <p role="alert" className="text-[13px] text-am-red">
+            <p role="alert" className="text-[13px] text-destructive">
               {error}
             </p>
           ) : null}
@@ -95,7 +95,7 @@ function CreatePlaylistDrawerContent({
             type="button"
             disabled={!name.trim() || creating}
             onClick={() => void create()}
-            className="h-10 w-fit rounded-full bg-am-red px-6 text-[14px] font-semibold text-white hover:bg-am-red/90"
+            className="h-10 w-fit rounded-full px-6 text-[14px] font-semibold"
           >
             {createdId ? text.addSongs : text.create}
           </Button>

@@ -105,7 +105,7 @@ function Sidebar({
                 onNavigate={onNavigate}
                 className={cn(
                   LINK_CLASS,
-                  active ? "bg-black/[0.055] text-am-red" : "text-am-label"
+                  active ? "bg-black/[0.055] text-am-cyan" : "text-am-label"
                 )}
               >
                 <Icon className={ICON_CLASS} strokeWidth={1.9} />

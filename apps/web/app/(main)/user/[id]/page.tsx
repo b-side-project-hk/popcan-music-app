@@ -41,7 +41,7 @@ export default async function UserPage({
               {profile.interests.map((interest) => (
                 <li
                   key={interest}
-                  className="rounded-full bg-black/[0.055] px-3 py-1 text-[13px] font-medium text-am-red"
+                  className="rounded-full bg-black/[0.055] px-3 py-1 text-[13px] font-medium text-am-cyan"
                 >
                   {interest}
                 </li>

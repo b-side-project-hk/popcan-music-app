@@ -78,12 +78,14 @@ function ReviewLikeButton({
       aria-label={liked ? text.unlikeReview : text.likeReview}
       aria-pressed={liked}
       onClick={handleClick}
-      className={cn(
-        "flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-red any-pointer-coarse:min-h-10",
-        liked && "text-am-red"
-      )}
+      className="flex w-12 shrink-0 items-center gap-1.5 text-[13px] text-am-secondary-label transition-colors hover:text-am-label any-pointer-coarse:min-h-10"
     >
-      <span className="relative flex size-4 shrink-0 items-center justify-center">
+      <span
+        className={cn(
+          "relative flex size-4 shrink-0 items-center justify-center",
+          liked && "text-am-cyan"
+        )}
+      >
         <Heart
           key={burstId}
           className={cn("size-4", bursting && "animate-heart-pop")}
@@ -99,7 +101,7 @@ function ReviewLikeButton({
                 <Heart
                   key={`${burstId}-${angle}`}
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-1/2 size-2.5 animate-heart-particle text-am-red"
+                  className="pointer-events-none absolute top-1/2 left-1/2 size-2.5 animate-heart-particle"
                   style={
                     {
                       "--tx": `${tx}px`,

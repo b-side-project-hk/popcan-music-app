@@ -24,7 +24,7 @@ function MemberAvatar({
           className="object-cover"
         />
       ) : (
-        <AvatarFallback className="bg-am-red font-semibold text-white">
+        <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
           {name.charAt(0).toUpperCase()}
         </AvatarFallback>
       )}

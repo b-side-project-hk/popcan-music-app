@@ -31,7 +31,7 @@ function ReviewStars({ rating }: { rating: number }) {
               style={{ width: `${fill}%` }}
             >
               <Star
-                className="size-[15px] text-am-red"
+                className="size-[15px] text-am-cyan"
                 fill="currentColor"
                 strokeWidth={0}
               />

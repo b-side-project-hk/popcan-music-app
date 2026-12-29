@@ -39,7 +39,7 @@ export function TermsForm({ language }: { language: Language }) {
           type="checkbox"
           checked={agreed}
           onChange={(event) => setAgreed(event.target.checked)}
-          className="mt-1 size-4 shrink-0 accent-am-red"
+          className="mt-1 size-4 shrink-0 accent-am-brand"
         />
         <span>
           {text.agreePrefix}{" "}

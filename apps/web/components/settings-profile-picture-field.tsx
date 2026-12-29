@@ -73,7 +73,7 @@ function SettingsProfilePictureField({
             {value ? (
               <AvatarImage src={value} alt="" />
             ) : (
-              <AvatarFallback className="bg-am-red text-white">
+              <AvatarFallback className="bg-primary text-primary-foreground">
                 <User className="size-7" strokeWidth={0} fill="currentColor" />
               </AvatarFallback>
             )}

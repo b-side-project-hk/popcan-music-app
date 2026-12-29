@@ -86,7 +86,7 @@ function DraftList({ drafts }: { drafts: UserDraft[] }) {
                     "{title}",
                     draft.media.title
                   )}
-                  className="relative size-8 rounded-full text-am-secondary-label hover:bg-black/[0.06] hover:text-am-red"
+                  className="relative size-8 rounded-full text-am-secondary-label hover:bg-black/[0.06] hover:text-destructive"
                   onClick={() => deleteDraft(draft.id)}
                 >
                   <Trash2 className="size-4" strokeWidth={2} />

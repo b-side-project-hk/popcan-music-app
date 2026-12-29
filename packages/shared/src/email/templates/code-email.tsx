@@ -3,7 +3,7 @@ import type { Language, Text } from "@workspace/shared/i18n"
 export const LOGO_CONTENT_ID = "logo"
 
 // Emails cannot read CSS variables. These match packages/ui/src/styles/globals.css.
-const LABEL = "#1d1d1f"
+const LABEL = "#131f22"
 const FILL = "#f5f5f7"
 const BORDER = "#e5e5e5"
 const FONT_SANS =

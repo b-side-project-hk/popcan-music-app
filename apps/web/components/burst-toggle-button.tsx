@@ -82,7 +82,7 @@ function BurstToggleButton({
         "relative shrink-0 rounded-full",
         button,
         className,
-        active && "text-am-red hover:text-am-red"
+        active && "text-am-cyan hover:text-am-cyan"
       )}
     >
       {cloneElement(icon, {
@@ -100,7 +100,7 @@ function BurstToggleButton({
               key: `${burstId}-${angle}`,
               "aria-hidden": true,
               className: cn(
-                "pointer-events-none absolute top-1/2 left-1/2 animate-heart-particle text-am-red",
+                "pointer-events-none absolute top-1/2 left-1/2 animate-heart-particle",
                 particle
               ),
               style: {

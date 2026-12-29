@@ -12,7 +12,7 @@ function AddToListButton({ songIds }: { songIds: number[] }) {
       trigger={
         <Button
           type="button"
-          className="h-12 w-fit gap-2 rounded-full bg-am-label px-6 text-[16px] font-semibold text-white hover:bg-am-label/85"
+          className="h-12 w-fit gap-2 rounded-full bg-am-charcoal px-6 text-[16px] font-semibold text-white hover:bg-am-charcoal/85"
         >
           <ListPlus className="size-[18px]" strokeWidth={2.2} />
           {text.addToList}

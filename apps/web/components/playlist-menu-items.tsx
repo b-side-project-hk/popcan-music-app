@@ -124,7 +124,7 @@ function PlaylistMenuItems({
           >
             <span className="flex size-4 shrink-0 items-center justify-center">
               <DropdownMenuCheckboxItemIndicator>
-                <Check className="size-3.5 text-am-red" strokeWidth={2.75} />
+                <Check className="size-3.5 text-am-cyan" strokeWidth={2.75} />
               </DropdownMenuCheckboxItemIndicator>
             </span>
             {playlist.name}
