@@ -78,7 +78,7 @@ function SearchRows({
         <MemberAvatar
           name={artist.name}
           imageUrl={artist.imageUrl}
-          className="size-11 text-[13px]"
+          className="size-11 text-[17px]"
         />
         <div className="min-w-0 flex-1">
           <RollingTitle className={TITLE_CLASS}>{artist.name}</RollingTitle>

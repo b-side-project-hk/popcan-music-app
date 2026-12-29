@@ -73,7 +73,7 @@ function RecentSearches({ onSelect }: { onSelect: () => void }) {
               <MemberAvatar
                 name={item.title}
                 imageUrl={item.imageUrl}
-                className="size-[38px] text-[12px]"
+                className="size-[38px] text-[16px]"
               />
             ) : (
               <Artwork

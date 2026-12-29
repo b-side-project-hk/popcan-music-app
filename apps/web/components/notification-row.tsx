@@ -19,7 +19,7 @@ function NotificationRow({ item }: { item: NotificationItem }) {
       <MemberAvatar
         name={item.user.name}
         imageUrl={item.user.imageUrl}
-        className="size-9 shrink-0 text-[12px]"
+        className="size-9 shrink-0 text-[16px]"
       />
       <span className="min-w-0 flex-1 break-words">
         <span className="block text-[13px] leading-[1.4] text-am-secondary-label">

@@ -45,7 +45,7 @@ function FollowMemberDrawerContent() {
               <MemberAvatar
                 name={member.name}
                 imageUrl={member.imageUrl}
-                className="size-12 text-[13px]"
+                className="size-12 text-[17px]"
               />
               <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-am-label">
                 {member.name}

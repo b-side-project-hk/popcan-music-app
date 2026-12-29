@@ -18,7 +18,7 @@ function ProfileHero({
       <MemberAvatar
         name={name}
         imageUrl={imageUrl}
-        className="size-[230px] text-[64px] shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
+        className="size-[230px] text-[112px] shadow-[0_8px_24px_rgba(0,0,0,0.16)]"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-5">

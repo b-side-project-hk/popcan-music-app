@@ -18,7 +18,7 @@ function ArtistCard({ id, name, imageUrl, workCount }: RowArtist) {
       <MemberAvatar
         name={name}
         imageUrl={imageUrl}
-        className="size-40 text-[28px] shadow-lg"
+        className="size-40 text-[52px] shadow-lg"
       />
       <p className="truncate pt-2.5 text-[15px] leading-[19px] font-semibold text-am-label">
         {name}

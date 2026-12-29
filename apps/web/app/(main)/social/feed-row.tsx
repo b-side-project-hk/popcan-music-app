@@ -36,7 +36,7 @@ function FeedRow({ item }: { item: FeedItem }) {
         <MemberAvatar
           name={item.user.name}
           imageUrl={item.user.imageUrl}
-          className="size-9 text-[12px]"
+          className="size-9 text-[16px]"
         />
       </Link>
 
@@ -73,7 +73,7 @@ function FeedRow({ item }: { item: FeedItem }) {
               <MemberAvatar
                 name={item.followed.name}
                 imageUrl={item.followed.imageUrl}
-                className="size-11 text-[12px]"
+                className="size-11 text-[16px]"
               />
             }
             title={item.followed.name}
