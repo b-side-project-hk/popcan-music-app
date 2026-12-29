@@ -39,3 +39,19 @@ test("the chosen language stays after a reload", async ({ page }) => {
   await page.reload()
   await expect(chinese).toHaveAttribute("aria-pressed", "true")
 })
+
+test("the like and listened buttons show their label on hover", async ({
+  page,
+}) => {
+  await page.goto("/song/1")
+  const label = page.locator("[data-slot=tooltip-content]")
+  for (const name of ["Like", "Mark as listened"]) {
+    // A hover before the page is ready does nothing, so try again.
+    await expect(async () => {
+      await page.mouse.move(0, 0)
+      await expect(label).toHaveCount(0, { timeout: 2_000 })
+      await page.getByRole("button", { name, exact: true }).hover()
+      await expect(label).toHaveText(name, { timeout: 2_000 })
+    }).toPass({ timeout: 15_000 })
+  }
+})

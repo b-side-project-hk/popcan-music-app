@@ -9,6 +9,11 @@ import {
 } from "react"
 
 import { Button } from "@workspace/ui/components/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
 const PARTICLE_ANGLES = [0, 60, 120, 180, 240, 300]
@@ -32,6 +37,7 @@ function BurstToggleButton({
   variant = "ghost",
   className,
   fillOnActive = true,
+  showTooltip = false,
   active: parentActive,
   disabled,
   onToggle,
@@ -43,6 +49,7 @@ function BurstToggleButton({
   variant?: "ghost" | "outline"
   className?: string
   fillOnActive?: boolean
+  showTooltip?: boolean
   // With these two, the parent keeps the state and handles the click.
   // onToggle returns false when it did not change the state.
   active?: boolean
@@ -68,13 +75,14 @@ function BurstToggleButton({
 
   // A failed save turns the button off again, so stop the animation too.
   const bursting = active && burstId > 0
+  const label = active ? activeLabel : inactiveLabel
 
-  return (
+  const toggleButton = (
     <Button
       type="button"
       variant={variant}
       size="icon"
-      aria-label={active ? activeLabel : inactiveLabel}
+      aria-label={label}
       aria-pressed={active}
       disabled={disabled}
       onClick={handleClick}
@@ -113,6 +121,14 @@ function BurstToggleButton({
           })
         : null}
     </Button>
+  )
+
+  if (!showTooltip) return toggleButton
+  return (
+    <Tooltip>
+      <TooltipTrigger render={toggleButton} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
