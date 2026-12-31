@@ -25,3 +25,13 @@ test("MemberAvatar shows the photo when there is one", () => {
   expect(html).toContain("img-article-1591.jpg")
   expect(html).not.toContain(">R<")
 })
+
+test("MemberAvatar loads photos from other sites without our resizer", () => {
+  const photo = "https://image-cdn-fa.spotifycdn.com/image/abc"
+  const html = renderToStaticMarkup(
+    <MemberAvatar name="Artist" imageUrl={photo} className="size-11" />
+  )
+
+  expect(html).toContain(`src="${photo}"`)
+  expect(html).not.toContain("/_next/image")
+})

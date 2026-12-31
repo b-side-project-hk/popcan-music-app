@@ -4,6 +4,13 @@ import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
 
 const PICTURE_SIZES = "240px"
 
+// The browser loads these directly, so our resizer stays closed to them.
+const DIRECT_PHOTO_SITES = [
+  "https://image-cdn-ak.spotifycdn.com/",
+  "https://image-cdn-fa.spotifycdn.com/",
+  "https://upload.wikimedia.org/",
+]
+
 function MemberAvatar({
   name,
   imageUrl,
@@ -21,6 +28,9 @@ function MemberAvatar({
           alt=""
           fill
           sizes={PICTURE_SIZES}
+          unoptimized={DIRECT_PHOTO_SITES.some((site) =>
+            imageUrl.startsWith(site)
+          )}
           className="object-cover"
         />
       ) : (
