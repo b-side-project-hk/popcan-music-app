@@ -10,6 +10,7 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import type { LegalSection } from "@workspace/shared/legal/terms"
+import { LegalSections } from "@/components/legal-sections"
 import { useText } from "@/components/text-provider"
 
 export function LegalDialog({
@@ -40,12 +41,7 @@ export function LegalDialog({
           <DialogTitle>{title}</DialogTitle>
         </div>
         <div className="flex flex-col gap-4 overflow-y-auto px-8 py-6">
-          {sections.map((section) => (
-            <section key={section.heading}>
-              <h2 className="font-semibold">{section.heading}</h2>
-              <p className="mt-1 text-muted-foreground">{section.body}</p>
-            </section>
-          ))}
+          <LegalSections sections={sections} />
         </div>
         <div className="border-t border-black/[0.07] px-8 py-4">
           <DialogClose render={<Button className="rounded-full" />}>

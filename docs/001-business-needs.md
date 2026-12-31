@@ -140,6 +140,10 @@ This file lists what the app needs. Some needs are not built yet.
 - user can open the Terms of Service and Privacy Policy from small "Terms" and "Privacy" links at the bottom left
 - small sidebar hides the "Terms" and "Privacy" links
 
+## terms and privacy
+
+- anyone can read the Terms of Service at `/terms` and the Privacy Policy at `/privacy`, without signing in
+
 ## search
 
 - user can type in the search box
