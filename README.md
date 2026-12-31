@@ -30,7 +30,7 @@ You need [pnpm](https://pnpm.io) and Docker. pnpm downloads the right Node.js ve
    openssl rand -base64 32
    ```
 
-3. Start the database and fill it.
+3. Ask the team for the song data and put it at `data/app_data.dump`. It is not in git. Then start the database and fill it.
 
    ```bash
    docker compose up -d --wait
