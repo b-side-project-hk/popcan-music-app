@@ -160,9 +160,9 @@ describe("GET /api/me", () => {
 })
 
 describe("PATCH /api/me", () => {
-  test("changes only the sent fields and updates the full name", async () => {
+  test("changes only the sent fields", async () => {
     const cookie = await signIn(true)
-    await patch(cookie, { firstName: " Amy ", lastName: "Chan" })
+    await patch(cookie, { name: " 陳大文 " })
     const res = await patch(cookie, {
       description: "I love jazz",
       interests: ["Jazz", "Rock"],
@@ -171,14 +171,11 @@ describe("PATCH /api/me", () => {
     })
     const me = (await res.json()) as Me
     expect(res.status).toBe(200)
-    expect(me.firstName).toBe("Amy")
-    expect(me.lastName).toBe("Chan")
+    expect(me.name).toBe("陳大文")
     expect(me.description).toBe("I love jazz")
     expect(me.interests).toEqual(["Jazz", "Rock"])
     expect(me.language).toBe("zh-Hant")
     expect(me.dateOfBirth).toBe("2000-01-31")
-    const [row] = await db.select().from(users)
-    expect(row!.name).toBe("Amy Chan")
   })
 
   test("accepts custom gender and clears it when gender changes", async () => {
@@ -202,8 +199,8 @@ describe("PATCH /api/me", () => {
   })
 
   test.each([
-    ["empty name", { firstName: "   " }],
-    ["long name", { lastName: "a".repeat(51) }],
+    ["empty name", { name: "   " }],
+    ["long name", { name: "a".repeat(51) }],
     ["long description", { description: "a".repeat(251) }],
     ["bad gender", { gender: "x" }],
     ["bad language", { language: "fr" }],
@@ -234,10 +231,10 @@ describe("PATCH /api/me", () => {
     ["unknown field", { email: "x@example.com" }],
   ])("returns 400 and changes nothing for %s", async (_name, body) => {
     const cookie = await signIn(true)
-    const res = await patch(cookie, { firstName: "Ok", ...body })
+    const res = await patch(cookie, { name: "Ok", ...body })
     expect(res.status).toBe(400)
     const [row] = await db.select().from(users)
-    expect(row!.firstName).toBeNull()
+    expect(row!.name).toBe("Amy")
   })
 
   test("returns 400 for a body that is not JSON", async () => {

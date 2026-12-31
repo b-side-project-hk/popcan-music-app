@@ -20,7 +20,7 @@ function ReviewPanelFooter({
   return (
     <div className="flex w-full flex-wrap items-center justify-end gap-2">
       {error ? (
-        <p role="alert" className="mr-auto text-[13px] text-am-red">
+        <p role="alert" className="mr-auto text-[13px] text-destructive">
           {error === "close" ? text.closeFailed : text.saveFailed}
         </p>
       ) : null}
@@ -37,7 +37,7 @@ function ReviewPanelFooter({
         type="button"
         disabled={!canPublish}
         onClick={onPublish}
-        className="h-10 rounded-full bg-am-red px-6 text-[14px] font-semibold text-white hover:bg-am-red/90"
+        className="h-10 rounded-full px-6 text-[14px] font-semibold"
       >
         {text.publish}
       </Button>

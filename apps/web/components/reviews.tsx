@@ -116,33 +116,35 @@ function Reviews({
         />
       </div>
 
-      <YourRating
-        target={target}
-        media={media}
-        myReview={myReview}
-        myDraft={myDraft}
-        onChanged={() => reload(sort)}
-      />
+      <div className="max-w-2xl">
+        <YourRating
+          target={target}
+          media={media}
+          myReview={myReview}
+          myDraft={myDraft}
+          onChanged={() => reload(sort)}
+        />
 
-      {reviews.length > 0 ? (
-        <div className="rounded-[12px] bg-am-fill px-5">
-          {reviews.map((review) => (
-            <ReviewCard key={review.id} {...review} />
-          ))}
-        </div>
-      ) : !loading && failedPage === null ? (
-        <p className="rounded-[12px] bg-am-fill px-5 py-5 text-[14px] text-am-secondary-label">
-          {text.song.noReviews}
-        </p>
-      ) : null}
+        {reviews.length > 0 ? (
+          <div className="rounded-[12px] bg-am-fill px-5">
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} {...review} />
+            ))}
+          </div>
+        ) : !loading && failedPage === null ? (
+          <p className="rounded-[12px] bg-am-fill px-5 py-5 text-[14px] text-am-secondary-label">
+            {text.song.noReviews}
+          </p>
+        ) : null}
 
-      <MediaGridMore
-        hasMore={hasMore}
-        loading={loading}
-        failed={failedPage !== null}
-        onLoadMore={() => load(sort, page + 1)}
-        onRetry={() => load(sort, failedPage ?? 1)}
-      />
+        <MediaGridMore
+          hasMore={hasMore}
+          loading={loading}
+          failed={failedPage !== null}
+          onLoadMore={() => load(sort, page + 1)}
+          onRetry={() => load(sort, failedPage ?? 1)}
+        />
+      </div>
     </section>
   )
 }

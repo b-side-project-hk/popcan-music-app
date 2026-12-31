@@ -10,11 +10,13 @@ import { useText } from "@/components/text-provider"
 function SettingsGenderField({
   draft,
   errors,
-  onChange,
+  onType,
+  onPick,
 }: {
   draft: SettingsDraft
   errors: SettingsErrors
-  onChange: (values: Partial<SettingsDraft>) => void
+  onType: (values: Partial<SettingsDraft>) => void
+  onPick: (values: Partial<SettingsDraft>) => void
 }) {
   const text = useText().settings
   const values = Object.keys(text.genders) as SettingsDraft["gender"][]
@@ -27,11 +29,13 @@ function SettingsGenderField({
       <SelectMenu
         value={text.genders[draft.gender]}
         options={values.map((value) => text.genders[value])}
-        onChange={(name) =>
-          onChange({
-            gender: values.find((value) => text.genders[value] === name)!,
-          })
-        }
+        onChange={(name) => {
+          const gender = values.find((value) => text.genders[value] === name)!
+          // Only "Custom" keeps its text.
+          onPick(
+            gender === "custom" ? { gender } : { gender, customGender: "" }
+          )
+        }}
         contentClassName="w-[var(--anchor-width)]"
         trigger={
           <button
@@ -50,7 +54,9 @@ function SettingsGenderField({
       {draft.gender === "custom" && (
         <Input
           value={draft.customGender}
-          onValueChange={(customGender) => onChange({ customGender })}
+          onValueChange={(customGender) =>
+            onType({ gender: "custom", customGender })
+          }
           placeholder={text.customGender}
           aria-label={text.customGender}
           aria-invalid={errors.customGender}

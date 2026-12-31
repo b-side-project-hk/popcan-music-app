@@ -46,11 +46,16 @@ function MediaGrid({
     oldest: text.songs.oldest,
   }
 
-  async function load(nextType: Type, nextSort: Sort, nextPage: number) {
+  async function load(
+    nextType: Type,
+    nextSort: Sort,
+    nextPage: number,
+    quiet = false
+  ) {
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
-    setLoading(true)
+    if (!quiet) setLoading(true)
     setFailedPage(null)
 
     const params = new URLSearchParams({
@@ -88,7 +93,12 @@ function MediaGrid({
   }
 
   // A save in the side panel refreshes the page, which sends new first items.
-  const reload = useEffectEvent(() => load(type, sort, 1))
+  // The old items stay on screen meanwhile, so no loading icon is shown.
+  const reload = useEffectEvent(() => {
+    // Scrolling must not load more now, as that cancels this request.
+    setHasMore(false)
+    load(type, sort, 1, true)
+  })
   useEffect(() => {
     if (shownFirstItems.current === firstItems) return
     shownFirstItems.current = firstItems

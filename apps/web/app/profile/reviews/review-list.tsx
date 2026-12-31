@@ -39,11 +39,11 @@ function ReviewList({
     newest: text.songs.newest,
   }
 
-  async function load(nextSort: Sort, nextPage: number) {
+  async function load(nextSort: Sort, nextPage: number, quiet = false) {
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
-    setLoading(true)
+    if (!quiet) setLoading(true)
     setFailedPage(null)
 
     const params = new URLSearchParams({
@@ -84,7 +84,12 @@ function ReviewList({
   }
 
   // Publishing a review refreshes the page, which sends a new first page.
-  const refresh = useEffectEvent(() => load(sort, 1))
+  // The old list stays on screen meanwhile, so no loading icon is shown.
+  const refresh = useEffectEvent(() => {
+    // Scrolling must not load more now, as that cancels this request.
+    setHasMore(false)
+    load(sort, 1, true)
+  })
   useEffect(() => {
     if (shownFirst.current === first) return
     shownFirst.current = first
@@ -102,32 +107,34 @@ function ReviewList({
         />
       </div>
 
-      <ol className="flex flex-col">
-        {reviews.map((review, index) => (
-          <ListedReview
-            key={review.id}
-            index={index + 1}
-            review={review}
-            showWriter={type === "liked"}
-          />
-        ))}
-      </ol>
+      <div className="max-w-2xl">
+        <ol className="flex flex-col">
+          {reviews.map((review, index) => (
+            <ListedReview
+              key={review.id}
+              index={index + 1}
+              review={review}
+              showWriter={type === "liked"}
+            />
+          ))}
+        </ol>
 
-      {!loading && failedPage === null && reviews.length === 0 ? (
-        <p className="text-[14px] text-am-secondary-label">
-          {type === "written"
-            ? text.myReviews.noWritten
-            : text.myReviews.noLiked}
-        </p>
-      ) : null}
+        {!loading && failedPage === null && reviews.length === 0 ? (
+          <p className="text-[14px] text-am-secondary-label">
+            {type === "written"
+              ? text.myReviews.noWritten
+              : text.myReviews.noLiked}
+          </p>
+        ) : null}
 
-      <MediaGridMore
-        hasMore={hasMore}
-        loading={loading}
-        failed={failedPage !== null}
-        onLoadMore={() => load(sort, page + 1)}
-        onRetry={() => load(sort, failedPage ?? 1)}
-      />
+        <MediaGridMore
+          hasMore={hasMore}
+          loading={loading}
+          failed={failedPage !== null}
+          onLoadMore={() => load(sort, page + 1)}
+          onRetry={() => load(sort, failedPage ?? 1)}
+        />
+      </div>
     </>
   )
 }

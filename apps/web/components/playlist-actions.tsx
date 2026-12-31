@@ -47,7 +47,7 @@ function PlaylistActions({
             <Button
               type="button"
               aria-label={text.addSongsTo.replace("{title}", title)}
-              className="h-8 gap-1 rounded-full bg-am-label px-3 text-[13px] font-semibold text-white hover:bg-am-label/85"
+              className="h-8 gap-1 rounded-full bg-am-gray px-3 text-[13px] font-semibold text-white hover:bg-[color-mix(in_oklch,var(--am-gray),black_10%)]"
             >
               <Plus className="size-3.5" strokeWidth={2.5} />
               {media.add}

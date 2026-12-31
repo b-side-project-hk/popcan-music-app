@@ -48,7 +48,10 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --color-am-red: var(--am-red);
+  --color-am-brand: var(--am-brand);
+  --color-am-cyan: var(--am-cyan);
+  --color-am-gray: var(--am-gray);
+  --color-am-charcoal: var(--am-charcoal);
   --color-am-label: var(--am-label);
   --color-am-secondary-label: var(--am-secondary-label);
   --color-am-fill: var(--am-fill);
@@ -61,23 +64,23 @@
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.16 0.015 217);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0.015 217);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.16 0.015 217);
+  --primary: #00a8d1;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary-foreground: oklch(0.24 0.04 217);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent-foreground: oklch(0.24 0.04 217);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: var(--am-cyan);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -86,12 +89,12 @@
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
@@ -147,22 +150,26 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     var(--font-geist-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1d1d1f;
+  --sidebar-foreground: #131f22;
   --sidebar-accent: rgba(0, 0, 0, 0.055);
-  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-accent-foreground: #131f22;
   --sidebar-border: rgba(0, 0, 0, 0.07);
-  --am-red: #fa233b;
-  --am-label: #1d1d1f;
+  /* Glows, dots and tints. Too light for text, and for white text on top. */
+  --am-brand: #26ccf0;
+  /* The brand colour for text and icons. */
+  --am-cyan: #0099c2;
+  /* Grey buttons. Any lighter is hard to read with white text. */
+  --am-gray: #595959;
+  /* The background behind a picture that is being cropped. */
+  --am-charcoal: #48484a;
+  --am-label: #131f22;
   --am-secondary-label: #86868b;
   --am-fill: #f5f5f7;
   --am-blue: #0a84ff;
   --am-progress-gradient: linear-gradient(
     90deg,
-    rgba(110, 214, 152, 0.55) 0%,
-    rgba(206, 240, 215, 0.35) 26%,
-    rgba(255, 255, 255, 0.25) 46%,
-    rgba(255, 214, 226, 0.45) 72%,
-    rgba(255, 158, 190, 0.6) 100%
+    color-mix(in srgb, var(--am-brand) 20%, transparent),
+    color-mix(in srgb, var(--am-brand) 60%, transparent)
   );
 }
 
@@ -250,5 +257,45 @@
   .animate-avatar-bump,
   .animate-avatar-ring {
     animation-duration: 0.001ms !important;
+  }
+}
+
+/* RollingTitle: a long title rolls at 40px a second, and a copy follows it, so
+   it repeats without a jump. A title that fits does not move. */
+@property --title-roll {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes title-roll {
+  to {
+    --title-roll: 40000px;
+  }
+}
+
+@utility title-roll {
+  --title-gap: 1.375rem;
+  position: relative;
+  width: max-content;
+  overflow: visible;
+  animation: title-roll 1000s linear 0.3s infinite;
+  /* The first value is 0 when the title fits, and has no effect when it does not. */
+  translate: max(
+    min(0px, (100cqw - 100%) * 9999),
+    -1 * mod(var(--title-roll), 100% + var(--title-gap))
+  );
+
+  &::after {
+    content: attr(data-title) / "";
+    position: absolute;
+    /* The copy of a title that fits stays outside the box. */
+    left: max(100cqw, 100% + var(--title-gap));
+  }
+
+  /* Show the end of the title at once instead. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    translate: min(0px, 100cqw - 100%);
   }
 }

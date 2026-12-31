@@ -95,15 +95,14 @@ This file lists what the app needs. Some needs are not built yet.
 - user can see "Enter your name"
 - user can see why the app asks for a name (others can know who shares songs, playlists and reviews)
 - page has no logo
-- user must enter a first name
-- user must enter a last name
+- user must enter a name in one box, in any order (e.g. "Amy Chan" or "陳大文")
 - name with only spaces is not allowed
 - browser can fill in the name for the user
 - user can click "Continue"
 - system saves the name
 - user goes to home
-- first name and last name are each max 50 letters
-- user has a first name and a last name, but no username
+- name is max 50 letters
+- user has a name, but no username
 - system gives each user an ID
 
 ## header
@@ -138,6 +137,8 @@ This file lists what the app needs. Some needs are not built yet.
 - small sidebar shows icons only
 - small sidebar shows the name when mouse is on an icon
 - sidebar is a slide-out menu on phones
+- user can open the Terms of Service and Privacy Policy from small "Terms" and "Privacy" links at the bottom left
+- small sidebar hides the "Terms" and "Privacy" links
 
 ## search
 
@@ -309,11 +310,15 @@ This file lists what the app needs. Some needs are not built yet.
 - user can turn each role on or off
 - user can turn on more than one role
 - each role that is on shows a row of songs
+- user can click "All" on the right of a role's title to see all its songs in a popup with a scroll bar
+- user can close the popup with the cross at the top right
+- "All" shows only when the songs do not fit in one row
 - user can click a song to open the song page
 - user can see a "Crossover with" row of related artists
 - user can click a related artist to open their page
 - user sees a message asking them to pick a role when all roles are off
 - "Crossover with" shows artists who are on the same songs
+- each related artist shows the number of songs they share with this artist (e.g. "3 works")
 - user cannot follow an artist
 - admin provides the artist description, and it is saved in the database
 
@@ -328,7 +333,7 @@ This file lists what the app needs. Some needs are not built yet.
 - each playlist shows name, creator and number of songs
 - card view shows 3 songs at a time
 - user can click arrows on a card to see more songs
-- user can click a song menu and choose "View this song"
+- user can click a song on a card to open the song page
 - user can click a playlist to open the playlist page
 - user can save a playlist
 - user can remove a saved playlist
@@ -352,7 +357,7 @@ This file lists what the app needs. Some needs are not built yet.
 - user can add a song in the list to another playlist
 - only the owner can open an "Only me" playlist
 - page shows the creator and song count
-- owner edits the playlist only in the "View Details" panel
+- owner edits the playlist only in the panel that "Edit" opens in `profile/playlists`
 
 ## social
 
@@ -420,7 +425,8 @@ These are the signed-in user's own pages.
 - user sees "You haven't created any playlists yet." when empty
 - user sees "You haven't saved any playlists yet." when empty
 - user can click "Add" on their own playlist to add songs
-- user can open "View Details" on any playlist here
+- user can open the details panel on any playlist here
+- the button says "Edit" in "Created", and "View Details" in "Saved"
 - user can only edit playlists in "Created"
 - user can rename their playlist
 - user can change who can see their playlist
@@ -452,16 +458,18 @@ These are the signed-in user's own pages.
 - "Songs" is open by default
 - user can search songs in the playlist by title or artist
 - user sees "No songs found." when nothing matches
-- user can choose "View this song" for each song
+- user can click a song to open the song page
 - owner can edit the description (max 250 letters)
 - owner can choose "Remove" to take a song out
-- owner can click "Add songs"
-- description saves by itself
+- owner can click "Add songs" next to the "Songs" title
+- owner can click the name at the top to change it
+- name, description and who can see it save by themselves
 - user sees that the description is saved
 - owner can change the song order
 - up and down arrows show when the mouse is on a song
 - owner can also drag and drop songs
 - owner can also change the song order on a touch screen
+- owner can delete the playlist at the bottom right
 
 ### add songs panel
 
@@ -589,6 +597,7 @@ This menu opens from "Add to list" and from track buttons.
 - user can untick to remove the song
 - user can see a tick on playlists that already have the song
 - user can click "New playlist" to make one
+- name field is already filled with what the user typed in the search
 - user sees "No playlists found" when nothing matches
 
 ## settings
@@ -597,20 +606,23 @@ This menu opens from "Add to list" and from track buttons.
 - user can open settings from the profile sidebar
 - settings opens as a popup
 - popup has tabs "Profile", "Security and Sign-in", "Preference", "Privacy" and "Notification"
-- user can click "Close"
-- user can click "Save"
-- "Save" is off until something changes
+- user can close the popup with the cross at the top right
+- changes save by themselves, with no "Save" button
+- a choice, a picture or an interest saves at once
+- typed text saves when the user leaves the field, presses Enter or closes the popup
+- wrong text shows an error and is not saved
 - user sees a message when save works or fails
-- "Close" drops unsaved changes without asking
+- choice that could not be saved goes back to the saved one
 
 ### Profile tab
 
-- user can upload a picture (image files only)
+- user can click "Edit" next to the picture to open a picture popup
+- user can upload a picture in the popup (image files only)
 - user can see the new picture before saving
-- user can click "Remove" to delete the picture
+- user can click "Remove" in the popup to delete the picture
 - user sees a default icon when there is no picture
-- user can change first name and last name
-- first name and last name cannot be empty
+- user can change their name
+- name cannot be empty
 - user can see their email but cannot change it in the MVP
 - user can choose gender: "Female", "Male", "Custom" or "Prefer not to say"
 - "Prefer not to say" is the default
@@ -628,24 +640,30 @@ This menu opens from "Add to list" and from track buttons.
 - interests show on the user's profile
 - user can click "Preview my profile" to see their public page
 - picture is max 5MB
-- user can crop and move the picture to set what shows
+- user can move and resize a square with a circle in it to set what shows
+- picture is bright inside the circle and dim outside it
+- user can click "Confirm" to save the new picture
+- user can click "Cancel" to drop the changes in the popup
 - user can type their own text for "Custom" gender
 - gender and date of birth are private
 - user can pick max 10 interests in the MVP
 - new interest shows on the user's public profile page
 - new interest is not saved in the pick list, so user must type it again after removing it
-- interests save only after the user clicks "Save"
+- interests save when the user adds or removes one
 
 ### Security and Sign-in tab
 
-- user with a password can enter current password, new password and new password again
+- user with a password can click "Change password" to open a password popup
+- user can enter current password, new password and new password again in the popup
+- password changes only after the user clicks "Confirm"
+- user can click "Cancel" to keep the old password
 - current password must be correct
 - the two new passwords must be the same
 - user sees an error when something is wrong
 - user without a password sees "Sign-in method: Sign in with Google" instead of password fields
 - user without a password can create one to turn on email sign-in
 - user with a password can turn on Google sign-in
-- password is at least 15 characters (NIST SP 800-63B standard)
+- password is at least 12 characters (OWASP ASVS needs 8, NIST SP 800-63B asks for 15 without a second sign-in step)
 - system allows passwords up to at least 64 characters
 - password can use any characters and spaces, with no rules like "one capital letter"
 - system rejects common and leaked passwords

@@ -5,7 +5,13 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
 import { useText } from "@/components/text-provider"
 
-function CarouselRow({ children }: { children: React.ReactNode }) {
+function CarouselRow({
+  children,
+  onOverflowChange,
+}: {
+  children: React.ReactNode
+  onOverflowChange?: (overflows: boolean) => void
+}) {
   const text = useText().home
   const scrollRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -18,6 +24,7 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
     const updateScrollState = () => {
       setCanScrollLeft(el.scrollLeft > 1)
       setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+      onOverflowChange?.(el.clientWidth < el.scrollWidth - 1)
     }
 
     updateScrollState()
@@ -29,7 +36,7 @@ function CarouselRow({ children }: { children: React.ReactNode }) {
       el.removeEventListener("scroll", updateScrollState)
       observer.disconnect()
     }
-  }, [])
+  }, [onOverflowChange])
 
   function scroll(direction: 1 | -1) {
     const el = scrollRef.current

@@ -8,26 +8,25 @@ BEGIN;
 
 CREATE TEMP TABLE demo_people (
   n integer PRIMARY KEY,
-  first_name text NOT NULL,
-  last_name text NOT NULL,
+  name text NOT NULL,
   is_chinese boolean NOT NULL
 ) ON COMMIT DROP;
 
-INSERT INTO demo_people (n, first_name, last_name, is_chinese) VALUES
-  (1, '大文', '陳', true), (2, '詩雅', '林', true), (3, '家豪', '黃', true),
-  (4, '美玲', '張', true), (5, '志明', '李', true), (6, '雅婷', '王', true),
-  (7, '俊傑', '劉', true), (8, '慧敏', '吳', true), (9, '子轩', '周', true),
-  (10, '嘉欣', '何', true), (11, 'Amy', 'Chan', false),
-  (12, 'Kevin', 'Lee', false), (13, 'Sophie', 'Wong', false),
-  (14, 'Marcus', 'Tang', false), (15, 'Emily', 'Cheung', false),
-  (16, 'Daniel', 'Ho', false), (17, 'Chloe', 'Lam', false),
-  (18, 'Jason', 'Ng', false), (19, 'Grace', 'Yip', false),
-  (20, 'Ryan', 'Leung', false), (21, 'Mia', 'Fung', false),
-  (22, 'Ethan', 'Cheng', false), (23, 'Zoe', 'Lau', false),
-  (24, 'Leo', 'Choi', false), (25, 'Hannah', 'Sit', false),
-  (26, 'Oscar', 'Kwok', false), (27, 'Ivy', 'Mak', false),
-  (28, 'Felix', 'Tsang', false), (29, 'Nora', 'Law', false),
-  (30, 'Victor', 'Yu', false);
+INSERT INTO demo_people (n, name, is_chinese) VALUES
+  (1, '陳大文', true), (2, '林詩雅', true), (3, '黃家豪', true),
+  (4, '張美玲', true), (5, '李志明', true), (6, '王雅婷', true),
+  (7, '劉俊傑', true), (8, '吳慧敏', true), (9, '周子轩', true),
+  (10, '何嘉欣', true), (11, 'Amy Chan', false),
+  (12, 'Kevin Lee', false), (13, 'Sophie Wong', false),
+  (14, 'Marcus Tang', false), (15, 'Emily Cheung', false),
+  (16, 'Daniel Ho', false), (17, 'Chloe Lam', false),
+  (18, 'Jason Ng', false), (19, 'Grace Yip', false),
+  (20, 'Ryan Leung', false), (21, 'Mia Fung', false),
+  (22, 'Ethan Cheng', false), (23, 'Zoe Lau', false),
+  (24, 'Leo Choi', false), (25, 'Hannah Sit', false),
+  (26, 'Oscar Kwok', false), (27, 'Ivy Mak', false),
+  (28, 'Felix Tsang', false), (29, 'Nora Law', false),
+  (30, 'Victor Yu', false);
 
 -- IDs come from the name, so they are the same on every run.
 CREATE FUNCTION pg_temp.demo_id(label text) RETURNS uuid
@@ -84,17 +83,14 @@ WHERE user_id IN (SELECT pg_temp.demo_user(n) FROM demo_people);
 
 -- Members. Private profiles are 2 of every 3, so only demo1 is always public.
 INSERT INTO public.users (
-  id, email, email_verified, name, first_name, last_name, description, gender,
-  language, visibility, terms_accepted_at, created_at, updated_at
+  id, email, email_verified, name, description, gender, language, visibility,
+  terms_accepted_at, created_at, updated_at
 )
 SELECT
   pg_temp.demo_user(n),
   'demo' || n || '@example.com',
   true,
-  CASE WHEN is_chinese THEN last_name || first_name
-    ELSE first_name || ' ' || last_name END,
-  first_name,
-  last_name,
+  name,
   CASE WHEN n % 2 = 1 THEN 'Demo member ' || n || '. I like to listen to Cantopop and share my thoughts.' END,
   (ARRAY['female', 'male', 'prefer_not_to_say'])[n % 3 + 1],
   CASE WHEN is_chinese THEN 'zh-Hant' ELSE 'en' END,
@@ -108,8 +104,6 @@ ON CONFLICT (id) DO UPDATE SET
   email = excluded.email,
   email_verified = excluded.email_verified,
   name = excluded.name,
-  first_name = excluded.first_name,
-  last_name = excluded.last_name,
   description = excluded.description,
   gender = excluded.gender,
   language = excluded.language,

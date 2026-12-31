@@ -6,6 +6,7 @@ import { getText, type Language } from "@workspace/shared/i18n"
 import type { ListedPlaylist, PlaylistDetail } from "@workspace/shared/types"
 import PlaylistPage from "@/app/(main)/playlists/[id]/page"
 import { PlaylistsGrid } from "@/app/(main)/playlists/playlists-grid"
+import { PlaylistActions } from "@/components/playlist-actions"
 import { PlaylistDetailsBody } from "@/components/playlist-details-body"
 import { TextProvider } from "@/components/text-provider"
 import { getRequestLanguage } from "@/lib/language"
@@ -124,6 +125,8 @@ test("a card shows 3 songs, an arrow for more and the song count", () => {
   expect(html).toContain('aria-label="Show more songs in Sky mix"')
   expect(html).toContain('aria-label="Save Sky mix"')
   expect(html).toContain(`href="/playlists/${ID}"`)
+  expect(html).toContain('href="/song/1"')
+  expect(html).not.toContain("More options for")
 })
 
 test("no playlists shows a message in both languages", () => {
@@ -144,15 +147,16 @@ test("only the owner can edit the playlist and move songs", () => {
             playlist={PLAYLIST}
             canEdit={canEdit}
             pendingWritesRef={{ current: Promise.resolve() }}
+            deleted={{ current: false }}
             onChange={() => {}}
-            onDeleted={() => {}}
           />
         </TextProvider>
       )
 
       expect(html).toContain(text.playlists.description)
       expect(html).toContain(PLAYLIST.songs[0]!.title)
-      expect(html.includes(text.playlists.delete)).toBe(canEdit)
+      expect(html).toContain('href="/song/101"')
+      expect(html.includes(text.playlists.addSongs)).toBe(canEdit)
       expect(html.includes(text.writeReview.chooseVisibility)).toBe(canEdit)
       expect(html.includes('draggable="true"')).toBe(canEdit)
       const moveUp = text.playlists.moveSongUp.replace(
@@ -160,6 +164,35 @@ test("only the owner can edit the playlist and move songs", () => {
         PLAYLIST.songs[0]!.title
       )
       expect(html.includes(`aria-label="${moveUp}"`)).toBe(canEdit)
+      const moreOptions = text.playlists.moreOptions.replace(
+        "{title}",
+        PLAYLIST.songs[0]!.title
+      )
+      expect(html.includes(`aria-label="${moreOptions}"`)).toBe(canEdit)
+    }
+  }
+})
+
+test("the details button says edit only on the user's own playlists", () => {
+  for (const language of ["en", "zh-Hant"] as const) {
+    const text = getText(language)
+    for (const canEdit of [true, false]) {
+      const html = renderToStaticMarkup(
+        <TextProvider text={text}>
+          <PlaylistActions
+            playlistId={ID}
+            title={PLAYLIST.name}
+            isSaved={false}
+            imageUrl={null}
+            canEdit={canEdit}
+          />
+        </TextProvider>
+      )
+
+      expect(html.includes(`>${text.playlists.edit}</button>`)).toBe(canEdit)
+      expect(html.includes(`>${text.playlists.viewDetails}</button>`)).toBe(
+        !canEdit
+      )
     }
   }
 })

@@ -33,8 +33,7 @@ const interests = z
 
 export const updateMeSchema = z
   .strictObject({
-    firstName: name,
-    lastName: name,
+    name,
     // The endpoint also checks that a link is one we made for this user.
     imageUrl: z.string().nullable(),
     description: z.string().max(MAX_DESCRIPTION_LENGTH),

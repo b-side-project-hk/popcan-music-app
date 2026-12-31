@@ -85,6 +85,7 @@ function MarkButton({
       {...props}
       active={active}
       onToggle={handleToggle}
+      showTooltip
       variant="ghost"
       className="text-am-label/70 hover:bg-black/[0.06] hover:text-am-label"
     />

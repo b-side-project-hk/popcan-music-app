@@ -109,7 +109,8 @@ describe("GET /api/artists/:id", () => {
     const artist = (await (await get("1")).json()) as Artist
 
     expect(artist.crossoverArtists).toHaveLength(12)
-    expect(artist.crossoverArtists[0]!.id).toBe(14)
+    expect(artist.crossoverArtists[0]).toMatchObject({ id: 14, workCount: 2 })
+    expect(artist.crossoverArtists[1]).toMatchObject({ id: 2, workCount: 1 })
     expect(artist.crossoverArtists.map((a) => a.id)).not.toContain(1)
   })
 

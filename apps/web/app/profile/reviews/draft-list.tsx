@@ -49,7 +49,7 @@ function DraftList({ drafts }: { drafts: UserDraft[] }) {
   }
 
   return (
-    <div className="pt-3">
+    <div className="max-w-2xl pt-3">
       {shown.length === 0 ? (
         <p className="text-[14px] text-am-secondary-label">
           {text.myReviews.noDrafts}
@@ -86,7 +86,7 @@ function DraftList({ drafts }: { drafts: UserDraft[] }) {
                     "{title}",
                     draft.media.title
                   )}
-                  className="relative size-8 rounded-full text-am-secondary-label hover:bg-black/[0.06] hover:text-am-red"
+                  className="relative size-8 rounded-full text-am-secondary-label hover:bg-black/[0.06] hover:text-destructive"
                   onClick={() => deleteDraft(draft.id)}
                 >
                   <Trash2 className="size-4" strokeWidth={2} />

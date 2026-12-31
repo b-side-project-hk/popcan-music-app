@@ -24,14 +24,18 @@ function DialogContent({
   className,
   children,
   side = "center",
+  dimParent = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Popup> & {
   side?: "center" | "left" | "right"
+  // For a popup inside another Dialog. The main layout is one, for its menu.
+  dimParent?: boolean
 }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop
         data-slot="dialog-backdrop"
+        forceRender={dimParent}
         className="fixed inset-0 z-50 bg-black/50"
       />
       <DialogPrimitive.Popup

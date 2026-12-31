@@ -34,7 +34,7 @@ function PlayButton({
         render={
           <Button
             type="button"
-            className="h-12 w-fit gap-2 rounded-full bg-am-fill px-7 text-[16px] font-semibold text-am-red hover:bg-am-fill/70"
+            className="h-12 w-fit gap-2 rounded-full bg-am-fill px-7 text-[16px] font-semibold text-am-cyan hover:bg-am-fill/70"
           >
             <Play className="size-[18px]" fill="currentColor" strokeWidth={0} />
             {text.play}

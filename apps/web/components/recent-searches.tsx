@@ -10,6 +10,7 @@ import type {
 } from "@workspace/shared/types"
 import { Artwork } from "@/components/artwork"
 import { MemberAvatar } from "@/components/member-avatar"
+import { RollingTitle } from "@/components/rolling-title"
 import { saveOpened } from "@/components/search-rows"
 import { useText } from "@/components/text-provider"
 
@@ -66,13 +67,13 @@ function RecentSearches({ onSelect }: { onSelect: () => void }) {
               saveOpened(toTarget(item))
               onSelect()
             }}
-            className="flex h-16 items-center gap-3 rounded-[10px] bg-am-fill px-3 hover:bg-accent"
+            className="group/title flex h-16 items-center gap-3 rounded-[10px] bg-am-fill px-3 hover:bg-accent"
           >
             {item.type === "artist" ? (
               <MemberAvatar
                 name={item.title}
                 imageUrl={item.imageUrl}
-                className="size-[38px] text-[12px]"
+                className="size-[38px] text-[16px]"
               />
             ) : (
               <Artwork
@@ -80,10 +81,10 @@ function RecentSearches({ onSelect }: { onSelect: () => void }) {
                 className="size-[38px] rounded-md"
               />
             )}
-            <div className="min-w-0">
-              <p className="truncate text-[14px] leading-[18px] font-medium text-am-label">
+            <div className="min-w-0 flex-1">
+              <RollingTitle className="text-[14px] leading-[18px] font-medium text-am-label">
                 {item.title}
-              </p>
+              </RollingTitle>
               <p className="truncate text-[13px] leading-[18px] text-am-secondary-label">
                 {text[item.type]}
               </p>

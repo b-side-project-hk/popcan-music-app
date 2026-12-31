@@ -51,7 +51,7 @@ function RoleFilter({ roles }: { roles: ArtistRole[] }) {
               className={cn(
                 "h-10 rounded-full bg-am-fill px-5 text-[15px] font-medium text-am-label hover:bg-am-fill/70",
                 isSelected &&
-                  "bg-am-red/10 text-am-red hover:bg-am-red/10 hover:text-am-red"
+                  "bg-am-brand/15 text-am-cyan hover:bg-am-brand/15 hover:text-am-cyan"
               )}
             >
               {roleName(role)} · {count}
@@ -68,6 +68,7 @@ function RoleFilter({ roles }: { roles: ArtistRole[] }) {
             id={`role-${role}`}
             title={roleName(role)}
             songs={songs}
+            canShowAll
           />
         ))}
       {selectedRoles.size === 0 ? (

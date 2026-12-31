@@ -328,8 +328,6 @@ CREATE TABLE "users" (
 	"email" text NOT NULL,
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"name" text NOT NULL,
-	"first_name" text,
-	"last_name" text,
 	"image_url" text,
 	"description" text,
 	"gender" text DEFAULT 'prefer_not_to_say' NOT NULL,

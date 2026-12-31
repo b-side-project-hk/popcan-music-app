@@ -2,7 +2,11 @@ import { createElement } from "react"
 import { Resend } from "resend"
 
 import { getText, type Language } from "@workspace/shared/i18n"
-import { CodeEmail } from "@workspace/shared/email/templates/code-email"
+import { LOGO_PNG_BASE64 } from "@workspace/shared/email/logo-png"
+import {
+  CodeEmail,
+  LOGO_CONTENT_ID,
+} from "@workspace/shared/email/templates/code-email"
 
 export type CodeEmailReason = "sign-up" | "password-reset"
 
@@ -19,17 +23,18 @@ export async function sendCodeEmail({
   reason,
   language,
 }: SendCodeEmailInput): Promise<void> {
-  const text = getText(language).email
+  const text = getText(language)
+  const { email } = text
   const isSignUp = reason === "sign-up"
-  const subject = isSignUp ? text.signUpSubject : text.resetSubject
-  const intro = isSignUp ? text.signUpIntro : text.resetIntro
+  const subject = isSignUp ? email.signUpSubject : email.resetSubject
+  const intro = isSignUp ? email.signUpIntro : email.resetIntro
   const plainText = [
     intro,
     "",
-    `${text.codeLabel}: ${code}`,
+    `${email.codeLabel}: ${code}`,
     "",
-    text.expires,
-    text.ignore,
+    email.expires,
+    email.ignore,
   ].join("\n")
 
   const apiKey = process.env.RESEND_API_KEY
@@ -50,8 +55,15 @@ export async function sendCodeEmail({
     from,
     to,
     subject,
-    react: createElement(CodeEmail, { text, intro, code }),
+    react: createElement(CodeEmail, { text, language, intro, code }),
     text: plainText,
+    attachments: [
+      {
+        filename: "logo.png",
+        content: LOGO_PNG_BASE64,
+        contentId: LOGO_CONTENT_ID,
+      },
+    ],
   })
   if (error) {
     console.error(`Resend failed: ${error.name}: ${error.message}`)

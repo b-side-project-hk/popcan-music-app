@@ -115,7 +115,7 @@ function SettingsNotificationTab({ draft, onChange }: TabProps) {
         aria-label={text.notifications}
         checked={draft.notificationsEnabled}
         onChange={(e) => onChange({ notificationsEnabled: e.target.checked })}
-        className="size-5 shrink-0 accent-am-red"
+        className="size-5 shrink-0 accent-am-brand"
       />
     </label>
   )

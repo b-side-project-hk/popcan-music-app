@@ -82,8 +82,6 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     emailVerified: boolean("email_verified").notNull().default(false),
     name: text("name").notNull(),
-    firstName: text("first_name"),
-    lastName: text("last_name"),
     imageUrl: text("image_url"),
     description: text("description"),
     gender: text("gender", { enum: GENDERS })

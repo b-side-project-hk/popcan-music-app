@@ -19,7 +19,7 @@ function NotificationRow({ item }: { item: NotificationItem }) {
       <MemberAvatar
         name={item.user.name}
         imageUrl={item.user.imageUrl}
-        className="size-9 shrink-0 text-[12px]"
+        className="size-9 shrink-0 text-[16px]"
       />
       <span className="min-w-0 flex-1 break-words">
         <span className="block text-[13px] leading-[1.4] text-am-secondary-label">
@@ -45,7 +45,7 @@ function NotificationRow({ item }: { item: NotificationItem }) {
       {item.isRead ? null : (
         <span
           role="img"
-          className="mt-1.5 size-2 shrink-0 rounded-full bg-am-red"
+          className="mt-1.5 size-2 shrink-0 rounded-full bg-am-brand"
           aria-label={text.notifications.new}
         />
       )}

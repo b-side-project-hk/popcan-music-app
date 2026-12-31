@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useSelectedLayoutSegment } from "next/navigation"
 import { X } from "lucide-react"
 
+import type { Language } from "@workspace/shared/i18n"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -17,7 +18,13 @@ import { useText } from "@/components/text-provider"
 
 const DESKTOP_QUERY = "(min-width: 64rem)"
 
-function AppShell({ children }: { children: React.ReactNode }) {
+function AppShell({
+  language,
+  children,
+}: {
+  language: Language
+  children: React.ReactNode
+}) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const segment = useSelectedLayoutSegment()
@@ -46,7 +53,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
         <aside
           className={`sticky top-[62px] hidden h-[calc(100svh-62px)] shrink-0 overflow-y-auto bg-white px-3 py-4 transition-[width] duration-200 lg:block ${sidebarCollapsed ? "w-[4.5rem]" : "w-48"}`}
         >
-          <Sidebar profile={profile} collapsed={sidebarCollapsed} />
+          <Sidebar
+            language={language}
+            profile={profile}
+            collapsed={sidebarCollapsed}
+          />
         </aside>
         {children}
       </div>
@@ -66,8 +77,12 @@ function AppShell({ children }: { children: React.ReactNode }) {
             <X />
           </DialogClose>
         </div>
-        <div className="min-h-0 overflow-y-auto px-3 pb-4">
-          <Sidebar profile={profile} onNavigate={() => setSidebarOpen(false)} />
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+          <Sidebar
+            language={language}
+            profile={profile}
+            onNavigate={() => setSidebarOpen(false)}
+          />
         </div>
       </DialogContent>
     </Dialog>

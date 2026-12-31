@@ -8,6 +8,7 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import type { LegalSection } from "@workspace/shared/legal/terms"
 import { useText } from "@/components/text-provider"
 
@@ -15,19 +16,26 @@ export function LegalDialog({
   label,
   title,
   sections,
+  className,
 }: {
   label: string
   title: string
   sections: LegalSection[]
+  className?: string
 }) {
   const text = useText().signIn
 
   return (
     <Dialog>
-      <DialogTrigger className="text-foreground underline underline-offset-2">
+      <DialogTrigger
+        className={cn(
+          "text-foreground underline underline-offset-2",
+          className
+        )}
+      >
         {label}
       </DialogTrigger>
-      <DialogContent className="max-h-[80vh] w-[90vw] max-w-lg">
+      <DialogContent dimParent className="max-h-[80vh] w-[90vw] max-w-lg">
         <div className="border-b border-black/[0.07] px-8 py-6">
           <DialogTitle>{title}</DialogTitle>
         </div>

@@ -26,6 +26,7 @@ function AddToPlaylistMenu({
   const openSignIn = useSignInPopup()
   const [open, setOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [newName, setNewName] = useState("")
   const [creating, setCreating] = useState(false)
   const pendingWritesRef = useRef(Promise.resolve())
 
@@ -55,8 +56,9 @@ function AddToPlaylistMenu({
                 setOpen(false)
                 openSignIn()
               }}
-              onNew={() => {
+              onNew={(name) => {
                 setOpen(false)
+                setNewName(name)
                 setCreateOpen(true)
               }}
             />
@@ -74,6 +76,7 @@ function AddToPlaylistMenu({
         {createOpen ? (
           <CreatePlaylistDrawerContent
             songIds={songIds}
+            initialName={newName}
             onCreatingChange={setCreating}
             onClose={() => setCreateOpen(false)}
           />

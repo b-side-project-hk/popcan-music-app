@@ -4,12 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 
 import type { ListedPlaylist } from "@workspace/shared/types"
-import { DropdownMenuItem } from "@workspace/ui/components/dropdown-menu"
 import { Artwork } from "@/components/artwork"
 import { CarouselNavButton } from "@/components/carousel-nav-button"
-import { MoreOptionsButton } from "@/components/more-options-button"
 import { PlaylistActions } from "@/components/playlist-actions"
 import { PlaylistMeta } from "@/components/playlist-meta"
+import { RollingTitle } from "@/components/rolling-title"
 import { useText } from "@/components/text-provider"
 
 const PAGE_SIZE = 3
@@ -64,28 +63,23 @@ function PlaylistCard({
             key={song.id}
             className="border-b border-black/[0.06] last:border-0"
           >
-            <div className="flex items-center gap-2.5 rounded-[8px] px-1.5 py-2 transition-colors hover:bg-black/[0.045]">
+            <Link
+              href={`/song/${song.id}`}
+              className="group/title flex items-center gap-2.5 rounded-[8px] px-1.5 py-2 transition-colors hover:bg-black/[0.045]"
+            >
               <Artwork
                 imageUrl={song.imageUrl}
                 className="size-10 rounded-[8px]"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] leading-[17px] font-semibold text-am-label">
+                <RollingTitle className="text-[13px] leading-[17px] font-semibold text-am-label">
                   {song.title}
-                </p>
+                </RollingTitle>
                 <p className="truncate text-[12.5px] leading-[16px] text-am-secondary-label">
                   {song.artist}
                 </p>
               </div>
-
-              <MoreOptionsButton
-                label={text.moreOptions.replace("{title}", song.title)}
-              >
-                <DropdownMenuItem render={<Link href={`/song/${song.id}`} />}>
-                  {text.viewSong}
-                </DropdownMenuItem>
-              </MoreOptionsButton>
-            </div>
+            </Link>
           </li>
         ))}
 

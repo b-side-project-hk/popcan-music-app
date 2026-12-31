@@ -85,7 +85,7 @@ function NotificationsMenu() {
             {hasUnread ? (
               <span
                 aria-hidden="true"
-                className="absolute -top-1 -right-1 size-2.5 rounded-full bg-am-red ring-2 ring-background group-data-popup-open:hidden"
+                className="absolute -top-1 -right-1 size-2.5 rounded-full bg-am-brand ring-2 ring-background group-data-popup-open:hidden"
               />
             ) : null}
           </Button>

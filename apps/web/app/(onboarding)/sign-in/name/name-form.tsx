@@ -11,8 +11,7 @@ import { useText } from "@/components/text-provider"
 export function NameForm() {
   const router = useRouter()
   const text = useText().signIn
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
+  const [name, setName] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -20,14 +19,8 @@ export function NameForm() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    const first = firstName.trim()
-    const last = lastName.trim()
-    if (
-      !first ||
-      !last ||
-      first.length > MAX_NAME_LENGTH ||
-      last.length > MAX_NAME_LENGTH
-    ) {
+    const trimmed = name.trim()
+    if (!trimmed || trimmed.length > MAX_NAME_LENGTH) {
       return setError(invalidName)
     }
 
@@ -37,7 +30,7 @@ export function NameForm() {
       const response = await fetch("/api/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName: first, lastName: last }),
+        body: JSON.stringify({ name: trimmed }),
       })
       if (response.ok) return router.push("/")
       setError(response.status === 400 ? invalidName : text.failed)
@@ -54,22 +47,12 @@ export function NameForm() {
     >
       <Input
         required
-        aria-label={text.firstName}
-        placeholder={text.firstName}
-        autoComplete="given-name"
+        aria-label={text.name}
+        placeholder={text.name}
+        autoComplete="name"
         maxLength={MAX_NAME_LENGTH}
-        value={firstName}
-        onChange={(event) => setFirstName(event.target.value)}
-        className="h-10 rounded-2xl px-4 shadow-sm"
-      />
-      <Input
-        required
-        aria-label={text.lastName}
-        placeholder={text.lastName}
-        autoComplete="family-name"
-        maxLength={MAX_NAME_LENGTH}
-        value={lastName}
-        onChange={(event) => setLastName(event.target.value)}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
         className="h-10 rounded-2xl px-4 shadow-sm"
       />
       {error && (

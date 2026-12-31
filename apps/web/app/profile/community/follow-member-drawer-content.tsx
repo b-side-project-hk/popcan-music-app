@@ -34,11 +34,18 @@ function FollowMemberDrawerContent() {
           suggested={!term}
           emptyMessage={text.noMembers}
           renderMember={(member, _, { setFollowing }) => (
-            <div className="flex items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors hover:bg-black/[0.045]">
+            // The whole row is the click area, so its button ignores the mouse.
+            <div
+              className="flex cursor-pointer items-center gap-3 rounded-[8px] px-3 py-2.5 transition-colors select-none hover:bg-black/[0.045] [&_button]:pointer-events-none"
+              onClick={(event) => {
+                if ((event.target as Element).closest("button")) return
+                event.currentTarget.querySelector("button")?.click()
+              }}
+            >
               <MemberAvatar
                 name={member.name}
                 imageUrl={member.imageUrl}
-                className="size-12 text-[13px]"
+                className="size-12 text-[17px]"
               />
               <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-am-label">
                 {member.name}

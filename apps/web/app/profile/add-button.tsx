@@ -46,7 +46,7 @@ function AddIcon() {
         x2="15"
         y1="12"
         y2="18"
-        className="stroke-am-red"
+        className="stroke-primary"
         strokeWidth="2.25"
         strokeLinecap="round"
       />
@@ -55,7 +55,7 @@ function AddIcon() {
         x2="18"
         y1="15"
         y2="15"
-        className="stroke-am-red"
+        className="stroke-primary"
         strokeWidth="2.25"
         strokeLinecap="round"
       />
@@ -93,7 +93,7 @@ function AddButton() {
           <Button
             type="button"
             aria-label={text.add}
-            className="h-12 w-fit gap-2 rounded-full bg-am-red px-6 text-[16px] font-semibold text-white shadow-lg hover:bg-am-red/90 lg:fixed lg:right-6 lg:bottom-6 lg:z-40"
+            className="h-12 w-fit gap-2 rounded-full bg-clip-border px-6 text-[16px] font-semibold shadow-lg lg:fixed lg:right-6 lg:bottom-6 lg:z-40"
           />
         }
       >

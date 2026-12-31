@@ -8,6 +8,7 @@ import {
   getChanges,
   getErrors,
   toDraft,
+  undoValues,
   type SettingsDraft,
   type SettingsErrors,
 } from "@/components/settings-draft"
@@ -19,6 +20,8 @@ import {
   getPasswordMessage,
   type PasswordErrors,
 } from "@/components/settings-password"
+import { SettingsPasswordFields } from "@/components/settings-password-fields"
+import { saveSettings } from "@/components/settings-save"
 import { SettingsSecurityTab } from "@/components/settings-security-tab"
 import {
   SettingsLanguageTab,
@@ -37,8 +40,7 @@ vi.mock("@/lib/auth-client", () => ({
 const ME: Me = {
   id: "u1",
   email: "amy@example.com",
-  firstName: "Amy",
-  lastName: "Chan",
+  name: "Amy Chan",
   imageUrl: null,
   description: "I love jazz",
   gender: "custom",
@@ -70,17 +72,13 @@ test("the form shows the saved values and every tab in both languages", () => {
     const html = render(language, <SettingsForm me={ME} />)
 
     for (const tab of Object.values(text.tabs)) expect(html).toContain(tab)
-    for (const value of ["Amy", "Chan", "amy@example.com", "My text"]) {
+    for (const value of ["Amy Chan", "amy@example.com", "My text"]) {
       expect(html).toContain(value)
     }
     expect(html).toContain('value="31/01/2000"')
     expect(html).toContain("I love jazz")
     expect(html).toContain("Rock")
     expect(html).toContain(text.preview)
-    // Save is off until something changes.
-    expect(html).toMatch(
-      new RegExp(`<button[^>]*disabled=""[^>]*>${text.save}</button>`)
-    )
   }
 })
 
@@ -119,14 +117,13 @@ test("a wrong field shows its error in both languages", () => {
           email={ME.email}
           draft={toDraft(ME)}
           errors={errors}
-          onChange={() => {}}
+          onType={() => {}}
+          onPick={async () => true}
         />
       )
 
     expect(tab({})).not.toContain('role="alert"')
-    expect(tab({ firstName: true })).toContain(
-      text.nameError.replace("{max}", "50")
-    )
+    expect(tab({ name: true })).toContain(text.nameError.replace("{max}", "50"))
     expect(tab({ customGender: true })).toContain(
       text.customGenderError.replace("{max}", "50")
     )
@@ -138,7 +135,7 @@ test("a wrong field shows its error in both languages", () => {
 
 test("nothing changes until a value differs from the saved one", () => {
   expect(changesOf({})).toEqual({})
-  expect(changesOf({ firstName: " Amy " })).toEqual({})
+  expect(changesOf({ name: " Amy Chan " })).toEqual({})
   expect(changesOf({ interests: ["Rock", "Jazz"] })).toEqual({})
 })
 
@@ -157,7 +154,7 @@ test("removing the picture sends null, and a new one waits for upload", () => {
 test("the changes of all tabs are sent together", () => {
   expect(
     changesOf({
-      firstName: "May",
+      name: "May",
       dateOfBirth: "01/02/1999",
       language: "zh-Hant",
       visibility: "only_me",
@@ -165,13 +162,44 @@ test("the changes of all tabs are sent together", () => {
       interests: ["Jazz"],
     })
   ).toEqual({
-    firstName: "May",
+    name: "May",
     dateOfBirth: "1999-02-01",
     language: "zh-Hant",
     visibility: "only_me",
     notificationsEnabled: false,
     interests: ["Jazz"],
   })
+})
+
+test("only the given values are saved", async () => {
+  const request = vi.fn(async () => Response.json({ ...ME, name: "May" }))
+  vi.stubGlobal("fetch", request)
+
+  expect(await saveSettings(ME, { name: "Amy Chan" })).toBe(ME)
+  expect(request).not.toHaveBeenCalled()
+
+  const saved = await saveSettings(ME, { name: "May" })
+  expect(saved).toEqual({ ...ME, name: "May" })
+  expect(request).toHaveBeenCalledWith(
+    "/api/me",
+    expect.objectContaining({ method: "PATCH", body: '{"name":"May"}' })
+  )
+  vi.unstubAllGlobals()
+})
+
+test("a failed save says what went wrong", async () => {
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }))
+  expect(await saveSettings(ME, { language: "zh-Hant" })).toBe("saveFailed")
+  expect(
+    await saveSettings(ME, { imageUrl: "data:image/jpeg;base64,AA==" })
+  ).toBe("uploadFailed")
+  vi.unstubAllGlobals()
+})
+
+test("a failed choice goes back to the saved one, but a newer one stays", () => {
+  const draft = { ...toDraft(ME), visibility: "only_me" as const }
+  expect(undoValues(draft, { visibility: "only_me" }, ME)).toEqual(toDraft(ME))
+  expect(undoValues(draft, { visibility: "public" }, ME)).toEqual(draft)
 })
 
 test("the custom gender text is sent with its gender", () => {
@@ -214,15 +242,13 @@ test("today is not in the past", () => {
 
 test("each wrong field gets its own error", () => {
   const changes = changesOf({
-    firstName: " ",
-    lastName: "a".repeat(51),
+    name: " ",
     description: "a".repeat(251),
     customGender: "a".repeat(51),
     interests: ["Jazz", "jazz"],
   })
   expect(getErrors(changes)).toEqual({
-    firstName: true,
-    lastName: true,
+    name: true,
     description: true,
     customGender: true,
     interests: true,
@@ -231,16 +257,12 @@ test("each wrong field gets its own error", () => {
 
 function renderSecurity(
   language: Language,
-  signInMethods: Me["signInMethods"],
-  errors: PasswordErrors = {}
+  signInMethods: Me["signInMethods"]
 ) {
   return render(
     language,
     <SettingsSecurityTab
       signInMethods={signInMethods}
-      password={EMPTY_PASSWORD}
-      errors={errors}
-      onPasswordChange={() => {}}
       onPasswordCreated={() => {}}
     />
   )
@@ -252,9 +274,7 @@ test("a user with a password can change it, turn on Google and delete", () => {
     const html = renderSecurity(language, ["password"])
 
     for (const label of [
-      text.currentPassword,
-      text.newPassword,
-      text.confirmPassword,
+      text.changePassword,
       text.turnOnGoogle,
       text.deleteAccount,
     ]) {
@@ -279,7 +299,7 @@ test("a Google-only user sees the method and can create a password", () => {
     const html = renderSecurity(language, ["google"])
     expect(html).toContain(text.settings.signInMethod)
     expect(html).toContain(text.signIn.createPassword)
-    expect(html).not.toContain(text.settings.currentPassword)
+    expect(html).not.toContain(text.settings.changePassword)
   }
 })
 
@@ -294,7 +314,15 @@ test("each password error shows in both languages", () => {
       ["next", "passwordWeak"],
       ["confirm", "passwordMismatch"],
     ] as const) {
-      const html = renderSecurity(language, ["password"], { [field]: error })
+      const errors: PasswordErrors = { [field]: error }
+      const html = render(
+        language,
+        <SettingsPasswordFields
+          draft={EMPTY_PASSWORD}
+          errors={errors}
+          onChange={() => {}}
+        />
+      )
       // The message sits after its own field and before the next one.
       const labels = [
         text.settings.currentPassword,
@@ -315,7 +343,7 @@ test("each password error shows in both languages", () => {
 })
 
 test("the new passwords are checked before saving", () => {
-  const long = "a".repeat(15)
+  const long = "a".repeat(12)
   const check = (current: string, next: string, confirm: string) =>
     getPasswordErrors({ current, next, confirm })
 

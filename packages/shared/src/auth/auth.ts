@@ -71,8 +71,6 @@ function createAuth() {
       fields: { image: "imageUrl" },
       additionalFields: {
         language: { type: "string", required: false, input: false },
-        firstName: { type: "string", required: false },
-        lastName: { type: "string", required: false },
       },
       deleteUser: {
         enabled: true,
@@ -99,12 +97,8 @@ function createAuth() {
           google: {
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
-            // Only the names are saved, not the photo.
-            mapProfileToUser: (profile) => ({
-              firstName: profile.given_name,
-              lastName: profile.family_name,
-              image: undefined,
-            }),
+            // Only the name is saved, not the photo.
+            mapProfileToUser: () => ({ image: undefined }),
           },
         }
       : {},

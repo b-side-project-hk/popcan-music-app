@@ -37,6 +37,7 @@ test("sends the English sign-up email", async () => {
   expect(args.text).toContain("123456")
   expect(args.text).toContain("10 minutes")
   expect(args.react).toBeDefined()
+  expect(args.attachments[0].contentId).toBe("logo")
 })
 
 test("sends the English password reset email", async () => {

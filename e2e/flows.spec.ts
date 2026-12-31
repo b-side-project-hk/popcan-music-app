@@ -63,8 +63,7 @@ test("a new user signs up with an email code, password, terms and name", async (
   await page.getByRole("button", { name: "Create password" }).click()
   await page.getByRole("checkbox").check()
   await page.getByRole("button", { name: "Accept and Continue" }).click()
-  await page.getByLabel("First name").fill("New")
-  await page.getByLabel("Last name").fill("Member")
+  await page.getByLabel("Name", { exact: true }).fill("New Member")
   await page.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(
     page.getByRole("button", { name: "Account", exact: true })
@@ -147,7 +146,6 @@ test("a private profile is hidden from another user", async ({ browser }) => {
   await bob.getByRole("button", { name: "Privacy", exact: true }).click()
   await bob.getByRole("button", { name: "Who can see my profile?" }).click()
   await bob.getByRole("menuitem", { name: "Only me" }).click()
-  await bob.getByRole("button", { name: "Save", exact: true }).click()
   await expect(bob.getByText("Your changes are saved.")).toBeVisible()
   await signIn(alice)
   await alice.goto(`/user/${BOB}`)
@@ -163,8 +161,11 @@ test("create a playlist, add songs, reorder them and delete it", async ({
   await signIn(page)
   await page.goto("/song/1")
   await page.getByRole("button", { name: "Add to list", exact: true }).click()
+  await page.getByLabel("Find a playlist").fill("Browser playlist")
   await page.getByRole("menuitem", { name: "New playlist" }).click()
-  await page.getByLabel("Name", { exact: true }).fill("Browser playlist")
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Browser playlist"
+  )
   await page.getByRole("button", { name: "Create", exact: true }).click()
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.goto("/song/2")
@@ -174,17 +175,138 @@ test("create a playlist, add songs, reorder them and delete it", async ({
     page.getByRole("menuitemcheckbox", { name: "Browser playlist" })
   ).toHaveAttribute("aria-checked", "true")
   await page.goto("/profile/playlists")
-  await page.getByRole("button", { name: "View Details" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   await page.getByRole("button", { name: "Move Second Test Song up" }).click()
   const dialog = page.getByRole("dialog")
   await expect(dialog.getByText("Second Test Song")).toBeVisible()
   await page.reload()
-  await page.getByRole("button", { name: "View Details" }).click()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
   const items = page.getByRole("dialog").locator("li")
   await expect(
     items.filter({ hasText: /Second Test Song|Browser Test Song/ }).first()
   ).toContainText("Second Test Song")
+
+  // The name saves on leaving the field, the choice on picking it.
+  await dialog.getByLabel("Name", { exact: true }).fill("Renamed playlist")
+  await dialog.getByRole("button", { name: "Choose visibility" }).click()
+  await page.getByRole("menuitem", { name: "Only me" }).click()
+  await expect(
+    dialog.getByRole("heading", { name: "Renamed playlist" })
+  ).toBeVisible()
+  // Escape closes the panel without leaving the field first.
+  await dialog.getByLabel("Name", { exact: true }).fill("Final playlist")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(page.getByText("Final playlist")).toBeVisible()
+  await page.reload()
+  await page.getByRole("button", { name: "Edit", exact: true }).click()
+  await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue(
+    "Final playlist"
+  )
+  await expect(
+    dialog.getByRole("button", { name: "Choose visibility" })
+  ).toContainText("Only me")
+
   page.once("dialog", (confirmation) => confirmation.accept())
   await page.getByRole("button", { name: "Delete playlist" }).click()
-  await expect(page.getByText("Browser playlist")).toHaveCount(0)
+  await expect(page.getByText("Final playlist")).toHaveCount(0)
+})
+
+async function openSettings(page: Page) {
+  await page.getByRole("button", { name: "Account", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Settings" }).click()
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true })
+  await expect(settings.getByLabel("Name", { exact: true })).toBeVisible()
+  return settings
+}
+
+test("settings save by themselves", async ({ page }) => {
+  await signIn(page)
+  let settings = await openSettings(page)
+  await expect(page.locator("[data-slot=dialog-backdrop]")).toBeVisible()
+  await expect(settings.getByRole("button", { name: "Save" })).toHaveCount(0)
+
+  // Leaving the field saves it.
+  await settings.getByLabel("Name", { exact: true }).fill("Alice Changed")
+  await settings.getByLabel("Date of birth").focus()
+  await expect(page.getByText("Your changes are saved.")).toBeVisible()
+
+  // A wrong value shows its error, and does not stop the other fields.
+  await settings.getByLabel("Name", { exact: true }).fill("")
+  await settings.getByLabel("Description").fill("Saved with Escape")
+  await expect(settings.getByRole("alert")).toHaveCount(1)
+  await page.keyboard.press("Escape")
+  await expect(settings).toHaveCount(0)
+
+  await page.reload()
+  settings = await openSettings(page)
+  await expect(settings.getByLabel("Name", { exact: true })).toHaveValue(
+    "Alice Changed"
+  )
+  await expect(settings.getByLabel("Description")).toHaveValue(
+    "Saved with Escape"
+  )
+  await settings.getByRole("button", { name: "Close", exact: true }).click()
+  await expect(settings).toHaveCount(0)
+})
+
+test("a setting that cannot be saved goes back", async ({ page }) => {
+  await signIn(page)
+  const settings = await openSettings(page)
+  await page.route("**/api/me", (route) => route.fulfill({ status: 500 }))
+  await settings.getByRole("button", { name: "Notification" }).click()
+  await settings.getByRole("switch").click()
+  await expect(page.getByText("Couldn't save your changes.")).toBeVisible()
+  await expect(settings.getByRole("switch")).toBeChecked()
+})
+
+test("a click anywhere on a song row marks it as listened", async ({
+  page,
+}) => {
+  await signIn(page)
+  await page.goto("/profile/listened-songs")
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  const row = page
+    .getByRole("dialog")
+    .locator("li")
+    .filter({ hasText: "Second Test Song" })
+
+  const saved = page.waitForResponse("**/api/me/listens")
+  await row.getByText("Second Test Song").click()
+  await expect(row.locator(".animate-heart-pop")).toBeVisible()
+  await expect(
+    row.getByRole("button", { name: "Unmark as listened" })
+  ).toBeVisible()
+  expect((await saved).ok()).toBe(true)
+
+  // A click on the icon goes to the row, so the icon has no hover effect.
+  const icon = row.getByRole("button", { name: "Unmark as listened" })
+  await icon.hover({ force: true })
+  expect(await icon.evaluate((button) => button.matches(":hover"))).toBe(false)
+  await icon.click({ force: true })
+  await expect(
+    row.getByRole("button", { name: "Mark as listened", exact: true })
+  ).toBeVisible()
+})
+
+// Last, because it changes Bob's password.
+test("change the password in its own popup", async ({ page }) => {
+  const newPassword = "Another browser password 43!"
+  await signIn(page, "bob@example.com")
+  const settings = await openSettings(page)
+  await settings.getByRole("button", { name: "Security and Sign-in" }).click()
+  await settings.getByRole("button", { name: "Change password" }).click()
+
+  const popup = page.getByRole("dialog", { name: "Change password" })
+  await popup.getByLabel("Current password").fill("Not the password 41!")
+  await popup.getByLabel("New password", { exact: true }).fill(newPassword)
+  await popup.getByLabel("Confirm new password").fill(newPassword)
+  await popup.getByRole("button", { name: "Confirm" }).click()
+  await expect(popup.getByText("The current password is wrong.")).toBeVisible()
+
+  await popup.getByLabel("Current password").fill(PASSWORD)
+  await popup.getByRole("button", { name: "Confirm" }).click()
+  await expect(page.getByText("Your password is changed.")).toBeVisible()
+  await expect(popup).toHaveCount(0)
+  await expect(settings).toBeVisible()
 })

@@ -81,7 +81,7 @@ function MediaHero({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2.5">
             <Star
-              className="size-7 shrink-0 text-am-red"
+              className="size-7 shrink-0 text-am-cyan"
               fill="currentColor"
               strokeWidth={0}
             />

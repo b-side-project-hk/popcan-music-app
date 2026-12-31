@@ -75,7 +75,7 @@ function ReviewCard({
         <MemberAvatar
           name={user.name}
           imageUrl={user.imageUrl}
-          className="size-9 text-[12px]"
+          className="size-9 text-[16px]"
         />
       </Link>
 

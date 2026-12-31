@@ -14,8 +14,10 @@ import {
   Users,
 } from "lucide-react"
 
+import type { Language } from "@workspace/shared/i18n"
 import { Dialog, DialogTrigger } from "@workspace/ui/components/dialog"
 import { cn } from "@workspace/ui/lib/utils"
+import { LegalLinks } from "@/components/legal-links"
 import { SettingsDialogContent } from "@/components/settings-dialog"
 import { useText } from "@/components/text-provider"
 
@@ -24,10 +26,12 @@ const LINK_CLASS =
 const ICON_CLASS = "size-[18px] shrink-0"
 
 function Sidebar({
+  language,
   profile = false,
   collapsed = false,
   onNavigate,
 }: {
+  language: Language
   profile?: boolean
   collapsed?: boolean
   onNavigate?: () => void
@@ -70,7 +74,7 @@ function Sidebar({
       ]
 
   return (
-    <nav aria-label={header.navigation}>
+    <nav aria-label={header.navigation} className="flex min-h-full flex-col">
       {profile && (
         <>
           <Link
@@ -105,7 +109,7 @@ function Sidebar({
                 onNavigate={onNavigate}
                 className={cn(
                   LINK_CLASS,
-                  active ? "bg-black/[0.055] text-am-red" : "text-am-label"
+                  active ? "bg-black/[0.055] text-am-cyan" : "text-am-label"
                 )}
               >
                 <Icon className={ICON_CLASS} strokeWidth={1.9} />
@@ -132,6 +136,8 @@ function Sidebar({
           </Dialog>
         </>
       )}
+
+      {!collapsed && <LegalLinks language={language} />}
     </nav>
   )
 }

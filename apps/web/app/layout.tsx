@@ -45,7 +45,7 @@ export default async function RootLayout({
         <TextProvider text={getText(language)}>
           <UserProvider user={user}>
             <FeedbackProvider>
-              <AppShell>{children}</AppShell>
+              <AppShell language={language}>{children}</AppShell>
             </FeedbackProvider>
           </UserProvider>
         </TextProvider>

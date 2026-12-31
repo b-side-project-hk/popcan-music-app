@@ -344,12 +344,12 @@ describe("passwords", () => {
     return lastCode()
   }
 
-  test("must be 15 to 128 characters and not leaked", async () => {
+  test("must be 12 to 128 characters and not leaked", async () => {
     await addUser("pw@mail.com", ["password"])
     const otp = await startReset("pw@mail.com")
     const reset = (password: string) =>
       post("/email-otp/reset-password", { email: "pw@mail.com", otp, password })
-    expect((await reset("a".repeat(14))).status).toBe(400)
+    expect((await reset("a".repeat(11))).status).toBe(400)
     expect((await reset("a".repeat(129))).status).toBe(400)
     expect((await reset(LEAKED)).status).toBe(400)
     expect((await reset("a".repeat(128))).status).toBe(200)
@@ -625,7 +625,7 @@ describe("google", () => {
     )
   })
 
-  test("a new user gets the names from Google, no photo, and goes to terms", async () => {
+  test("a new user gets the name from Google, no photo, and goes to terms", async () => {
     profile("new@mail.com")
     const res = await goThroughGoogle(startSignIn)
     expect(res.status).toBe(302)
@@ -633,8 +633,7 @@ describe("google", () => {
     const [user] = await db.select().from(users)
     expect(user).toMatchObject({
       email: "new@mail.com",
-      firstName: "Amy",
-      lastName: "Chan",
+      name: "Amy Chan",
       imageUrl: null,
       termsAcceptedAt: null,
     })
