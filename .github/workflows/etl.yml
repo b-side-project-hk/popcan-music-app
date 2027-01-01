@@ -1,0 +1,35 @@
+name: ETL
+
+on:
+  schedule:
+    # Monday to Friday 23:00 in Hong Kong
+    - cron: "0 15 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etl
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    # A run that is cut off can leave new songs without covers.
+    timeout-minutes: 300
+    env:
+      DATABASE_URL: ${{ secrets.TOOLS_URL }}
+      ARTICLE_IMAGES_URL: https://images.popcan.live/article_images
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ACCESS_KEY_ID: ${{ secrets.ETL_R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.ETL_R2_SECRET_ACCESS_KEY }}
+      SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+      SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      # The values above win over this file.
+      - run: cp .env.example .env
+      - run: pipx install uv
+      - run: uv run --locked python -m pipeline
+        working-directory: apps/etl

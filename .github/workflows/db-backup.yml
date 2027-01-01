@@ -1,0 +1,31 @@
+name: Database backup
+
+on:
+  schedule:
+    # Sunday 03:43 in Hong Kong
+    - cron: "43 19 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Dump the database
+        env:
+          DATABASE_URL: ${{ secrets.TOOLS_URL }}
+        run: |
+          docker run --rm -e DATABASE_URL postgres:18 sh -c \
+            'pg_dump --format=custom --no-owner --no-privileges --schema=public --schema=curated --schema=raw --schema=drizzle "$DATABASE_URL"' \
+            > backup.dump
+      - name: Upload it to the private bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+          ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+        run: aws s3 cp backup.dump "s3://$BUCKET/$(date -u +%F).dump" --endpoint-url "$ENDPOINT"
