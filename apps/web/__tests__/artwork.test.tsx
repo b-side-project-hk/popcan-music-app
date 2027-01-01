@@ -3,13 +3,14 @@ import { expect, test } from "vitest"
 
 import { Artwork } from "@/components/artwork"
 
-test("Artwork shows the picture when there is one", () => {
+test("Artwork shows the picture without our resizer", () => {
+  const picture = "/mock-images/img-article-1591.jpg"
   const html = renderToStaticMarkup(
-    <Artwork imageUrl="/mock-images/img-article-1591.jpg" className="size-11" />
+    <Artwork imageUrl={picture} className="size-11" />
   )
 
-  expect(html).toContain("<img")
-  expect(html).toContain("img-article-1591.jpg")
+  expect(html).toContain(`src="${picture}"`)
+  expect(html).not.toContain("/_next/image")
 })
 
 test("Artwork shows a default picture when imageUrl is null", () => {
