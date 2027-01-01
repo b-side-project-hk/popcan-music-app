@@ -3,8 +3,7 @@ import { Music } from "lucide-react"
 
 import { cn } from "@workspace/ui/lib/utils"
 
-const PICTURE_SIZES = "240px"
-
+// The picture is served as is, because each resize counts towards a monthly Vercel limit.
 function Artwork({
   imageUrl,
   className,
@@ -25,7 +24,7 @@ function Artwork({
           src={imageUrl}
           alt=""
           fill
-          sizes={PICTURE_SIZES}
+          unoptimized
           className="object-cover"
         />
       ) : (

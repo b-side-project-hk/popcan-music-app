@@ -95,7 +95,7 @@ function AccountMenu({
                     src={user.imageUrl}
                     alt=""
                     fill
-                    sizes="32px"
+                    unoptimized
                     className="object-cover"
                   />
                 ) : (
