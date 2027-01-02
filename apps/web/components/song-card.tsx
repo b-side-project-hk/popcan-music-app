@@ -14,7 +14,11 @@ function SongCard({
   type = "song",
 }: SongSummary & { rating?: number | null; type?: "song" | "album" }) {
   return (
-    <Link href={`/${type}/${id}`} className="group/title block w-40 shrink-0">
+    <Link
+      href={`/${type}/${id}`}
+      prefetch={false}
+      className="group/title block w-40 shrink-0"
+    >
       <Artwork imageUrl={imageUrl} className="w-full rounded-2xl shadow-lg" />
       <div className="pt-2.5">
         <RollingTitle className="text-[15px] leading-[19px] font-semibold text-am-label">
