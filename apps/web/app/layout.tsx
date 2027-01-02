@@ -34,8 +34,11 @@ export default async function RootLayout({
   return (
     <html
       lang={language}
+      // Without this, a page opened after scrolling starts behind the header.
+      data-scroll-behavior="smooth"
       className={cn(
-        "scroll-smooth antialiased",
+        // The height of the sticky header, which is taller on phones.
+        "scroll-pt-[103px] scroll-smooth antialiased sm:scroll-pt-[62px]",
         fontMono.variable,
         "font-sans",
         geist.variable
