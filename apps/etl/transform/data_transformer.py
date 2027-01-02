@@ -3,6 +3,8 @@
 import logging
 from typing import Any
 
+from botocore.exceptions import ClientError
+
 from common.base import ETLStage
 from common.database import connect_db
 from common.etl_logging import log_event
@@ -60,9 +62,26 @@ class DataTransformer(ETLStage):
         if not song["image_url"]:
             return None
         name = name_image(song["article_id_903"], song["image_url"])
-        if not (self.settings.article_images_dir / name).is_file():
+        if not self._has_cover(name):
             return None
         return f"{self.settings.article_images_url}/{name}"
+
+    def _has_cover(self, name: str) -> bool:
+        """Check if a cover was saved.
+
+        With R2, the local copy may be gone: GitHub runs each job on a new computer.
+        """
+        if not self._r2:
+            return (self.settings.article_images_dir / name).is_file()
+        try:
+            self._r2.head_object(
+                Bucket=self.settings.r2_bucket, Key=self._get_cover_key(name)
+            )
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "404":
+                raise
+            return False
+        return True
 
     def _load_aliases(self) -> ArtistAliases:
         """Read every artist spelling from the database."""

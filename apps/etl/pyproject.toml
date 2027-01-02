@@ -28,9 +28,9 @@ convention = "google"
 strict = true
 plugins = ["pydantic.mypy"]
 
-# boto3 ships no types.
+# boto3 and botocore ship no types.
 [[tool.mypy.overrides]]
-module = "boto3"
+module = ["boto3", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
