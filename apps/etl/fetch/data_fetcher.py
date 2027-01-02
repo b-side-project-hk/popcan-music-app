@@ -4,9 +4,7 @@ import logging
 import mimetypes
 from enum import Enum
 from typing import Any
-from urllib.parse import urlparse
 
-import boto3
 import requests
 
 from common import utils
@@ -40,20 +38,6 @@ class DataFetcher(ETLStage):
         """
         super().__init__(settings)
         self._session = requests.Session()
-        # boto3 has no types. None when pictures stay local.
-        self._r2: Any = (
-            boto3.client(
-                "s3",
-                endpoint_url=settings.r2_endpoint_url.format(
-                    account_id=settings.r2_account_id
-                ),
-                aws_access_key_id=settings.r2_access_key_id,
-                aws_secret_access_key=settings.r2_secret_access_key,
-                region_name="auto",
-            )
-            if settings.uploads_images
-            else None
-        )
 
     def _execute(self, batch_id: int) -> int:
         """Fetch and store the new articles."""
@@ -175,11 +159,10 @@ class DataFetcher(ETLStage):
             )
 
     def _upload_cover(self, name: str, content: bytes) -> None:
-        """Put a picture in R2, in the folder that ``article_images_url`` names."""
-        folder = urlparse(self.settings.article_images_url).path.strip("/")
+        """Put a picture in R2."""
         self._r2.put_object(
             Bucket=self.settings.r2_bucket,
-            Key=f"{folder}/{name}".lstrip("/"),
+            Key=self._get_cover_key(name),
             Body=content,
             ContentType=mimetypes.guess_type(name)[0] or "application/octet-stream",
         )

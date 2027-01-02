@@ -29,7 +29,7 @@ def build_song(transformed: dict[str, Any]) -> Song:
 
 
 class LinkFinder:
-    """Search both platforms. A failure leaves that link empty."""
+    """Search both platforms. A failure leaves that link empty, except a rate limit."""
 
     def __init__(self, settings: Settings, aliases: ArtistAliases) -> None:
         """Set up both searches.

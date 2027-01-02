@@ -15,7 +15,6 @@ concurrency:
 jobs:
   etl:
     runs-on: ubuntu-latest
-    # A run that is cut off can leave new songs without covers.
     timeout-minutes: 300
     env:
       DATABASE_URL: ${{ secrets.TOOLS_URL }}

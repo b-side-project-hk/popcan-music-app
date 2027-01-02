@@ -12,6 +12,13 @@ from config import HttpSettings
 logger = logging.getLogger("etl.http")
 
 
+class RateLimitError(Exception):
+    """A platform refuses more requests for now.
+
+    Not a ``requests`` error, so it stops the run. The next run continues.
+    """
+
+
 def request_json(
     session: requests.Session,
     method: str,
@@ -25,7 +32,10 @@ def request_json(
 ) -> dict[str, Any]:
     """Send a request and return its JSON body.
 
-    Rate limits and network errors are retried. Other HTTP errors are raised.
+    Short rate limits and network errors are retried. Other HTTP errors are raised.
+
+    Raises:
+        RateLimitError: If the platform asks for a long wait, or keeps refusing.
     """
     attempt = 1
     while True:
@@ -44,13 +54,13 @@ def request_json(
             body: dict[str, Any] = response.json()
             return body
         except requests.HTTPError as exc:
-            if exc.response.status_code != 429 or attempt >= settings.max_retries:
+            if exc.response.status_code != 429:
                 raise
             retry_after = exc.response.headers.get("Retry-After")
-            wait = min(
-                int(retry_after or settings.rate_limit_wait_seconds),
-                settings.max_rate_limit_wait_seconds,
-            )
+            wait = int(retry_after or settings.rate_limit_wait_seconds)
+            too_long = wait > settings.max_rate_limit_wait_seconds
+            if too_long or attempt >= settings.max_retries:
+                raise RateLimitError(f"{url} asks to wait {wait} seconds") from exc
         except requests.RequestException:
             if attempt >= settings.max_retries:
                 raise
